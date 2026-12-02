@@ -6,6 +6,7 @@ from web.models.event import Event, event_teams
 from web.models.match import Match
 from web.models.team import Team
 from web.services.tba_service import TBAService
+from web.services.team_service import TeamService
 
 logger = logging.getLogger(__name__)
 
@@ -100,9 +101,10 @@ class ImportService:
             if not team_number:
                 continue
 
-            team = Team.query.filter_by(number=team_number).first()
+            team = TeamService.get_by_number(event.league, team_number)
             if not team:
                 team = Team(
+                    league=event.league,
                     number=team_number,
                     name=tba_team.get('nickname', ''),
                     tba_key=tba_team.get('key', f'frc{team_number}'),

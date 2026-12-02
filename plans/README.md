@@ -9,7 +9,7 @@ Each phase is its own PR. FRC Rebuilt must keep working after every phase.
 
 | # | Plan | Size | Depends on | Status |
 |---|------|------|------------|--------|
-| 1 | [Leagues and home teams](01-leagues-and-home-teams.md) | M | — | Not started |
+| 1 | [Leagues and home teams](01-leagues-and-home-teams.md) | M | — | Done — needs prod deploy |
 | 2 | [Data providers and adapters](02-providers-and-adapters.md) | M | 1 | Not started |
 | 3 | [Game registry and input library](03-game-registry-and-input-library.md) | L | 1 | Not started |
 | 4 | [FTCScout adapter](04-ftcscout-adapter.md) | S–M | 2 | Not started |
@@ -38,5 +38,5 @@ other and can go in either order.
 ## Open items
 
 - BioBuzz scouting notes (team/robot scouting + match scouting) — coach is writing these.
-- FPROTO's FTC team number.
+- Prod: check whether the 2026 events are attached to a game named "Reefscape" (see plan 1).
 - Network access to `api.ftcscout.org` from the dev environment (needed in phase 4).

@@ -1,6 +1,6 @@
 # ScoutPro
 
-Mobile-first FRC scouting app for team 9771 FPRO.
+Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 39391 (FPROTO).
 
 ## Stack
 - Flask + SQLAlchemy + Flask-Migrate
@@ -20,7 +20,9 @@ Mobile-first FRC scouting app for team 9771 FPRO.
   - `utils/` — shared helpers
 - `templates/` — Jinja2 templates
 - `static/` — CSS, JS, fonts
-- `seed_data.py` — seeds team 9771
+- `web/leagues.py` — supported leagues (FRC, FTC) and per-league facts (alliance size)
+- `plans/` — multi-league (FRC + FTC) work plan, one file per phase
+- `seed_data.py` — seeds home teams (FPRO, FPROTO) and games
 
 ## Development
 ```bash
@@ -47,4 +49,8 @@ pytest
 - Short modules, separated concerns, DRY
 - Service layer for business logic, thin routes
 - JSON columns for flexible scouting data (game-specific)
-- All v1 users auto-associated with team 9771
+- Login: pick a home team (`Team.is_home`), then a name. Users aren't tied to a team.
+- Everything is scoped to the current home team's league (`web/utils/current_team.py`):
+  team numbers are only unique per league, so look teams up with `TeamService.get_by_number(s)`,
+  and use `get_event_or_404` / `get_match_or_404` for records taken from the URL
+- Never hard-code a team number; use `current_team()`

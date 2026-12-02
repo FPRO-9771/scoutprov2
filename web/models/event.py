@@ -21,5 +21,9 @@ class Event(db.Model):
     teams = db.relationship('Team', secondary=event_teams, backref='events', lazy=True)
     matches = db.relationship('Match', backref='event', lazy=True)
 
+    @property
+    def league(self):
+        return self.game.league
+
     def __repr__(self):
         return f'<Event {self.name}>'

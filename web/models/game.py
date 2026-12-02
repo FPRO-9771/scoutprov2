@@ -6,6 +6,7 @@ class Game(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
+    league = db.Column(db.String(10), nullable=False)  # web.leagues key: 'frc' | 'ftc'
     logo = db.Column(db.String(255), nullable=True)
     score_config = db.Column(db.JSON, nullable=False, default=list)
 

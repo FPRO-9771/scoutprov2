@@ -1,15 +1,19 @@
 import json
 from datetime import datetime
 
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import Blueprint, abort, render_template, request, redirect, url_for, session, flash
 
 from web.auth import login_required
 from web.extensions import db
 from web.models.game import Game
 from web.models.event import Event
 from web.models.match import Match
+from web.leagues import FRC, get_league
 from web.services.admin_service import AdminService
 from web.services.import_service import ImportService
+from web.utils.current_team import (
+    current_league, get_current_team_number, get_event_or_404, get_match_or_404,
+)
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -25,8 +29,7 @@ def index():
 @admin_bp.route('/games')
 @login_required
 def games():
-    all_games = Game.query.all()
-    return render_template('admin/games.html', games=all_games)
+    return render_template('admin/games.html', games=_league_games())
 
 
 @admin_bp.route('/games/create', methods=['POST'])
@@ -37,13 +40,14 @@ def create_game():
     if not name:
         flash('Game name is required.', 'error')
         return redirect(url_for('admin.games'))
-    AdminService.create_game(name, logo=logo)
+    AdminService.create_game(name, current_league(), logo=logo)
     return redirect(url_for('admin.games'))
 
 
 @admin_bp.route('/games/<int:game_id>/update', methods=['POST'])
 @login_required
 def update_game(game_id):
+    _get_game_or_404(game_id)
     name = request.form.get('name', '').strip()
     logo = request.form.get('logo', '').strip() or None
     score_config_raw = request.form.get('score_config', '[]').strip()
@@ -61,9 +65,13 @@ def update_game(game_id):
 @admin_bp.route('/events')
 @login_required
 def events():
-    all_events = Event.query.order_by(Event.date.desc()).all()
-    all_games = Game.query.all()
-    return render_template('admin/events.html', events=all_events, games=all_games)
+    league_events = (
+        Event.query.join(Game)
+        .filter(Game.league == current_league())
+        .order_by(Event.date.desc())
+        .all()
+    )
+    return render_template('admin/events.html', events=league_events, games=_league_games())
 
 
 @admin_bp.route('/events/create', methods=['POST'])
@@ -78,6 +86,7 @@ def create_event():
     if not name or not game_id:
         flash('Name and game are required.', 'error')
         return redirect(url_for('admin.events'))
+    _get_game_or_404(game_id)
 
     date = None
     if date_str:
@@ -93,6 +102,7 @@ def create_event():
 @admin_bp.route('/events/<int:event_id>/update', methods=['POST'])
 @login_required
 def update_event(event_id):
+    get_event_or_404(event_id)
     name = request.form.get('name', '').strip() or None
     location = request.form.get('location', '').strip() or None
     date_str = request.form.get('date', '').strip()
@@ -128,7 +138,7 @@ def add_team():
         flash('Team number is required.', 'error')
         return redirect(url_for('admin.teams'))
 
-    AdminService.add_team(number, name=name)
+    AdminService.add_team(current_league(), number, name=name)
     event_id = session.get('event_id')
     if event_id:
         AdminService.link_team_to_event(number, event_id)
@@ -160,19 +170,7 @@ def matches():
 def create_match():
     event_id = session.get('event_id')
     number = request.form.get('number', type=int)
-    red_teams = [
-        request.form.get('red1', type=int),
-        request.form.get('red2', type=int),
-        request.form.get('red3', type=int),
-    ]
-    blue_teams = [
-        request.form.get('blue1', type=int),
-        request.form.get('blue2', type=int),
-        request.form.get('blue3', type=int),
-    ]
-
-    red_teams = [t for t in red_teams if t]
-    blue_teams = [t for t in blue_teams if t]
+    red_teams, blue_teams = _alliances_from_form()
 
     if not event_id or not number:
         flash('Event and match number are required.', 'error')
@@ -185,19 +183,8 @@ def create_match():
 @admin_bp.route('/matches/<int:match_id>/edit', methods=['POST'])
 @login_required
 def edit_match(match_id):
-    red_teams = [
-        request.form.get('red1', type=int),
-        request.form.get('red2', type=int),
-        request.form.get('red3', type=int),
-    ]
-    blue_teams = [
-        request.form.get('blue1', type=int),
-        request.form.get('blue2', type=int),
-        request.form.get('blue3', type=int),
-    ]
-
-    red_teams = [t for t in red_teams if t]
-    blue_teams = [t for t in blue_teams if t]
+    get_match_or_404(match_id)
+    red_teams, blue_teams = _alliances_from_form()
 
     AdminService.update_match(match_id, red_teams=red_teams, blue_teams=blue_teams)
     return redirect(url_for('admin.matches'))
@@ -209,11 +196,10 @@ def edit_match(match_id):
 @login_required
 def tba_sync():
     event = db.session.get(Event, session.get('event_id'))
-    all_games = Game.query.all()
     return render_template(
         'admin/tba_sync.html',
         event=event,
-        games=all_games,
+        games=_league_games(),
         current_year=datetime.now().year,
     )
 
@@ -223,11 +209,14 @@ def tba_sync():
 def import_team_events():
     year = request.form.get('year', type=int)
     game_id = request.form.get('game_id', type=int)
-    team_number = request.form.get('team_number', type=int) or 9771
+    team_number = request.form.get('team_number', type=int) or get_current_team_number()
 
+    if not _tba_available():
+        return redirect(url_for('admin.tba_sync'))
     if not year or not game_id:
         flash('Year and game are required.', 'error')
         return redirect(url_for('admin.tba_sync'))
+    _get_game_or_404(game_id)
 
     created, skipped = ImportService.import_team_events(f'frc{team_number}', year, game_id)
 
@@ -244,6 +233,8 @@ def import_team_events():
 @admin_bp.route('/tba/sync-teams', methods=['POST'])
 @login_required
 def sync_teams():
+    if not _tba_available():
+        return redirect(url_for('admin.tba_sync'))
     event_id = session.get('event_id')
     if not event_id:
         flash('No event selected.', 'error')
@@ -256,6 +247,8 @@ def sync_teams():
 @admin_bp.route('/tba/sync-matches', methods=['POST'])
 @login_required
 def sync_matches():
+    if not _tba_available():
+        return redirect(url_for('admin.tba_sync'))
     event_id = session.get('event_id')
     if not event_id:
         flash('No event selected.', 'error')
@@ -263,3 +256,34 @@ def sync_matches():
 
     ImportService.import_event_matches(event_id)
     return redirect(url_for('admin.tba_sync'))
+
+
+# --- Helpers ---
+
+def _league_games():
+    return Game.query.filter_by(league=current_league()).order_by(Game.name).all()
+
+
+def _get_game_or_404(game_id):
+    game = db.session.get(Game, game_id)
+    if not game or game.league != current_league():
+        abort(404)
+    return game
+
+
+def _alliances_from_form():
+    """red1..N / blue1..N from the match form, N = the league's alliance size."""
+    size = get_league(current_league()).alliance_size
+    alliances = []
+    for color in ('red', 'blue'):
+        numbers = [request.form.get(f'{color}{i}', type=int) for i in range(1, size + 1)]
+        alliances.append([n for n in numbers if n])
+    return alliances
+
+
+def _tba_available():
+    """TBA only covers FRC. FTC import arrives with the provider/adapter work (plans/04)."""
+    if current_league() == FRC:
+        return True
+    flash('Importing from an external data source is not available for FTC yet — add teams and matches by hand for now.', 'warning')
+    return False

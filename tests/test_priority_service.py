@@ -15,7 +15,7 @@ OUR = 9771
 def ctx(app):
     with app.app_context():
         CacheService.clear()
-        game = Game(name='Reefscape', score_config=[])
+        game = Game(name='Rebuilt', league='frc', score_config=[])
         db.session.add(game)
         db.session.commit()
 

@@ -8,7 +8,7 @@
     </a>
     <div>
         <h2>Match Prep</h2>
-        <small class="text-muted">{{ matches|length }} matches for Team 9771</small>
+        <small class="text-muted">{{ matches|length }} matches for Team {{ current_team.number }}</small>
     </div>
 </div>
 
@@ -27,7 +27,7 @@
 {% if not matches %}
 <div class="empty-state">
     <i class="bi bi-clipboard-x d-block"></i>
-    <p>No matches found for Team 9771 at this event.</p>
+    <p>No matches found for Team {{ current_team.number }} at this event.</p>
 </div>
 {% endif %}
 {% endblock %}

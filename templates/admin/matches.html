@@ -2,6 +2,7 @@
 {% block title %}Matches — Admin — ScoutPro{% endblock %}
 
 {% block content %}
+{% set size = current_league.alliance_size %}
 <div class="d-flex align-items-center mb-3">
     <a href="{{ url_for('admin.index') }}" class="btn btn-sm btn-outline-primary me-2">
         <i class="bi bi-arrow-left"></i>
@@ -20,22 +21,16 @@
                 <label class="form-label small fw-bold">Match Number</label>
                 <input type="number" name="number" class="form-control" required>
             </div>
+            {% for color, label, css in [('red', 'Red', 'text-danger'), ('blue', 'Blue', 'text-primary')] %}
             <div class="mb-2">
-                <label class="form-label small fw-bold text-danger">Red Alliance (3 team numbers)</label>
+                <label class="form-label small fw-bold {{ css }}">{{ label }} Alliance ({{ size }} team numbers)</label>
                 <div class="d-flex gap-2">
-                    <input type="number" name="red1" class="form-control" placeholder="Red 1" required>
-                    <input type="number" name="red2" class="form-control" placeholder="Red 2" required>
-                    <input type="number" name="red3" class="form-control" placeholder="Red 3" required>
+                    {% for i in range(1, size + 1) %}
+                    <input type="number" name="{{ color }}{{ i }}" class="form-control" placeholder="{{ label }} {{ i }}" required>
+                    {% endfor %}
                 </div>
             </div>
-            <div class="mb-2">
-                <label class="form-label small fw-bold text-primary">Blue Alliance (3 team numbers)</label>
-                <div class="d-flex gap-2">
-                    <input type="number" name="blue1" class="form-control" placeholder="Blue 1" required>
-                    <input type="number" name="blue2" class="form-control" placeholder="Blue 2" required>
-                    <input type="number" name="blue3" class="form-control" placeholder="Blue 3" required>
-                </div>
-            </div>
+            {% endfor %}
             <button type="submit" class="btn btn-success">Create Match</button>
         </form>
     </div>
@@ -64,22 +59,16 @@
             <!-- Edit Form (collapsed) -->
             <div class="collapse mt-2" id="edit-{{ match.id }}">
                 <form action="{{ url_for('admin.edit_match', match_id=match.id) }}" method="post">
+                    {% for color, label, css, teams in [('red', 'Red', 'text-danger', match.red_teams or []), ('blue', 'Blue', 'text-primary', match.blue_teams or [])] %}
                     <div class="mb-2">
-                        <label class="form-label small fw-bold text-danger">Red Alliance</label>
+                        <label class="form-label small fw-bold {{ css }}">{{ label }} Alliance</label>
                         <div class="d-flex gap-2">
-                            <input type="number" name="red1" class="form-control form-control-sm" value="{{ match.red_teams[0] if match.red_teams|length > 0 else '' }}">
-                            <input type="number" name="red2" class="form-control form-control-sm" value="{{ match.red_teams[1] if match.red_teams|length > 1 else '' }}">
-                            <input type="number" name="red3" class="form-control form-control-sm" value="{{ match.red_teams[2] if match.red_teams|length > 2 else '' }}">
+                            {% for i in range(size) %}
+                            <input type="number" name="{{ color }}{{ i + 1 }}" class="form-control form-control-sm" value="{{ teams[i] if teams|length > i else '' }}">
+                            {% endfor %}
                         </div>
                     </div>
-                    <div class="mb-2">
-                        <label class="form-label small fw-bold text-primary">Blue Alliance</label>
-                        <div class="d-flex gap-2">
-                            <input type="number" name="blue1" class="form-control form-control-sm" value="{{ match.blue_teams[0] if match.blue_teams|length > 0 else '' }}">
-                            <input type="number" name="blue2" class="form-control form-control-sm" value="{{ match.blue_teams[1] if match.blue_teams|length > 1 else '' }}">
-                            <input type="number" name="blue3" class="form-control form-control-sm" value="{{ match.blue_teams[2] if match.blue_teams|length > 2 else '' }}">
-                        </div>
-                    </div>
+                    {% endfor %}
                     <button type="submit" class="btn btn-sm btn-primary">Save</button>
                 </form>
             </div>

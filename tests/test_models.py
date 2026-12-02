@@ -11,7 +11,7 @@ def session(app):
 
 
 def test_create_team(session):
-    team = Team(number=9771, name='FPRO', tba_key='frc9771')
+    team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771')
     session.add(team)
     session.commit()
     assert team.id is not None
@@ -19,7 +19,7 @@ def test_create_team(session):
 
 
 def test_create_game(session):
-    game = Game(name='Reefscape', score_config=[{'name': 'coral', 'max': 5}])
+    game = Game(name='Rebuilt', league='frc', score_config=[{'name': 'coral', 'max': 5}])
     session.add(game)
     session.commit()
     assert game.id is not None
@@ -27,8 +27,8 @@ def test_create_game(session):
 
 
 def test_create_event_with_teams(session):
-    game = Game(name='Reefscape', score_config=[])
-    team = Team(number=9771, name='FPRO', tba_key='frc9771')
+    game = Game(name='Rebuilt', league='frc', score_config=[])
+    team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771')
     session.add_all([game, team])
     session.commit()
 
@@ -43,8 +43,8 @@ def test_create_event_with_teams(session):
 
 
 def test_create_robot(session):
-    team = Team(number=9771, name='FPRO')
-    game = Game(name='Reefscape', score_config=[])
+    team = Team(league='frc', number=9771, name='FPRO')
+    game = Game(name='Rebuilt', league='frc', score_config=[])
     session.add_all([team, game])
     session.commit()
 
@@ -59,8 +59,8 @@ def test_create_robot(session):
 
 
 def test_robot_unique_constraint(session):
-    team = Team(number=9771, name='FPRO')
-    game = Game(name='Reefscape', score_config=[])
+    team = Team(league='frc', number=9771, name='FPRO')
+    game = Game(name='Rebuilt', league='frc', score_config=[])
     session.add_all([team, game])
     session.commit()
 
@@ -73,7 +73,7 @@ def test_robot_unique_constraint(session):
 
 
 def test_create_match(session):
-    game = Game(name='Reefscape', score_config=[])
+    game = Game(name='Rebuilt', league='frc', score_config=[])
     session.add(game)
     session.commit()
     event = Event(game_id=game.id, name='Traverse City')
@@ -92,12 +92,12 @@ def test_create_match(session):
 
 
 def test_create_outcome(session):
-    team = Team(number=9771, name='FPRO')
-    game = Game(name='Reefscape', score_config=[])
+    team = Team(league='frc', number=9771, name='FPRO')
+    game = Game(name='Rebuilt', league='frc', score_config=[])
     session.add_all([team, game])
     session.commit()
 
-    user = User(team_id=team.id, username='scout1')
+    user = User(username='scout1')
     event = Event(game_id=game.id, name='Traverse City')
     session.add_all([user, event])
     session.commit()
@@ -119,13 +119,13 @@ def test_create_outcome(session):
 
 
 def test_user_unique_constraint(session):
-    team = Team(number=9771, name='FPRO')
+    team = Team(league='frc', number=9771, name='FPRO')
     session.add(team)
     session.commit()
 
-    session.add(User(team_id=team.id, username='scout1'))
+    session.add(User(username='scout1'))
     session.commit()
 
-    session.add(User(team_id=team.id, username='scout1'))
+    session.add(User(username='scout1'))
     with pytest.raises(Exception):
         session.commit()

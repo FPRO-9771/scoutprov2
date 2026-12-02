@@ -1,14 +1,16 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash, abort
+from flask import Blueprint, render_template, request, redirect, url_for, session
 
 from web.auth import login_required
 from web.extensions import db
 from web.models.event import Event
 from web.models.match import Match
-from web.models.team import Team
 from web.services.outcome_service import OutcomeService
 from web.services.priority_service import PriorityService
 from web.services.robot_service import RobotService
-from web.utils.current_team import get_current_team_number
+from web.services.team_service import TeamService
+from web.utils.current_team import (
+    current_league, get_current_team_number, get_match_or_404, get_team_or_404,
+)
 
 scouting_bp = Blueprint('scouting', __name__, url_prefix='/scout')
 
@@ -34,7 +36,7 @@ def robot_list():
 @scouting_bp.route('/robot/<int:team_number>')
 @login_required
 def robot_input(team_number):
-    team = Team.query.filter_by(number=team_number).first_or_404()
+    team = get_team_or_404(team_number)
     event = db.session.get(Event, session['event_id'])
     robot = RobotService.get_robot(team.id, event.game_id) if event else None
     data = robot.scouting_data if robot else {}
@@ -47,7 +49,7 @@ def robot_input(team_number):
 @scouting_bp.route('/robot/<int:team_number>', methods=['POST'])
 @login_required
 def robot_save(team_number):
-    team = Team.query.filter_by(number=team_number).first_or_404()
+    team = get_team_or_404(team_number)
     event = db.session.get(Event, session['event_id'])
 
     scouting_data = {
@@ -93,19 +95,13 @@ def match_list():
 @scouting_bp.route('/match/<int:match_id>')
 @login_required
 def match_teams(match_id):
-    match = db.session.get(Match, match_id) or abort(404)
+    match = get_match_or_404(match_id)
 
-    red_teams = Team.query.filter(Team.number.in_(match.red_teams or [])).all()
-    blue_teams = Team.query.filter(Team.number.in_(match.blue_teams or [])).all()
+    league = current_league()
+    red_teams = TeamService.get_by_numbers(league, match.red_teams or [])
+    blue_teams = TeamService.get_by_numbers(league, match.blue_teams or [])
 
-    # Sort to match the order in the JSON arrays
-    red_order = {n: i for i, n in enumerate(match.red_teams or [])}
-    blue_order = {n: i for i, n in enumerate(match.blue_teams or [])}
-    red_teams.sort(key=lambda t: red_order.get(t.number, 0))
-    blue_teams.sort(key=lambda t: blue_order.get(t.number, 0))
-
-    event = db.session.get(Event, match.event_id)
-    priority_teams = PriorityService.get_priority_teams(event, get_current_team_number())
+    priority_teams = PriorityService.get_priority_teams(match.event, get_current_team_number())
 
     scout_counts = OutcomeService.get_match_scout_counts(match_id)
     return render_template('scouting/match_teams.html',
@@ -116,8 +112,8 @@ def match_teams(match_id):
 @scouting_bp.route('/match/<int:match_id>/team/<int:team_number>')
 @login_required
 def match_input(match_id, team_number):
-    match = db.session.get(Match, match_id) or abort(404)
-    team = Team.query.filter_by(number=team_number).first_or_404()
+    match = get_match_or_404(match_id)
+    team = get_team_or_404(team_number)
 
     outcome = OutcomeService.get_outcome(match_id, team.id, session['user_id'])
     data = outcome.scouting_data if outcome else {}
@@ -127,8 +123,8 @@ def match_input(match_id, team_number):
 @scouting_bp.route('/match/<int:match_id>/team/<int:team_number>', methods=['POST'])
 @login_required
 def match_save(match_id, team_number):
-    match = db.session.get(Match, match_id) or abort(404)
-    team = Team.query.filter_by(number=team_number).first_or_404()
+    match = get_match_or_404(match_id)
+    team = get_team_or_404(team_number)
 
     scouting_data = {
         'auton_balls': _parse_int(request.form.get('auton_balls', '')),

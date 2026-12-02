@@ -7,7 +7,7 @@ from web.models.outcome import Outcome
 from web.models.match import Match
 from web.models.robot import Robot
 from web.models.event import Event
-from web.models.team import Team
+from web.services.team_service import TeamService
 
 
 class AnalyticsService:
@@ -108,13 +108,16 @@ class AnalyticsService:
 
     @staticmethod
     def get_unscouted_matches(event_id):
+        event = db.session.get(Event, event_id)
+        if not event:
+            return []
         matches = Match.query.filter_by(event_id=event_id).order_by(Match.number).all()
         result = []
         for match in matches:
             all_team_numbers = (match.red_teams or []) + (match.blue_teams or [])
             total = len(all_team_numbers)
             # Get team IDs for the numbers in this match
-            teams = Team.query.filter(Team.number.in_(all_team_numbers)).all()
+            teams = TeamService.get_by_numbers(event.league, all_team_numbers)
             team_map = {t.number: t for t in teams}
             scouted_team_ids = {
                 o.team_id for o in

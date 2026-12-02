@@ -11,8 +11,8 @@ from web.services.admin_service import AdminService
 @pytest.fixture
 def ctx(app):
     with app.app_context():
-        team = Team(number=9771, name='FPRO')
-        game = Game(name='Reefscape', score_config=[])
+        team = Team(league='frc', number=9771, name='FPRO')
+        game = Game(name='Rebuilt', league='frc', score_config=[])
         db.session.add_all([team, game])
         db.session.commit()
 
@@ -21,7 +21,7 @@ def ctx(app):
         db.session.add(event)
         db.session.commit()
 
-        user = User(team_id=team.id, username='scout1')
+        user = User(username='scout1')
         db.session.add(user)
         db.session.commit()
 
@@ -150,8 +150,16 @@ def test_update_match(ctx):
 
 
 def test_add_team(ctx):
-    team = AdminService.add_team(9999, name='NewBot')
+    team = AdminService.add_team('frc', 9999, name='NewBot')
     assert team.number == 9999
     # Adding again returns existing
-    same = AdminService.add_team(9999)
+    same = AdminService.add_team('frc', 9999)
     assert same.id == team.id
+
+
+def test_add_team_same_number_other_league(ctx):
+    frc = AdminService.add_team('frc', 9999)
+    ftc = AdminService.add_team('ftc', 9999)
+    assert frc.id != ftc.id
+    assert frc.tba_key == 'frc9999'
+    assert ftc.tba_key is None

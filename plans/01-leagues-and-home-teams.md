@@ -1,5 +1,18 @@
 # Phase 1 — Leagues and home teams
 
+**Status: done** (migration `b7c1d2e3f4a5`, tested upgrade → downgrade → upgrade on SQLite and Postgres 16).
+
+Notes from implementation:
+- `flask seed` used to create the game as **"Reefscape"** and import the 2026 events under it, so prod's
+  2026 events may be on a game named Reefscape. The migration only deletes Reefscape when no event or
+  robot record references it; otherwise it prints a note and keeps it. If kept, rename it to Rebuilt in
+  Admin → Games after deploying.
+- The migration inserts FPROTO (FTC 39391) as a home team.
+- `config.py` now names the psycopg2 driver explicitly: SQLAlchemy 2.1 (allowed by requirements.txt)
+  defaults `postgresql://` to psycopg 3, which isn't installed.
+- FTC event/team/match import is blocked with a message until the FTCScout adapter (plan 4);
+  manual entry in Admin works for FTC now.
+
 Today the app assumes exactly one team (FRC 9771), hard-coded in about 10 places, and
 team numbers are unique across the whole DB. FRC and FTC team numbers overlap, so
 both of those have to change before FTC data can enter the system.

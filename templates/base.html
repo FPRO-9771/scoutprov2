@@ -15,6 +15,11 @@
 
             <div class="d-flex align-items-center ms-auto gap-2">
                 {% if session.get('user_id') %}
+                    {% if current_team %}
+                    <a href="{{ url_for('main.switch_team') }}" class="badge text-bg-light text-decoration-none" title="Switch team">
+                        {{ current_team.name }}
+                    </a>
+                    {% endif %}
                     <span class="navbar-text">
                         <i class="bi bi-person-fill"></i> {{ session.get('username', '') }}
                     </span>
@@ -53,8 +58,12 @@
 
     <footer class="footer">
         <div class="container">
+            {% if current_team %}
+            <span class="brand-logo" style="font-size: 0.9rem; color: #bbb !important;">{{ current_team.name }}</span>
+            <span style="color: #ccc;">&middot;</span> {{ current_league.name }} Team {{ current_team.number }}
+            {% else %}
             <span class="brand-logo" style="font-size: 0.9rem; color: #bbb !important;">FPRO</span>
-            <span style="color: #ccc;">&middot;</span> Team 9771
+            {% endif %}
         </div>
     </footer>
 

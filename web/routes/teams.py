@@ -2,11 +2,12 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 
 from web.auth import login_required
 from web.extensions import db
-from web.models.team import Team
 from web.models.event import Event
 from web.models.user import User
 from web.services.analytics_service import AnalyticsService
+from web.services.team_service import TeamService
 from web.services.team_summary_service import TeamSummaryService
+from web.utils.current_team import current_league, get_team_or_404
 
 teams_bp = Blueprint('teams', __name__, url_prefix='/teams')
 
@@ -25,7 +26,7 @@ def search():
         flash('Please enter a valid team number.', 'error')
         return redirect(url_for('main.home'))
 
-    team = Team.query.filter_by(number=number).first()
+    team = TeamService.get_by_number(current_league(), number)
     if not team:
         flash(f'Team {number} not found at this event.', 'error')
         return redirect(url_for('main.home'))
@@ -41,7 +42,7 @@ def search():
 @teams_bp.route('/<int:number>')
 @login_required
 def detail(number):
-    team = Team.query.filter_by(number=number).first_or_404()
+    team = get_team_or_404(number)
     event = db.session.get(Event, session['event_id'])
 
     summary = TeamSummaryService.build(team, event)

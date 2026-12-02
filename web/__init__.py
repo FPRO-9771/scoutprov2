@@ -33,6 +33,10 @@ def create_app(config_class=Config):
     app.register_blueprint(admin_bp)
     app.register_blueprint(analytics_bp)
 
+    # Current home team / league in every template
+    from web.utils.current_team import template_context
+    app.context_processor(template_context)
+
     # CLI commands
     from web.commands import seed_command, import_matches_command, seed_demo_command
     app.cli.add_command(seed_command)

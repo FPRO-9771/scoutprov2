@@ -6,13 +6,14 @@ from flask.cli import with_appcontext
 
 from web.extensions import db
 from web.models.game import Game
-from web.models.team import Team
 from web.models.user import User
 from web.models.event import Event
 from web.models.match import Match
 from web.models.robot import Robot
 from web.models.outcome import Outcome
+from web.leagues import FRC, get_league
 from web.services.import_service import ImportService
+from web.services.team_service import TeamService
 
 
 # Two target events for v1
@@ -25,26 +26,10 @@ TARGET_EVENTS = [
 @click.command('seed')
 @with_appcontext
 def seed_command():
-    """Seed team 9771, Rebuilt game, and import target events + teams."""
-    # Team 9771
-    team = Team.query.filter_by(number=9771).first()
-    if not team:
-        team = Team(number=9771, name='FPRO', tba_key='frc9771')
-        db.session.add(team)
-        db.session.commit()
-        click.echo('Created team 9771 FPRO')
-    else:
-        click.echo('Team 9771 already exists')
-
-    # Game
-    game = Game.query.filter_by(name='Reefscape').first()
-    if not game:
-        game = Game(name='Reefscape', score_config=[])
-        db.session.add(game)
-        db.session.commit()
-        click.echo('Created game: Reefscape')
-    else:
-        click.echo('Game Reefscape already exists')
+    """Seed home teams (FPRO, FPROTO), the Rebuilt game, and import target events + teams."""
+    from seed_data import seed_all
+    seed_all()
+    game = Game.query.filter_by(league=FRC, name='Rebuilt').first()
 
     # Import events
     if not current_app.config.get('TBA_API_KEY'):
@@ -81,24 +66,18 @@ def import_matches_command(event_key):
 def seed_demo_command():
     """Seed demo scouting data for testing analytics and UI."""
     # Ensure base seed exists
-    game = Game.query.first()
-    if not game:
-        click.echo('Run `flask seed` first.')
-        return
-
     event = Event.query.first()
     if not event:
         click.echo('No events found. Run `flask seed` first.')
         return
 
+    game = event.game
+    league = get_league(game.league)
+
     # Create a test user
     user = User.query.filter_by(username='demo-scout').first()
     if not user:
-        team = Team.query.filter_by(number=9771).first()
-        if not team:
-            click.echo('Team 9771 not found. Run `flask seed` first.')
-            return
-        user = User(team_id=team.id, username='demo-scout')
+        user = User(username='demo-scout')
         db.session.add(user)
         db.session.commit()
         click.echo('Created demo user: demo-scout')
@@ -106,14 +85,15 @@ def seed_demo_command():
     # Create sample matches if none exist
     if Match.query.filter_by(event_id=event.id).count() == 0:
         teams = [t.number for t in event.teams]
-        if len(teams) < 6:
-            click.echo('Need at least 6 teams. Import more teams first.')
+        size = league.alliance_size
+        if len(teams) < size * 2:
+            click.echo(f'Need at least {size * 2} teams. Import more teams first.')
             return
         for i in range(1, 11):
             random.shuffle(teams)
             match = Match(
                 event_id=event.id, number=i,
-                red_teams=teams[:3], blue_teams=teams[3:6],
+                red_teams=teams[:size], blue_teams=teams[size:size * 2],
             )
             db.session.add(match)
         db.session.commit()
@@ -147,7 +127,7 @@ def seed_demo_command():
     for match in matches:
         all_numbers = (match.red_teams or []) + (match.blue_teams or [])
         for num in all_numbers:
-            team = Team.query.filter_by(number=num).first()
+            team = TeamService.get_by_number(league.key, num)
             if not team:
                 continue
             existing = Outcome.query.filter_by(

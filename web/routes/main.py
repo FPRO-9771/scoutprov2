@@ -1,10 +1,16 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, make_response
 
+from web.auth import login_required
 from web.extensions import db
+from web.models.event import Event
+from web.models.game import Game
 from web.services.outcome_service import OutcomeService
 from web.services.priority_service import PriorityService
+from web.services.team_service import TeamService
 from web.services.user_service import UserService
-from web.utils.current_team import get_current_team_number
+from web.utils.current_team import current_league, current_team, get_current_team_number
+
+COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 main_bp = Blueprint('main', __name__)
 
@@ -15,12 +21,8 @@ def index():
 
 
 @main_bp.route('/home')
+@login_required
 def home():
-    if not session.get('user_id'):
-        return redirect(url_for('main.login'))
-    if not session.get('event_id'):
-        return redirect(url_for('main.select_event'))
-    from web.models.event import Event
     event = db.session.get(Event, session['event_id'])
     leaderboard = OutcomeService.get_event_scout_leaderboard(session['event_id'])
     team_number = get_current_team_number()
@@ -32,7 +34,23 @@ def home():
 
 @main_bp.route('/login', methods=['GET', 'POST'])
 def login():
-    # POST — create new user
+    """Login is two steps: pick a home team (FPRO / FPROTO), then pick or create a name."""
+    # Step 1 — home team
+    picked = TeamService.get_home_team(request.args.get('team', type=int))
+    if picked:
+        _set_team(picked)
+    team = current_team()
+    if not team:
+        team = _default_home_team()
+        if not team:
+            return render_template('login.html', teams=TeamService.get_home_teams())
+        _set_team(team)
+
+    # Already signed in (e.g. just switched team) — go pick an event
+    if session.get('user_id') and UserService.get(session['user_id']):
+        return _to_events()
+
+    # Step 2 — name. POST creates a new user.
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
         if not username:
@@ -54,15 +72,23 @@ def login():
             return _set_user_session(user)
 
     # GET — check for remembered user cookie
-    remembered_id_str = request.cookies.get('scout_user_id')
-    remembered_id = int(remembered_id_str) if remembered_id_str else None
-    if remembered_id and not session.get('user_id'):
+    remembered_id = request.cookies.get('scout_user_id', type=int)
+    if remembered_id:
         user = UserService.get(remembered_id)
         if user:
             return _set_user_session(user)
 
-    users = UserService.get_all()
-    return render_template('login.html', users=users)
+    return render_template('login.html', team=team, users=UserService.get_all())
+
+
+@main_bp.route('/switch-team')
+def switch_team():
+    """Back to the team picker, keeping the signed-in user."""
+    session.pop('team_id', None)
+    _clear_event()
+    response = make_response(redirect(url_for('main.login')))
+    response.delete_cookie('scout_team_id')
+    return response
 
 
 @main_bp.route('/logout')
@@ -75,27 +101,56 @@ def logout():
 
 @main_bp.route('/events')
 def select_event():
-    if not session.get('user_id'):
+    if not session.get('user_id') or not current_team():
         return redirect(url_for('main.login'))
 
+    league = current_league()
     event_id = request.args.get('event_id', type=int)
     if event_id:
-        from web.models.event import Event
         event = db.session.get(Event, event_id)
-        if event:
+        if event and event.league == league:
             session['event_id'] = event.id
             session['event_name'] = event.name
             return redirect(url_for('main.index'))
 
-    from web.models.event import Event
-    events = Event.query.order_by(Event.date.desc()).all()
+    events = (
+        Event.query.join(Game)
+        .filter(Game.league == league)
+        .order_by(Event.date.desc())
+        .all()
+    )
     return render_template('events.html', events=events)
+
+
+def _default_home_team():
+    """Remembered team from the cookie, or the only home team if there is just one."""
+    remembered = TeamService.get_home_team(request.cookies.get('scout_team_id', type=int))
+    if remembered:
+        return remembered
+    home_teams = TeamService.get_home_teams()
+    return home_teams[0] if len(home_teams) == 1 else None
+
+
+def _set_team(team):
+    if session.get('team_id') != team.id:
+        _clear_event()
+    session['team_id'] = team.id
+
+
+def _clear_event():
+    session.pop('event_id', None)
+    session.pop('event_name', None)
+
+
+def _to_events():
+    response = make_response(redirect(url_for('main.select_event')))
+    response.set_cookie('scout_team_id', str(session['team_id']), max_age=COOKIE_MAX_AGE)
+    return response
 
 
 def _set_user_session(user):
     session['user_id'] = user.id
     session['username'] = user.username
-    session['team_id'] = user.team_id
-    response = make_response(redirect(url_for('main.select_event')))
-    response.set_cookie('scout_user_id', str(user.id), max_age=60 * 60 * 24 * 365)
+    response = _to_events()
+    response.set_cookie('scout_user_id', str(user.id), max_age=COOKIE_MAX_AGE)
     return response

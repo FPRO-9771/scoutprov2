@@ -31,10 +31,10 @@ def client(app):
 def seeded_app(app):
     """App with team 9771, a game, event, teams, matches, and a user."""
     with app.app_context():
-        team = Team(number=9771, name='FPRO', tba_key='frc9771')
-        team2 = Team(number=1234, name='TestBot', tba_key='frc1234')
-        team3 = Team(number=5678, name='RoboTeam', tba_key='frc5678')
-        game = Game(name='Reefscape', score_config=[])
+        team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True)
+        team2 = Team(league='frc', number=1234, name='TestBot', tba_key='frc1234')
+        team3 = Team(league='frc', number=5678, name='RoboTeam', tba_key='frc5678')
+        game = Game(name='Rebuilt', league='frc', score_config=[])
         _db.session.add_all([team, team2, team3, game])
         _db.session.commit()
 
@@ -48,7 +48,7 @@ def seeded_app(app):
         _db.session.add(match)
         _db.session.commit()
 
-        user = User(team_id=team.id, username='testscout')
+        user = User(username='testscout')
         _db.session.add(user)
         _db.session.commit()
 
@@ -65,7 +65,7 @@ def authed_client(seeded_app):
             event = Event.query.first()
             sess['user_id'] = user.id
             sess['username'] = user.username
-            sess['team_id'] = user.team_id
+            sess['team_id'] = Team.query.filter_by(number=9771).first().id
             sess['event_id'] = event.id
             sess['event_name'] = event.name
     return client

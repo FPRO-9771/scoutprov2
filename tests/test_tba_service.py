@@ -46,7 +46,7 @@ def test_import_event(mock_get, app):
     mock_get.return_value = mock_resp
 
     with app.app_context():
-        game = Game(name='Reefscape', score_config=[])
+        game = Game(name='Rebuilt', league='frc', score_config=[])
         db.session.add(game)
         db.session.commit()
 
@@ -68,8 +68,8 @@ def test_import_event_teams(mock_get, app):
     mock_get.return_value = mock_resp
 
     with app.app_context():
-        game = Game(name='Reefscape', score_config=[])
-        team = Team(number=9771, name='FPRO', tba_key='frc9771')
+        game = Game(name='Rebuilt', league='frc', score_config=[])
+        team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771')
         db.session.add_all([game, team])
         db.session.commit()
 
@@ -109,7 +109,7 @@ def test_import_event_matches(mock_get, app):
     mock_get.return_value = mock_resp
 
     with app.app_context():
-        game = Game(name='Reefscape', score_config=[])
+        game = Game(name='Rebuilt', league='frc', score_config=[])
         db.session.add(game)
         db.session.commit()
         event = Event(game_id=game.id, name='Traverse City', tba_event_key='2025mitraverse')

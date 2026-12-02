@@ -24,8 +24,8 @@ def test_login_page_renders(client):
 
 def test_create_user(client, app):
     with app.app_context():
-        Team(number=9771, name='FPRO', tba_key='frc9771')
-        db.session.add(Team(number=9771, name='FPRO', tba_key='frc9771'))
+        Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True)
+        db.session.add(Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True))
         db.session.commit()
 
     resp = client.post('/login', data={'username': 'testscout'}, follow_redirects=False)
@@ -35,10 +35,10 @@ def test_create_user(client, app):
 
 def test_create_duplicate_user(client, app):
     with app.app_context():
-        team = Team(number=9771, name='FPRO', tba_key='frc9771')
+        team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True)
         db.session.add(team)
         db.session.commit()
-        db.session.add(User(team_id=team.id, username='scout1'))
+        db.session.add(User(username='scout1'))
         db.session.commit()
 
     client.post('/login', data={'username': 'scout1'})
@@ -48,10 +48,10 @@ def test_create_duplicate_user(client, app):
 
 def test_select_existing_user(client, app):
     with app.app_context():
-        team = Team(number=9771, name='FPRO', tba_key='frc9771')
+        team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True)
         db.session.add(team)
         db.session.commit()
-        user = User(team_id=team.id, username='scout1')
+        user = User(username='scout1')
         db.session.add(user)
         db.session.commit()
         user_id = user.id
@@ -63,7 +63,7 @@ def test_select_existing_user(client, app):
 
 def test_logout_clears_session(client, app):
     with app.app_context():
-        db.session.add(Team(number=9771, name='FPRO', tba_key='frc9771'))
+        db.session.add(Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True))
         db.session.commit()
 
     client.post('/login', data={'username': 'testscout'})
@@ -78,13 +78,13 @@ def test_logout_clears_session(client, app):
 
 def test_event_selection(client, app):
     with app.app_context():
-        db.session.add(Team(number=9771, name='FPRO', tba_key='frc9771'))
+        db.session.add(Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True))
         db.session.commit()
 
     client.post('/login', data={'username': 'testscout'})
 
     with app.app_context():
-        game = Game(name='Reefscape', score_config=[])
+        game = Game(name='Rebuilt', league='frc', score_config=[])
         db.session.add(game)
         db.session.commit()
         event = Event(game_id=game.id, name='Traverse City', location='TC, MI')
@@ -98,7 +98,7 @@ def test_event_selection(client, app):
 
 def test_events_page_renders(client, app):
     with app.app_context():
-        db.session.add(Team(number=9771, name='FPRO', tba_key='frc9771'))
+        db.session.add(Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True))
         db.session.commit()
 
     client.post('/login', data={'username': 'testscout'})

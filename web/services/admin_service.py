@@ -3,13 +3,15 @@ from web.models.game import Game
 from web.models.event import Event
 from web.models.team import Team
 from web.models.match import Match
+from web.leagues import FRC
+from web.services.team_service import TeamService
 
 
 class AdminService:
 
     @staticmethod
-    def create_game(name, logo=None, score_config=None):
-        game = Game(name=name, logo=logo, score_config=score_config or [])
+    def create_game(name, league, logo=None, score_config=None):
+        game = Game(name=name, league=league, logo=logo, score_config=score_config or [])
         db.session.add(game)
         db.session.commit()
         return game
@@ -50,19 +52,20 @@ class AdminService:
         return event
 
     @staticmethod
-    def add_team(number, name=None):
-        team = Team.query.filter_by(number=number).first()
+    def add_team(league, number, name=None):
+        team = TeamService.get_by_number(league, number)
         if team:
             return team
-        team = Team(number=number, name=name, tba_key=f'frc{number}')
+        tba_key = f'frc{number}' if league == FRC else None
+        team = Team(league=league, number=number, name=name, tba_key=tba_key)
         db.session.add(team)
         db.session.commit()
         return team
 
     @staticmethod
     def link_team_to_event(team_number, event_id):
-        team = Team.query.filter_by(number=team_number).first()
         event = db.session.get(Event, event_id)
+        team = TeamService.get_by_number(event.league, team_number) if event else None
         if not team or not event:
             return False
         if team not in event.teams:
@@ -72,8 +75,8 @@ class AdminService:
 
     @staticmethod
     def unlink_team_from_event(team_number, event_id):
-        team = Team.query.filter_by(number=team_number).first()
         event = db.session.get(Event, event_id)
+        team = TeamService.get_by_number(event.league, team_number) if event else None
         if not team or not event:
             return False
         if team in event.teams:

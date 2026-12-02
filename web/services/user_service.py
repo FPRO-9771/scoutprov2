@@ -1,5 +1,4 @@
 from web.extensions import db
-from web.models.team import Team
 from web.models.user import User
 
 
@@ -11,24 +10,15 @@ class UserService:
 
     @staticmethod
     def get_all():
-        """Get all users for team 9771 (v1: single team)."""
-        team = Team.query.filter_by(number=9771).first()
-        if not team:
-            return []
-        return User.query.filter_by(team_id=team.id).order_by(User.username).all()
+        """All scouts. Users aren't tied to a team, so FPRO and FPROTO share the list."""
+        return User.query.order_by(User.username).all()
 
     @staticmethod
     def create(username):
-        """Create a new user for team 9771. Returns None if username taken."""
-        team = Team.query.filter_by(number=9771).first()
-        if not team:
+        """Create a new user. Returns None if the name is taken."""
+        if User.query.filter_by(username=username).first():
             return None
-
-        existing = User.query.filter_by(team_id=team.id, username=username).first()
-        if existing:
-            return None
-
-        user = User(team_id=team.id, username=username)
+        user = User(username=username)
         db.session.add(user)
         db.session.commit()
         return user
