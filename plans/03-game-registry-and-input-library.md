@@ -1,5 +1,20 @@
 # Phase 3 — Game registry and input library
 
+**Stream:** game (see [README](README.md#work-streams)). **Status:** not started.
+
+## Starting point (after phase 1)
+
+- `Game.league` exists; `GameDefinition.league` must match it. Admin game pages
+  are already scoped to `current_league()` (`_league_games()`, `_get_game_or_404()`
+  in `web/routes/admin.py`).
+- Reefscape is gone (or kept only if prod data references it — see plan 1), so
+  Rebuilt is the only definition needed for the port.
+- Robot and match scouting routes already resolve teams/matches by league via
+  `get_team_or_404` / `get_match_or_404`.
+- Shared files with the data stream are listed in the README — in
+  `_team_summary.html` and `prep_detail.html`, only change the local scouting
+  parts (bars, badges, alliance summary).
+
 The scouting fields for Rebuilt (fuel, climb, defense, drive/shooter/intake) are
 hard-coded in about 10 places. This phase moves them into a game definition
 built from a shared library of input widgets, so a new game is one file plus a

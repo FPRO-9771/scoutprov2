@@ -1,5 +1,40 @@
 # Phase 2 — Data providers and adapters
 
+**Stream:** data (see [README](README.md#work-streams)). **Status:** not started.
+
+## Starting point (after phase 1)
+
+What already exists and should be built on, not re-done:
+
+- `Game.league` / `Event.league` (property → `event.game.league`) / `Team.league`;
+  league constants in `web/leagues.py` (`FRC`, `FTC`, `get_league(key).alliance_size`).
+- `web/utils/current_team.py`: `current_team()`, `current_league()`,
+  `get_event_or_404`, `get_match_or_404`, `get_team_or_404`, and a context
+  processor exposing `current_team` / `current_league` to templates.
+  The provider for templates should be added to that same context processor.
+- `TeamService.get_by_number(league, n)` / `get_by_numbers(league, ns)` — the only
+  way to look up teams by number. `ImportService.import_event_teams` already
+  creates teams with `league=event.league`.
+- `web/routes/admin.py` `_tba_available()` blocks FTC import with a flash message.
+  Replace it with "does this league have a provider" and delete it.
+- `Team.tba_key` is still a column (unique, nullable; FTC teams have `None`).
+  This phase drops it, as planned below.
+- `config.py` already pins `postgresql+psycopg2://`.
+- Migration testing recipe from phase 1: a local Postgres 16 is installed in
+  the cloud container (`/usr/lib/postgresql/16/bin`, run as the `postgres`
+  user with a data dir under `/var/lib/postgresql`). Test upgrade → downgrade
+  → upgrade on SQLite and Postgres with old-format data, then `flask db check`.
+
+## Order of work
+
+1. Ask for the TBA key (environment needs, README) and record fixtures for every
+   endpoint in the inventory below into `tests/fixtures/tba/` — use a 2026 event
+   FPRO attended (e.g. `2026mitvc`) so the data is realistic.
+2. Write the **parity tests** against the *current* code first and get them green.
+3. Add `web/providers/` + TBA adapter; switch services over; parity tests stay green.
+4. Column renames migration.
+5. UI wording/capabilities; delete `tba_service.py` and `_tba_available()`.
+
 Services currently call `TBAService` directly and read raw TBA JSON fields
 (`team_keys`, `actual_time`, `winning_alliance`, `predicted_time`, `videos`, …)
 throughout `import_service`, `team_summary_service`, `priority_service` and the

@@ -1,5 +1,17 @@
 # Phase 4 — FTCScout adapter
 
+**Stream:** data, after phase 2. **Status:** not started.
+
+## Starting point
+
+- Phase 2 gives the provider interface, `get_provider(league)`, the cache
+  wrapper and the provider-aware admin sync page. This phase is mostly
+  `web/providers/ftcscout.py` + fixtures + tests, registered for `FTC`.
+- FTC teams: `league='ftc'`, no `tba_key` (column dropped in phase 2).
+- FTC alliances have 2 teams (`get_league('ftc').alliance_size`).
+- FPROTO is FTC **39391**; BioBuzz is season **2026**. Use one of FPROTO's
+  2026 events for realistic fixtures.
+
 Implement `MatchDataProvider` (plan 2) for FTC using the FTCScout REST API.
 
 - Base URL: `https://api.ftcscout.org/rest/v1`
