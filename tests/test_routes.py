@@ -152,3 +152,41 @@ def test_team_search_redirects(authed_client):
 def test_team_search_not_found(authed_client):
     resp = authed_client.get('/teams/search?q=9999', follow_redirects=True)
     assert b'not found' in resp.data or b'not registered' in resp.data
+
+
+# --- Scoring guide ---
+
+def test_scoring_guide_renders_markdown(authed_client, seeded_app):
+    with seeded_app.app_context():
+        Game.query.first().scoring_guide = '## Auto\n\n| Action | Points |\n| --- | --: |\n| LEAVE | 3 |'
+        db.session.commit()
+    resp = authed_client.get('/scoring-guide')
+    assert resp.status_code == 200
+    assert b'<h2>Auto</h2>' in resp.data
+    assert b'<table>' in resp.data
+    assert b'How do the points work?' in authed_client.get('/home').data
+
+
+def test_scoring_guide_escapes_html(authed_client, seeded_app):
+    with seeded_app.app_context():
+        Game.query.first().scoring_guide = '<script>alert(1)</script> [x](javascript:alert(1))'
+        db.session.commit()
+    resp = authed_client.get('/scoring-guide')
+    assert b'<script>alert(1)' not in resp.data
+    assert b'href="javascript:' not in resp.data
+
+
+def test_scoring_guide_empty(authed_client):
+    resp = authed_client.get('/scoring-guide')
+    assert resp.status_code == 200
+    assert b'No scoring guide' in resp.data
+    assert b'How do the points work?' not in authed_client.get('/home').data
+
+
+def test_admin_updates_scoring_guide(authed_client, seeded_app):
+    with seeded_app.app_context():
+        game_id = Game.query.first().id
+    authed_client.post(f'/admin/games/{game_id}/update',
+                       data={'name': 'Reefscape', 'score_config': '[]', 'scoring_guide': '## Auto'})
+    with seeded_app.app_context():
+        assert db.session.get(Game, game_id).scoring_guide == '## Auto'

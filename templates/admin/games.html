@@ -30,6 +30,11 @@
                 <label class="form-label small fw-bold">Score Config (JSON)</label>
                 <textarea name="score_config" class="form-control" rows="3">{{ game.score_config|tojson }}</textarea>
             </div>
+            <div class="mb-2">
+                <label class="form-label small fw-bold">Scoring Guide (Markdown)</label>
+                <textarea name="scoring_guide" class="form-control font-monospace small" rows="10"
+                          placeholder="How the points work, for scouts. Keep it to one page.">{{ game.scoring_guide or '' }}</textarea>
+            </div>
             <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
         </form>
     </div>

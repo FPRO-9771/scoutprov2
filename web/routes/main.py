@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, make_response
 
+from web.auth import login_required
 from web.extensions import db
 from web.services.outcome_service import OutcomeService
 from web.services.priority_service import PriorityService
@@ -26,8 +27,18 @@ def home():
     team_number = get_current_team_number()
     next_match = PriorityService.get_next_match(event, team_number)
     next_scouting_match = PriorityService.get_next_scouting_match(event, team_number)
-    return render_template('home.html', leaderboard=leaderboard,
+    return render_template('home.html', leaderboard=leaderboard, game=event.game if event else None,
                            next_match=next_match, next_scouting_match=next_scouting_match)
+
+
+@main_bp.route('/scoring-guide')
+@login_required
+def scoring_guide():
+    from web.models.event import Event
+    event = db.session.get(Event, session['event_id'])
+    if not event:
+        return redirect(url_for('main.select_event'))
+    return render_template('scoring_guide.html', game=event.game)
 
 
 @main_bp.route('/login', methods=['GET', 'POST'])

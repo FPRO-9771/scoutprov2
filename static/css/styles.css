@@ -850,3 +850,10 @@ main {
     opacity: 0.8;
 }
 
+
+/* Scoring guide (rendered markdown) */
+.scoring-guide h2 { font-size: 1.1rem; font-weight: 700; margin: 1rem 0 0.4rem; }
+.scoring-guide table { width: 100%; margin-bottom: 0.5rem; }
+.scoring-guide th, .scoring-guide td { padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--bs-border-color); }
+.scoring-guide th { font-size: 0.8rem; text-transform: uppercase; color: var(--bs-secondary-color); }
+.scoring-guide > :last-child { margin-bottom: 0; }
