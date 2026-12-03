@@ -21,8 +21,9 @@ ROBOT_SECTIONS = [
                [('none', "Can't launch"), 'Flywheel', 'Catapult', 'Other']),
         choice('launch_range', 'Where can they score from?',
                ['Close', 'Mid', 'Anywhere'], show_if=CAN_LAUNCH),
-        multi('aiming', 'Aiming help',
-              [('apriltags', 'AprilTags on CELLs'), ('odometry', 'Odometry')],
+        multi('aiming', 'Aiming',
+              [('apriltags', 'AprilTags on CELLs'), ('odometry', 'Odometry'),
+               ('manual', 'Manual')],
               help='Tap all that apply', show_if=CAN_LAUNCH),
     ),
     section(
