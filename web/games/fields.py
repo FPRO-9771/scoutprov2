@@ -101,3 +101,40 @@ def tab(key, title, *sections):
 
 def fields_in(sections):
     return [f for s in sections for f in s['fields']]
+
+
+def _visible(field, data):
+    cond = field['show_if']
+    return not cond or data.get(cond['key']) in cond['values']
+
+
+def describe(field, value):
+    """One-line badge for a stored answer: (text, tone), or None when blank."""
+    short = field.get('short', field['label'])
+    prefix = f'{short}: ' if short else ''
+    kind = field['type']
+    if kind in ('choice', 'multi'):
+        names = {o['value']: o['label'] for o in field['options']}
+        picked = [value] if kind == 'choice' else (value or [])
+        text_ = ', '.join(names[v] for v in picked if v in names)
+        return (prefix + text_, 'secondary') if text_ else None
+    if kind == 'yesno':
+        if value is None:
+            return None
+        return (short, 'success') if value else (f'No {short}', 'light')
+    if kind == 'counter':
+        return (f'{prefix}{value}', 'secondary') if value else None
+    if kind == 'rating':
+        return (f"{short} {value}/{field['max']}", 'secondary') if value else None
+    return None
+
+
+def badges(sections, data):
+    """Compact summary of a saved form, skipping blanks and hidden fields."""
+    result = []
+    for field in fields_in(sections):
+        described = describe(field, data.get(field['key'])) if _visible(field, data) else None
+        if described:
+            result.append({'text': described[0], 'tone': described[1],
+                           'featured': field.get('featured', False)})
+    return result

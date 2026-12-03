@@ -941,3 +941,47 @@ main {
     order: 3;
     min-height: 44px;
 }
+
+.robot-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.robot-badges .badge {
+    white-space: normal;
+    text-align: left;
+}
+
+/* ─── Match prep: alliance comparison ─── */
+.matchup-table {
+    font-size: 0.85rem;
+    text-align: right;
+}
+
+.matchup-table th:first-child,
+.matchup-table td:first-child {
+    text-align: left;
+    padding-left: 0.75rem;
+}
+
+.matchup-table th:last-child,
+.matchup-table td:last-child {
+    padding-right: 0.75rem;
+}
+
+.matchup-table a {
+    color: inherit;
+}
+
+.matchup-danger td:first-child { box-shadow: inset 4px 0 0 var(--bs-danger); }
+.matchup-primary td:first-child { box-shadow: inset 4px 0 0 var(--bs-primary); }
+
+.matchup-total td {
+    font-weight: 800;
+    border-bottom-width: 2px;
+}
+
+.matchup-danger .matchup-total td { color: var(--bs-danger); background-color: rgba(var(--bs-danger-rgb), 0.08); }
+.matchup-primary .matchup-total td { color: var(--bs-primary); background-color: rgba(var(--bs-primary-rgb), 0.06); }
+.matchup-table .matchup-us td { background-color: rgba(var(--bs-warning-rgb), 0.25); }

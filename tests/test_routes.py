@@ -219,3 +219,60 @@ def test_biobuzz_match_form_round_trip(biobuzz_client, seeded_app):
 def test_legacy_forms_still_used_for_other_games(authed_client, seeded_app):
     resp = authed_client.get('/scout/robot/1234')
     assert b'Shooter System' in resp.data
+
+
+def _scout_biobuzz_match(client, app, team_number, **data):
+    with app.app_context():
+        match_id = Match.query.first().id
+    client.post(f'/scout/match/{match_id}/team/{team_number}', data=data)
+    return match_id
+
+
+def test_biobuzz_stats_pages(biobuzz_client, seeded_app):
+    biobuzz_client.post('/scout/robot/1234', data={
+        'drivetrain': 'swerve', 'launch_type': 'flywheel', 'launch_range': 'mid',
+        'hive_guard': 'no', 'notes': 'Fast cycles',
+    })
+    match_id = _scout_biobuzz_match(
+        biobuzz_client, seeded_app, 1234,
+        auton_preload_made='3', auton_extra_made='1', auton_leave='yes',
+        teleop_cell_made='12', teleop_cell_missed='4', teleop_defense='2',
+        problems=['tipped'], notes='Great shooter')
+
+    resp = biobuzz_client.get('/analytics/')
+    assert resp.status_code == 200
+    assert b'Acc%' in resp.data and b'>12.0<' in resp.data
+
+    resp = biobuzz_client.get('/teams/1234')
+    assert resp.status_code == 200
+    for text in (b'Range: Mid', b'No HIVE guard', b'Fast cycles', b'Tipped over &times;1',
+                 b'Great shooter', b'A-CELL', b'75%'):
+        assert text in resp.data, text
+
+    resp = biobuzz_client.get(f'/matches/prep/{match_id}')
+    assert resp.status_code == 200
+    assert b'matchup-table' in resp.data and b'Def%' in resp.data
+    assert b'12.0' in resp.data
+
+
+def test_biobuzz_no_show_excluded_from_averages(biobuzz_client, seeded_app):
+    from web.games import biobuzz
+    from web.services.game_stats_service import GameStatsService
+
+    _scout_biobuzz_match(biobuzz_client, seeded_app, 1234, teleop_cell_made='10')
+    with seeded_app.app_context():
+        team = Team.query.filter_by(number=1234).one()
+        scout2 = User(team_id=team.id, username='scout2')
+        db.session.add(scout2)
+        db.session.commit()
+        db.session.add(Outcome(match_id=Match.query.first().id, team_id=team.id, user_id=scout2.id,
+                               scouting_data={'teleop_cell_made': 0, 'problems': ['no_show']}))
+        db.session.commit()
+
+    with seeded_app.test_request_context():
+        event = Event.query.first()
+        team = Team.query.filter_by(number=1234).one()
+        stats = GameStatsService.event_stats(event, biobuzz)['teams'][team.id]
+    assert stats['count'] == 2
+    assert stats['values']['teleop_cells'] == 10.0
+    assert stats['flags'] == [{'label': 'No show', 'count': 1}]
