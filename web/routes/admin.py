@@ -8,7 +8,8 @@ from web.extensions import db
 from web.models.game import Game
 from web.models.event import Event
 from web.models.match import Match
-from web.leagues import FRC, get_league
+from web.leagues import get_league
+from web.providers import get_provider
 from web.services.admin_service import AdminService
 from web.services.import_service import ImportService
 from web.utils.current_team import (
@@ -81,7 +82,7 @@ def create_event():
     game_id = request.form.get('game_id', type=int)
     location = request.form.get('location', '').strip() or None
     date_str = request.form.get('date', '').strip()
-    tba_event_key = request.form.get('tba_event_key', '').strip() or None
+    external_key = request.form.get('external_key', '').strip() or None
 
     if not name or not game_id:
         flash('Name and game are required.', 'error')
@@ -95,7 +96,7 @@ def create_event():
         except ValueError:
             pass
 
-    AdminService.create_event(name, game_id, location=location, date=date, tba_event_key=tba_event_key)
+    AdminService.create_event(name, game_id, location=location, date=date, external_key=external_key)
     return redirect(url_for('admin.events'))
 
 
@@ -106,7 +107,7 @@ def update_event(event_id):
     name = request.form.get('name', '').strip() or None
     location = request.form.get('location', '').strip() or None
     date_str = request.form.get('date', '').strip()
-    tba_event_key = request.form.get('tba_event_key', '').strip() or None
+    external_key = request.form.get('external_key', '').strip() or None
 
     date = None
     if date_str:
@@ -115,7 +116,7 @@ def update_event(event_id):
         except ValueError:
             pass
 
-    AdminService.update_event(event_id, name=name, location=location, date=date, tba_event_key=tba_event_key)
+    AdminService.update_event(event_id, name=name, location=location, date=date, external_key=external_key)
     return redirect(url_for('admin.events'))
 
 
@@ -190,35 +191,35 @@ def edit_match(match_id):
     return redirect(url_for('admin.matches'))
 
 
-# --- TBA Sync ---
+# --- Data Sync (import from the league's data provider) ---
 
-@admin_bp.route('/tba')
+@admin_bp.route('/sync')
 @login_required
-def tba_sync():
+def sync():
     event = db.session.get(Event, session.get('event_id'))
     return render_template(
-        'admin/tba_sync.html',
+        'admin/sync.html',
         event=event,
         games=_league_games(),
         current_year=datetime.now().year,
     )
 
 
-@admin_bp.route('/tba/import-team-events', methods=['POST'])
+@admin_bp.route('/sync/import-team-events', methods=['POST'])
 @login_required
 def import_team_events():
     year = request.form.get('year', type=int)
     game_id = request.form.get('game_id', type=int)
     team_number = request.form.get('team_number', type=int) or get_current_team_number()
 
-    if not _tba_available():
-        return redirect(url_for('admin.tba_sync'))
+    if not _provider_available():
+        return redirect(url_for('admin.sync'))
     if not year or not game_id:
         flash('Year and game are required.', 'error')
-        return redirect(url_for('admin.tba_sync'))
+        return redirect(url_for('admin.sync'))
     _get_game_or_404(game_id)
 
-    created, skipped = ImportService.import_team_events(f'frc{team_number}', year, game_id)
+    created, skipped = ImportService.import_team_events(team_number, year, game_id)
 
     if created:
         flash(f'Imported {len(created)} new event(s): {", ".join(created)}', 'success')
@@ -227,35 +228,35 @@ def import_team_events():
     if not created and not skipped:
         flash(f'No events found for team {team_number} in {year}.', 'warning')
 
-    return redirect(url_for('admin.tba_sync'))
+    return redirect(url_for('admin.sync'))
 
 
-@admin_bp.route('/tba/sync-teams', methods=['POST'])
+@admin_bp.route('/sync/teams', methods=['POST'])
 @login_required
 def sync_teams():
-    if not _tba_available():
-        return redirect(url_for('admin.tba_sync'))
+    if not _provider_available():
+        return redirect(url_for('admin.sync'))
     event_id = session.get('event_id')
     if not event_id:
         flash('No event selected.', 'error')
-        return redirect(url_for('admin.tba_sync'))
+        return redirect(url_for('admin.sync'))
 
     ImportService.import_event_teams(event_id)
-    return redirect(url_for('admin.tba_sync'))
+    return redirect(url_for('admin.sync'))
 
 
-@admin_bp.route('/tba/sync-matches', methods=['POST'])
+@admin_bp.route('/sync/matches', methods=['POST'])
 @login_required
 def sync_matches():
-    if not _tba_available():
-        return redirect(url_for('admin.tba_sync'))
+    if not _provider_available():
+        return redirect(url_for('admin.sync'))
     event_id = session.get('event_id')
     if not event_id:
         flash('No event selected.', 'error')
-        return redirect(url_for('admin.tba_sync'))
+        return redirect(url_for('admin.sync'))
 
     ImportService.import_event_matches(event_id)
-    return redirect(url_for('admin.tba_sync'))
+    return redirect(url_for('admin.sync'))
 
 
 # --- Helpers ---
@@ -281,9 +282,10 @@ def _alliances_from_form():
     return alliances
 
 
-def _tba_available():
-    """TBA only covers FRC. FTC import arrives with the provider/adapter work (plans/04)."""
-    if current_league() == FRC:
+def _provider_available():
+    """Whether the current league has a data provider to import from; flashes if not."""
+    if get_provider(current_league()).available:
         return True
-    flash('Importing from an external data source is not available for FTC yet — add teams and matches by hand for now.', 'warning')
+    flash(f'No data source is set up for {get_league(current_league()).name} yet — '
+          'add teams and matches by hand for now.', 'warning')
     return False

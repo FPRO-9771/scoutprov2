@@ -1,18 +1,14 @@
 from flask import current_app
 
 from web.models.match import Match
-from web.services.cache_service import CacheService
-from web.services.tba_service import TBAService
-
-CACHE_TTL = 60
-CACHE_PREFIX = 'priority:event_matches:'
+from web.providers import get_provider
 
 
 class PriorityService:
     """Priority highlighting for scouts based on a team's future matches.
 
     A team is "priority" if our team will play with or against them in a match that
-    has not yet been completed (per TBA). Also identifies our next upcoming match.
+    has not yet been completed (per the league's data provider). Also identifies our next upcoming match.
     """
 
     @staticmethod
@@ -27,7 +23,7 @@ class PriorityService:
         completed = PriorityService.get_completed_match_keys(event)
         roles = {}
         for m in PriorityService._our_matches(event, team_number):
-            if m.tba_match_key and m.tba_match_key in completed:
+            if m.external_key and m.external_key in completed:
                 continue
             red = m.red_teams or []
             blue = m.blue_teams or []
@@ -89,26 +85,23 @@ class PriorityService:
 
     @staticmethod
     def get_completed_match_keys(event):
-        """Set of TBA match keys the event has already finished playing."""
+        """Set of external match keys the event has already finished playing."""
         if current_app.config.get('DEV_PRETEND_UNPLAYED'):
             return set()
-        return {
-            m.get('key') for m in PriorityService._tba_matches(event)
-            if m.get('actual_time') or m.get('winning_alliance')
-        } - {None}
+        return {m.key for m in PriorityService._ext_matches(event) if m.completed} - {None}
 
     @staticmethod
     def _first_uncompleted(event, matches):
         """Return the first uncompleted match from the list, with predicted_time, or None."""
         completed = PriorityService.get_completed_match_keys(event)
-        tba_by_key = {m.get('key'): m for m in PriorityService._tba_matches(event)}
+        ext_by_key = {m.key: m for m in PriorityService._ext_matches(event)}
         for m in matches:
-            if m.tba_match_key and m.tba_match_key in completed:
+            if m.external_key and m.external_key in completed:
                 continue
-            tba = tba_by_key.get(m.tba_match_key) or {}
+            ext = ext_by_key.get(m.external_key)
             return {
                 'match': m,
-                'predicted_time': tba.get('predicted_time') or tba.get('time'),
+                'predicted_time': ext.scheduled_time if ext else None,
             }
         return None
 
@@ -126,14 +119,8 @@ class PriorityService:
         ]
 
     @staticmethod
-    def _tba_matches(event):
-        """Cached TBA event-matches payload. Empty list if TBA unavailable."""
-        if not event or not event.tba_event_key:
+    def _ext_matches(event):
+        """The event's matches per its data provider (cached). Empty if unavailable."""
+        if not event or not event.external_key:
             return []
-        cache_key = f'{CACHE_PREFIX}{event.tba_event_key}'
-        cached = CacheService.get(cache_key)
-        if cached is not None:
-            return cached
-        data = TBAService.get_event_matches(event.tba_event_key) or []
-        CacheService.set(cache_key, data, ttl=CACHE_TTL)
-        return data
+        return get_provider(event.league).get_event_matches(event.external_key)

@@ -161,5 +161,3 @@ def test_add_team_same_number_other_league(ctx):
     frc = AdminService.add_team('frc', 9999)
     ftc = AdminService.add_team('ftc', 9999)
     assert frc.id != ftc.id
-    assert frc.tba_key == 'frc9999'
-    assert ftc.tba_key is None

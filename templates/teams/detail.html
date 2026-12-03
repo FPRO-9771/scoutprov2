@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_team_summary.html" import team_summary %}
+{% from "_team_summary.html" import team_summary with context %}
 {% block title %}Team {{ team.number }} — ScoutPro{% endblock %}
 
 {% block content %}

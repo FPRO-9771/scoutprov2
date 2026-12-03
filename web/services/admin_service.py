@@ -3,7 +3,6 @@ from web.models.game import Game
 from web.models.event import Event
 from web.models.team import Team
 from web.models.match import Match
-from web.leagues import FRC
 from web.services.team_service import TeamService
 
 
@@ -31,10 +30,10 @@ class AdminService:
         return game
 
     @staticmethod
-    def create_event(name, game_id, location=None, date=None, tba_event_key=None):
+    def create_event(name, game_id, location=None, date=None, external_key=None):
         event = Event(
             name=name, game_id=game_id, location=location,
-            date=date, tba_event_key=tba_event_key,
+            date=date, external_key=external_key,
         )
         db.session.add(event)
         db.session.commit()
@@ -56,8 +55,7 @@ class AdminService:
         team = TeamService.get_by_number(league, number)
         if team:
             return team
-        tba_key = f'frc{number}' if league == FRC else None
-        team = Team(league=league, number=number, name=name, tba_key=tba_key)
+        team = Team(league=league, number=number, name=name)
         db.session.add(team)
         db.session.commit()
         return team

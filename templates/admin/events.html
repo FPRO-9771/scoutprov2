@@ -33,8 +33,8 @@
                 </div>
             </div>
             <div class="mb-2">
-                <label class="form-label small fw-bold">TBA Event Key</label>
-                <input type="text" name="tba_event_key" class="form-control" value="{{ event.tba_event_key or '' }}">
+                <label class="form-label small fw-bold">External Event Key</label>
+                <input type="text" name="external_key" class="form-control" value="{{ event.external_key or '' }}" placeholder="{{ provider.event_key_hint }}">
             </div>
             <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
         </form>
@@ -70,8 +70,11 @@
                 </div>
             </div>
             <div class="mb-2">
-                <label class="form-label small fw-bold">TBA Event Key</label>
-                <input type="text" name="tba_event_key" class="form-control" placeholder="e.g. 2025mitraverse">
+                <label class="form-label small fw-bold">External Event Key</label>
+                <input type="text" name="external_key" class="form-control" placeholder="{{ provider.event_key_hint }}">
+                {% if provider.available %}
+                <div class="form-text">The event's key on {{ provider.display_name }} — needed to sync teams and matches.</div>
+                {% endif %}
             </div>
             <button type="submit" class="btn btn-success">Create Event</button>
         </form>

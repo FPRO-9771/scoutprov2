@@ -1,7 +1,6 @@
 import random
 
 import click
-from flask import current_app
 from flask.cli import with_appcontext
 
 from web.extensions import db
@@ -12,6 +11,7 @@ from web.models.match import Match
 from web.models.robot import Robot
 from web.models.outcome import Outcome
 from web.leagues import FRC, get_league
+from web.providers import get_provider
 from web.services.import_service import ImportService
 from web.services.team_service import TeamService
 
@@ -32,8 +32,10 @@ def seed_command():
     game = Game.query.filter_by(league=FRC, name='Rebuilt').first()
 
     # Import events
-    if not current_app.config.get('TBA_API_KEY'):
-        click.echo('TBA_API_KEY not set — skipping event import. Set it in .env to import events.')
+    provider = get_provider(FRC)
+    if not provider.configured:
+        click.echo(f'{provider.display_name} is not configured — skipping event import. '
+                   'Set its API key in .env to import events.')
         return
 
     for event_key in TARGET_EVENTS:
@@ -49,10 +51,10 @@ def seed_command():
 @click.argument('event_key')
 @with_appcontext
 def import_matches_command(event_key):
-    """Pull match schedule from TBA for an event."""
+    """Pull match schedule for an event from its league's data provider."""
     from web.models.event import Event
 
-    event = Event.query.filter_by(tba_event_key=event_key).first()
+    event = Event.query.filter_by(external_key=event_key).first()
     if not event:
         click.echo(f'Event {event_key} not found in DB. Run `flask seed` first.')
         return

@@ -1,114 +1,86 @@
 import logging
-from datetime import datetime
 
 from web.extensions import db
-from web.models.event import Event, event_teams
+from web.models.event import Event
+from web.models.game import Game
 from web.models.match import Match
 from web.models.team import Team
-from web.services.tba_service import TBAService
+from web.providers import get_provider
+from web.providers.base import QUAL
 from web.services.team_service import TeamService
 
 logger = logging.getLogger(__name__)
 
 
 class ImportService:
+    """Copies events, teams and match schedules from the league's data provider."""
 
     @staticmethod
-    def import_event(tba_event_key, game_id):
-        """Create or update an Event from TBA data. Returns the Event."""
-        tba_data = TBAService.get_event(tba_event_key)
-        if not tba_data:
-            logger.warning(f'No TBA data for event {tba_event_key}')
+    def import_event(event_key, game_id):
+        """Create or update an Event from provider data. Returns the Event."""
+        game = db.session.get(Game, game_id)
+        ext = _provider(game.league).get_event(event_key) if game else None
+        if not ext:
+            logger.warning(f'No external data for event {event_key}')
             return None
 
-        event = Event.query.filter_by(tba_event_key=tba_event_key).first()
+        event = Event.query.filter_by(external_key=event_key).first()
         if not event:
-            event = Event(tba_event_key=tba_event_key, game_id=game_id)
+            event = Event(external_key=event_key, game_id=game_id)
             db.session.add(event)
 
-        event.name = tba_data.get('name', tba_event_key)
-        event.location = f"{tba_data.get('city', '')}, {tba_data.get('state_prov', '')}"
-
-        start_date = tba_data.get('start_date')
-        if start_date:
-            event.date = datetime.strptime(start_date, '%Y-%m-%d').date()
+        event.name = ext.name
+        event.location = _location(ext)
+        if ext.start_date:
+            event.date = ext.start_date
 
         db.session.commit()
         logger.info(f'Imported event: {event.name}')
         return event
 
     @staticmethod
-    def import_team_events(team_key, year, game_id):
+    def import_team_events(team_number, year, game_id):
         """Create Event rows for all events a team is attending in a year.
 
-        Skips any event whose tba_event_key is already in the DB so existing
+        Skips any event whose external key is already in the DB so existing
         events are never overwritten. Returns (created, skipped) lists of names.
         """
-        tba_events = TBAService.get_team_events(team_key, year)
-        if not tba_events:
+        game = db.session.get(Game, game_id)
+        if not game:
             return [], []
 
         created, skipped = [], []
-        for tba_event in tba_events:
-            event_key = tba_event.get('key')
-            if not event_key:
+        for ext in _provider(game.league).get_team_events(team_number, year):
+            if Event.query.filter_by(external_key=ext.key).first():
+                skipped.append(ext.name)
                 continue
 
-            if Event.query.filter_by(tba_event_key=event_key).first():
-                skipped.append(tba_event.get('name', event_key))
-                continue
-
-            date = None
-            start_date = tba_event.get('start_date')
-            if start_date:
-                try:
-                    date = datetime.strptime(start_date, '%Y-%m-%d').date()
-                except ValueError:
-                    pass
-
-            city = tba_event.get('city') or ''
-            state = tba_event.get('state_prov') or ''
-            location = ', '.join(p for p in [city, state] if p) or None
-
-            event = Event(
-                tba_event_key=event_key,
+            db.session.add(Event(
+                external_key=ext.key,
                 game_id=game_id,
-                name=tba_event.get('name', event_key),
-                location=location,
-                date=date,
-            )
-            db.session.add(event)
-            created.append(event.name)
+                name=ext.name,
+                location=_location(ext),
+                date=ext.start_date,
+            ))
+            created.append(ext.name)
 
         db.session.commit()
-        logger.info(f'Imported {len(created)} new events for {team_key} {year} (skipped {len(skipped)})')
+        logger.info(f'Imported {len(created)} new events for team {team_number} {year} '
+                    f'(skipped {len(skipped)})')
         return created, skipped
 
     @staticmethod
     def import_event_teams(event_id):
-        """Fetch teams for an event from TBA, upsert into DB, link to event."""
+        """Fetch an event's teams from the provider, upsert into DB, link to event."""
         event = db.session.get(Event, event_id)
-        if not event or not event.tba_event_key:
-            return 0
-
-        tba_teams = TBAService.get_event_teams(event.tba_event_key)
-        if not tba_teams:
+        if not event or not event.external_key:
             return 0
 
         count = 0
-        for tba_team in tba_teams:
-            team_number = tba_team.get('team_number')
-            if not team_number:
-                continue
-
-            team = TeamService.get_by_number(event.league, team_number)
+        for ext in _provider(event.league).get_event_teams(event.external_key):
+            team = TeamService.get_by_number(event.league, ext.number)
             if not team:
-                team = Team(
-                    league=event.league,
-                    number=team_number,
-                    name=tba_team.get('nickname', ''),
-                    tba_key=tba_team.get('key', f'frc{team_number}'),
-                )
+                team = Team(league=event.league, number=ext.number, name=ext.name or '')
                 db.session.add(team)
 
             if team not in event.teams:
@@ -121,36 +93,36 @@ class ImportService:
 
     @staticmethod
     def import_event_matches(event_id):
-        """Fetch matches from TBA, upsert into DB."""
+        """Fetch an event's qualification matches from the provider, upsert into DB."""
         event = db.session.get(Event, event_id)
-        if not event or not event.tba_event_key:
-            return 0
-
-        tba_matches = TBAService.get_event_matches(event.tba_event_key)
-        if not tba_matches:
+        if not event or not event.external_key:
             return 0
 
         count = 0
-        for tba_match in tba_matches:
-            parsed = TBAService.parse_match(tba_match)
-
+        for ext in _provider(event.league).get_event_matches(event.external_key):
             # Only import qualification matches for now
-            if parsed['comp_level'] != 'qm':
+            if ext.level != QUAL:
                 continue
 
-            match = Match.query.filter_by(
-                event_id=event.id, number=parsed['number']
-            ).first()
-
+            match = Match.query.filter_by(event_id=event.id, number=ext.number).first()
             if not match:
-                match = Match(event_id=event.id, number=parsed['number'])
+                match = Match(event_id=event.id, number=ext.number)
                 db.session.add(match)
 
-            match.red_teams = parsed['red_teams']
-            match.blue_teams = parsed['blue_teams']
-            match.tba_match_key = parsed['tba_match_key']
+            match.red_teams = ext.red
+            match.blue_teams = ext.blue
+            match.external_key = ext.key
             count += 1
 
         db.session.commit()
         logger.info(f'Imported {count} matches for {event.name}')
         return count
+
+
+def _provider(league):
+    """Imports read straight from the source so a re-sync sees the latest data."""
+    return get_provider(league, cached=False)
+
+
+def _location(ext):
+    return ', '.join(p for p in [ext.city, ext.state_prov] if p) or None

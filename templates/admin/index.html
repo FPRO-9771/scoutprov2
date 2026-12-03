@@ -38,11 +38,11 @@
             <small class="text-muted">Create and edit match schedules</small>
         </div>
     </a>
-    <a href="{{ url_for('admin.tba_sync') }}" class="list-group-item list-group-item-action admin-item d-flex align-items-center gap-3">
+    <a href="{{ url_for('admin.sync') }}" class="list-group-item list-group-item-action admin-item d-flex align-items-center gap-3">
         <i class="bi bi-cloud-download admin-icon-danger"></i>
         <div>
-            <div class="fw-bold">TBA Sync</div>
-            <small class="text-muted">Import data from The Blue Alliance</small>
+            <div class="fw-bold">Data Sync</div>
+            <small class="text-muted">{% if provider.available %}Import events, teams and matches from {{ provider.display_name }}{% else %}Import events, teams and matches{% endif %}</small>
         </div>
     </a>
 </div>

@@ -6,7 +6,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
 - Flask + SQLAlchemy + Flask-Migrate
 - Bootstrap 5 (mobile-first)
 - Heroku (PostgreSQL in prod, SQLite in dev)
-- The Blue Alliance API for event/match data
+- External event/match data through providers (`web/providers/`): The Blue Alliance for FRC
 
 ## Project Structure
 - `app.py` — entry point, creates app via factory
@@ -17,6 +17,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
   - `models/` — one file per model
   - `routes/` — blueprints (one per concern)
   - `services/` — business logic (static methods)
+  - `providers/` — external data sources behind one interface (`get_provider(league)`)
   - `utils/` — shared helpers
 - `templates/` — Jinja2 templates
 - `static/` — CSS, JS, fonts
@@ -54,3 +55,7 @@ pytest
   team numbers are only unique per league, so look teams up with `TeamService.get_by_number(s)`,
   and use `get_event_or_404` / `get_match_or_404` for records taken from the URL
 - Never hard-code a team number; use `current_team()`
+- Outside `web/providers/`, nothing knows which API is in use: services call `get_provider(league)`
+  and work with the canonical shapes in `web/providers/base.py` (`ExtEvent`, `ExtMatch`, ...)
+- Tests never hit the network: use the `fake_provider` fixture, or `tests/tba_fixtures.py` to replay
+  the recorded TBA payloads in `tests/fixtures/tba/`

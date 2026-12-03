@@ -1,8 +1,9 @@
 """Parity: what the app derives from TBA data must not change.
 
 The snapshots in tests/fixtures/parity/ were produced by the code as it was
-before external data moved behind `web/providers/`, from the recorded payloads
-in tests/fixtures/tba/. Any refactor of that path must reproduce them exactly.
+before external data moved behind `web/providers/` (commit 78f4859), from the
+recorded payloads in tests/fixtures/tba/. The provider path must keep
+reproducing them exactly.
 
 `UPDATE_PARITY=1 pytest tests/test_tba_parity.py` rewrites the snapshots —
 only do that for an intended behaviour change, or after re-recording fixtures.
@@ -29,19 +30,19 @@ SNAPSHOTS = Path(__file__).parent / 'fixtures' / 'parity'
 # --- Adapters to the code under test (the only part a refactor may touch) ---
 
 def _import_team_events(game):
-    return ImportService.import_team_events(f'frc{OUR_TEAM}', YEAR, game.id)
+    return ImportService.import_team_events(OUR_TEAM, YEAR, game.id)
 
 
 def _remote_summary(team_number, event_key):
-    return TeamSummaryService.build_tba(team_number, f'frc{team_number}', event_key)
+    return TeamSummaryService.build_remote('frc', team_number, event_key)
 
 
 def _event_key(event):
-    return event.tba_event_key
+    return event.external_key
 
 
 def _match_key(match):
-    return match.tba_match_key
+    return match.external_key
 
 
 # --- Snapshot plumbing ---

@@ -1,20 +1,26 @@
 {% extends "base.html" %}
-{% block title %}TBA Sync — Admin — ScoutPro{% endblock %}
+{% block title %}Data Sync — Admin — ScoutPro{% endblock %}
 
 {% block content %}
 <div class="d-flex align-items-center mb-3">
     <a href="{{ url_for('admin.index') }}" class="btn btn-sm btn-outline-primary me-2">
         <i class="bi bi-arrow-left"></i>
     </a>
-    <h2 class="fw-bold text-primary mb-0">TBA Sync</h2>
+    <h2 class="fw-bold text-primary mb-0">Data Sync</h2>
 </div>
+
+{% if not provider.available %}
+<div class="alert alert-secondary">
+    <i class="bi bi-info-circle"></i> No data source is set up for {{ current_league.name }} yet. Add events, teams and matches by hand from the Admin panel.
+</div>
+{% else %}
 
 <h5 class="fw-bold text-muted text-uppercase small mt-4 mb-2">Import Events</h5>
 <div class="card mb-4">
-    <div class="card-header fw-bold">Import Team Events from TBA</div>
+    <div class="card-header fw-bold">Import Team Events from {{ provider.display_name }}</div>
     <div class="card-body">
         <p class="text-muted small mb-2">
-            Pull all events a team is attending in a given year. Existing events (matched by TBA key) are skipped — nothing is overwritten.
+            Pull all events a team is attending in a given year. Existing events (matched by external key) are skipped — nothing is overwritten.
         </p>
         <form action="{{ url_for('admin.import_team_events') }}" method="post">
             <div class="row g-2 mb-2">
@@ -43,15 +49,15 @@
 </div>
 
 <h5 class="fw-bold text-muted text-uppercase small mt-4 mb-2">Sync Active Event</h5>
-{% if event and event.tba_event_key %}
+{% if event and event.external_key %}
 <div class="card mb-3">
     <div class="card-body">
         <div class="mb-3">
             <div class="small text-muted">Currently active event</div>
             <div class="fw-bold">{{ event.name }}</div>
-            <div class="small text-muted">TBA key: <code>{{ event.tba_event_key }}</code></div>
+            <div class="small text-muted">External key: <code>{{ event.external_key }}</code></div>
         </div>
-        <p class="text-muted small mb-2">Re-import teams and matches for this event from The Blue Alliance.</p>
+        <p class="text-muted small mb-2">Re-import teams and matches for this event from {{ provider.display_name }}.</p>
         <div class="d-flex gap-2 flex-wrap">
             <form action="{{ url_for('admin.sync_teams') }}" method="post">
                 <button type="submit" class="btn btn-info">
@@ -68,12 +74,13 @@
 </div>
 {% elif event %}
 <div class="alert alert-warning">
-    <i class="bi bi-exclamation-triangle"></i> <strong>{{ event.name }}</strong> has no TBA event key configured. Set one in
-    <a href="{{ url_for('admin.events') }}">Event Management</a> to enable TBA sync.
+    <i class="bi bi-exclamation-triangle"></i> <strong>{{ event.name }}</strong> has no external event key. Set one in
+    <a href="{{ url_for('admin.events') }}">Event Management</a> to enable syncing.
 </div>
 {% else %}
 <div class="alert alert-secondary">
     <i class="bi bi-info-circle"></i> No active event selected. Pick one from the event picker to sync teams and matches.
 </div>
+{% endif %}
 {% endif %}
 {% endblock %}

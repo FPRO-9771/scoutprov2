@@ -16,7 +16,8 @@ class Event(db.Model):
     name = db.Column(db.String(200), nullable=False)
     location = db.Column(db.String(200), nullable=True)
     date = db.Column(db.Date, nullable=True)
-    tba_event_key = db.Column(db.String(50), unique=True, nullable=True)
+    # Key in the league's data provider (web/providers), e.g. TBA '2026mitvc'
+    external_key = db.Column(db.String(50), unique=True, nullable=True)
 
     teams = db.relationship('Team', secondary=event_teams, backref='events', lazy=True)
     matches = db.relationship('Match', backref='event', lazy=True)

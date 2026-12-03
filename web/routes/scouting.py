@@ -81,7 +81,7 @@ def match_list():
     if show_completed:
         matches = all_matches
     else:
-        matches = [m for m in all_matches if not m.tba_match_key or m.tba_match_key not in completed_keys]
+        matches = [m for m in all_matches if not m.external_key or m.external_key not in completed_keys]
 
     hidden_count = len(all_matches) - len(matches)
 

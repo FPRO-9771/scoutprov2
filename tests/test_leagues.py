@@ -3,6 +3,7 @@ import pytest
 
 from web.extensions import db
 from web.models import Event, Game, Match, Team, User
+from web.providers.base import ExtEvent, ExtMatch, ExtTeam, ExtTeamEventStatus, ExtVideo
 from web.services.team_service import TeamService
 
 
@@ -212,6 +213,119 @@ def test_admin_add_team_uses_league(ftc_client, app, two_leagues):
         assert twin in db.session.get(Event, two_leagues['ftc_event']).teams
 
 
-def test_ftc_tba_sync_blocked(ftc_client):
-    resp = ftc_client.post('/admin/tba/sync-teams', follow_redirects=True)
-    assert b'not available for FTC yet' in resp.data
+def test_ftc_sync_blocked_without_a_provider(ftc_client):
+    for path in ('/admin/sync/teams', '/admin/sync/matches', '/admin/sync/import-team-events'):
+        resp = ftc_client.post(path, follow_redirects=True)
+        assert b'No data source is set up for FTC yet' in resp.data
+
+
+# --- Data provider in the UI ---
+
+def _set_frc_event_key(app, two_leagues, key='fake-event'):
+    # The `app` fixture's context (and session) is the one requests run in
+    db.session.get(Event, two_leagues['frc_event']).external_key = key
+    db.session.commit()
+    return key
+
+
+def test_prep_remote_returns_provider_data(frc_client, app, two_leagues, fake_provider):
+    key = _set_frc_event_key(app, two_leagues)
+    past = ExtEvent(key='fake-past', name='Past Event Long Name', short_name='Past')
+    fake_provider.rankings[key] = {9771: 4}
+    fake_provider.statuses[(9771, 2026)] = [
+        ExtTeamEventStatus(event=past, rank=7),
+        ExtTeamEventStatus(event=ExtEvent(key=key, name='Current'), rank=4),
+    ]
+    fake_provider.team_events[(9771, 2026)] = [past]
+    fake_provider.team_matches[(9771, 'fake-past')] = [
+        ExtMatch(key='m1', level='qual', level_raw='qm', number=1, label='Qual 1',
+                 videos=[ExtVideo(url='https://video.example/1')]),
+        ExtMatch(key='m2', level='qual', level_raw='qm', number=2, label='Qual 2'),
+    ]
+
+    data = frc_client.get(f"/matches/prep/{two_leagues['frc_match']}/remote").get_json()
+
+    with app.app_context():
+        fpro = Team.query.filter_by(league='frc', number=9771).one().id
+        other = Team.query.filter_by(league='frc', number=1234).one().id
+    assert data[str(fpro)] == {
+        'rank': 4,
+        'past_events': [{'name': 'Past', 'rank': 7}],
+        'videos': [{'label': 'Past — Qual 1', 'url': 'https://video.example/1'}],
+    }
+    assert data[str(other)] == {'rank': None, 'past_events': [], 'videos': []}
+
+
+def test_videos_skipped_when_provider_has_none(frc_client, app, two_leagues, fake_provider):
+    key = _set_frc_event_key(app, two_leagues)
+    fake_provider.supports_videos = False
+    fake_provider.rankings[key] = {9771: 4}
+
+    data = frc_client.get(f"/matches/prep/{two_leagues['frc_match']}/remote").get_json()
+
+    assert all(summary['videos'] == [] for summary in data.values())
+    assert 'get_team_event_matches' not in fake_provider.calls
+    page = frc_client.get(f"/matches/prep/{two_leagues['frc_match']}").data.decode()
+    assert 'Loading rankings from Fake Data Source' in page
+    assert '<span data-remote-videos-btn' not in page
+
+
+def test_prep_page_names_the_provider(frc_client, two_leagues, fake_provider):
+    page = frc_client.get(f"/matches/prep/{two_leagues['frc_match']}").data.decode()
+    assert 'Loading rankings &amp; videos from Fake Data Source' in page
+    assert 'href="https://fake.example/team/1234"' in page
+    assert '<span data-remote-videos-btn' in page
+
+
+def test_prep_page_without_a_provider(ftc_client, two_leagues):
+    page = ftc_client.get(f"/matches/prep/{two_leagues['ftc_match']}").data.decode()
+    assert 'remote-loading' not in page          # no banner, no lazy-load script
+    assert 'thebluealliance' not in page
+    data = ftc_client.get(f"/matches/prep/{two_leagues['ftc_match']}/remote").get_json()
+    assert all(s == {'rank': None, 'past_events': [], 'videos': []} for s in data.values())
+
+
+def test_team_page_links_to_provider(frc_client, ftc_client):
+    assert b'href="https://www.thebluealliance.com/team/1234"' in frc_client.get('/teams/1234').data
+    assert b'thebluealliance' not in ftc_client.get('/teams/1234').data
+
+
+def test_sync_page_wording(frc_client, ftc_client):
+    frc = frc_client.get('/admin/sync').data.decode()
+    assert 'Data Sync' in frc
+    assert 'Import Team Events from The Blue Alliance' in frc
+    ftc = ftc_client.get('/admin/sync').data.decode()
+    assert 'No data source is set up for FTC yet' in ftc
+    assert 'Import Team Events' not in ftc
+    assert frc_client.get('/admin/tba').status_code == 404
+
+
+def test_sync_imports_through_the_provider(frc_client, app, two_leagues, fake_provider):
+    key = _set_frc_event_key(app, two_leagues)
+    fake_provider.event_teams[key] = [ExtTeam(4242, 'Newcomer')]
+    fake_provider.event_matches[key] = [
+        ExtMatch(key='q2', level='qual', level_raw='qm', number=2, red=[9771, 1, 2], blue=[3, 4, 5]),
+    ]
+    fake_provider.team_events[(9771, 2026)] = [ExtEvent(key='fake-2', name='Second Event')]
+
+    frc_client.post('/admin/sync/teams')
+    frc_client.post('/admin/sync/matches')
+    with app.app_context():
+        game_id = db.session.get(Event, two_leagues['frc_event']).game_id
+    resp = frc_client.post('/admin/sync/import-team-events',
+                           data={'year': 2026, 'game_id': game_id}, follow_redirects=True)
+
+    assert b'Imported 1 new event(s): Second Event' in resp.data
+    with app.app_context():
+        event = db.session.get(Event, two_leagues['frc_event'])
+        assert 4242 in [t.number for t in event.teams]
+        assert Match.query.filter_by(event_id=event.id, number=2).one().external_key == 'q2'
+
+
+def test_event_form_saves_external_key(frc_client, app, two_leagues):
+    page = frc_client.get('/admin/events').data.decode()
+    assert 'External Event Key' in page and 'e.g. 2026mitvc' in page
+    frc_client.post(f"/admin/events/{two_leagues['frc_event']}/update",
+                    data={'name': 'FRC Traverse City', 'external_key': '2026mitvc'})
+    with app.app_context():
+        assert db.session.get(Event, two_leagues['frc_event']).external_key == '2026mitvc'

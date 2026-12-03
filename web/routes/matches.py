@@ -49,28 +49,27 @@ def prep_detail(match_id):
                            summaries=summaries)
 
 
-@matches_bp.route('/prep/<int:match_id>/tba')
+@matches_bp.route('/prep/<int:match_id>/remote')
 @login_required
-def prep_tba(match_id):
-    """Lazy-loaded TBA data (rank, past events, videos) for every team in the match.
+def prep_remote(match_id):
+    """Lazy-loaded provider data (rank, past events, videos) for every team in the match.
 
-    Fetches all teams in parallel so cold-cache latency is one TBA round-trip,
+    Fetches all teams in parallel so cold-cache latency is one provider round-trip,
     not N sequential ones.
     """
     match = get_match_or_404(match_id)
     event = match.event
-    event_key = event.tba_event_key if event else None
+    league, event_key = event.league, event.external_key
 
     team_numbers = (match.red_teams or []) + (match.blue_teams or [])
-    teams = _resolve_teams(team_numbers)
-    tasks = [(t.id, t.number, t.tba_key) for t in teams]
+    tasks = [(t.id, t.number) for t in _resolve_teams(team_numbers)]
 
     app = current_app._get_current_object()
 
     def fetch(task):
-        team_id, number, tba_key = task
+        team_id, number = task
         with app.app_context():
-            return team_id, TeamSummaryService.build_tba(number, tba_key, event_key)
+            return team_id, TeamSummaryService.build_remote(league, number, event_key)
 
     results = {}
     if tasks:

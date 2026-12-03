@@ -6,8 +6,8 @@ from web.models.team import Team
 
 # Teams scouts log in as
 HOME_TEAMS = [
-    {'league': FRC, 'number': 9771, 'name': 'FPRO', 'tba_key': 'frc9771'},
-    {'league': FTC, 'number': 39391, 'name': 'FPROTO', 'tba_key': None},
+    {'league': FRC, 'number': 9771, 'name': 'FPRO'},
+    {'league': FTC, 'number': 39391, 'name': 'FPROTO'},
 ]
 
 GAMES = [

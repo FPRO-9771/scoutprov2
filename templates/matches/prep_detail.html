@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_team_summary.html" import team_summary, alliance_fuel_summary %}
+{% from "_team_summary.html" import team_summary, alliance_fuel_summary with context %}
 {% block title %}Match {{ match.number }} Prep — ScoutPro{% endblock %}
 
 {% block content %}
@@ -10,10 +10,12 @@
     <h2>Match {{ match.number }} Prep</h2>
 </div>
 
-<div id="tba-loading" class="alert alert-info d-flex align-items-center py-2 mb-3">
+{% if provider.available %}
+<div id="remote-loading" class="alert alert-info d-flex align-items-center py-2 mb-3">
     <div class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></div>
-    <small class="mb-0">Loading rankings & videos from The Blue Alliance…</small>
+    <small class="mb-0">Loading rankings{% if provider.supports_videos %} &amp; videos{% endif %} from {{ provider.display_name }}…</small>
 </div>
+{% endif %}
 
 {% macro render_team_card(team) %}
 {% set is_us = team.id == current_team.id %}
@@ -28,7 +30,7 @@
         {% endif %}
     </div>
     <div class="card-body">
-        {{ team_summary(team, summaries.get(team.id, {}), lazy_tba=True) }}
+        {{ team_summary(team, summaries.get(team.id, {}), lazy_remote=True) }}
     </div>
 </div>
 {% endmacro %}
@@ -49,9 +51,10 @@
 {% endblock %}
 
 {% block scripts %}
+{% if provider.available %}
 <script>
 (function () {
-    const url = "{{ url_for('matches.prep_tba', match_id=match.id) }}";
+    const url = "{{ url_for('matches.prep_remote', match_id=match.id) }}";
 
     function escapeHtml(text) {
         const div = document.createElement('div');
@@ -90,28 +93,29 @@
         el.outerHTML = html;
     }
 
-    const banner = document.getElementById('tba-loading');
+    const banner = document.getElementById('remote-loading');
 
     API.get(url).then(data => {
         for (const [teamId, summary] of Object.entries(data)) {
-            fillSlot(`[data-tba-rank="${teamId}"]`, renderRank(summary));
+            fillSlot(`[data-remote-rank="${teamId}"]`, renderRank(summary));
             const videos = summary.videos || [];
             if (videos.length > 0) {
-                fillSlot(`[data-tba-videos-btn="${teamId}"]`, renderVideosButton(teamId));
-                fillSlot(`[data-tba-videos-collapse="${teamId}"]`, renderVideosCollapse(teamId, videos));
+                fillSlot(`[data-remote-videos-btn="${teamId}"]`, renderVideosButton(teamId));
+                fillSlot(`[data-remote-videos-collapse="${teamId}"]`, renderVideosCollapse(teamId, videos));
             } else {
-                fillSlot(`[data-tba-videos-btn="${teamId}"]`, '');
-                fillSlot(`[data-tba-videos-collapse="${teamId}"]`, '');
+                fillSlot(`[data-remote-videos-btn="${teamId}"]`, '');
+                fillSlot(`[data-remote-videos-collapse="${teamId}"]`, '');
             }
         }
         if (banner) banner.remove();
     }).catch(err => {
-        console.warn('TBA lazy-load failed:', err);
+        console.warn('Provider lazy-load failed:', err);
         if (banner) {
             banner.className = 'alert alert-warning py-2 mb-3';
-            banner.innerHTML = '<small class="mb-0">Couldn\'t load TBA data — rankings & videos unavailable.</small>';
+            banner.innerHTML = '<small class="mb-0">Couldn\'t load {{ provider.display_name }} data — rankings{% if provider.supports_videos %} &amp; videos{% endif %} unavailable.</small>';
         }
     });
 })();
 </script>
+{% endif %}
 {% endblock %}

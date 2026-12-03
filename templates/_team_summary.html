@@ -1,4 +1,5 @@
-{# Reusable team summary card body — expects `team` and `summary` #}
+{# Reusable team summary card body — expects `team` and `summary`.
+   Import `with context`: the macros read `provider` (the league's data provider). #}
 
 {% macro bar_metric(label, value, max_val, color, suffix='') %}
     {% set pct = ((value / max_val) * 100) if value is not none and value > 0 else 0 %}
@@ -11,15 +12,15 @@
     </div>
 {% endmacro %}
 
-{% macro team_summary(team, summary, lazy_tba=False) %}
+{% macro team_summary(team, summary, lazy_remote=False) %}
     {% set avgs = summary.averages %}
     {% set robot = summary.robot %}
     {% set rank = summary.rank %}
     {% set past = summary.past_events %}
     {% set videos = summary.videos %}
 
-    {% if lazy_tba %}
-    <div data-tba-rank="{{ team.id }}"></div>
+    {% if lazy_remote %}
+    <div data-remote-rank="{{ team.id }}"></div>
     {% elif rank or past %}
     <table class="table table-sm prep-ranks-table mb-2">
         <tbody>
@@ -76,19 +77,21 @@
 
     <div class="mb-1">
         <div class="d-flex gap-2">
-            {% if lazy_tba %}
-            <span data-tba-videos-btn="{{ team.id }}" hidden></span>
+            {% if lazy_remote and provider.supports_videos %}
+            <span data-remote-videos-btn="{{ team.id }}" hidden></span>
             {% elif videos %}
             <button class="btn btn-sm btn-outline-primary flex-grow-1" type="button" data-bs-toggle="collapse" data-bs-target="#videos-{{ team.id }}" aria-expanded="false">
                 <i class="bi bi-play-circle"></i> Videos
             </button>
             {% endif %}
-            <a href="https://www.thebluealliance.com/team/{{ team.number }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary flex-grow-1">
-                <i class="bi bi-box-arrow-up-right"></i> TBA
+            {% if provider.available %}
+            <a href="{{ provider.team_url(team.number) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary flex-grow-1">
+                <i class="bi bi-box-arrow-up-right"></i> {{ provider.short_name }}
             </a>
+            {% endif %}
         </div>
-        {% if lazy_tba %}
-        <div data-tba-videos-collapse="{{ team.id }}"></div>
+        {% if lazy_remote and provider.supports_videos %}
+        <div data-remote-videos-collapse="{{ team.id }}"></div>
         {% elif videos %}
         <div class="collapse mt-2" id="videos-{{ team.id }}">
             {% for v in videos %}

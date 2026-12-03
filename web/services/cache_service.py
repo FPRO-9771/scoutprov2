@@ -2,7 +2,7 @@ import time
 
 
 class CacheService:
-    """Simple in-memory TTL cache for TBA API responses."""
+    """Simple in-memory TTL cache for external API responses."""
 
     _cache = {}
     DEFAULT_TTL = 300  # 5 minutes

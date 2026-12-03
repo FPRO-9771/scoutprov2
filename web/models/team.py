@@ -8,7 +8,6 @@ class Team(db.Model):
     league = db.Column(db.String(10), nullable=False)  # web.leagues key: 'frc' | 'ftc'
     number = db.Column(db.Integer, nullable=False)
     name = db.Column(db.String(200), nullable=True)
-    tba_key = db.Column(db.String(20), unique=True, nullable=True)
     # Home teams are the ones scouts log in as (e.g. FPRO, FPROTO)
     is_home = db.Column(db.Boolean, nullable=False, default=False)
 

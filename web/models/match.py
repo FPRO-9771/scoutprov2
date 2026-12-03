@@ -9,7 +9,7 @@ class Match(db.Model):
     number = db.Column(db.Integer, nullable=False)
     red_teams = db.Column(db.JSON, nullable=False, default=list)
     blue_teams = db.Column(db.JSON, nullable=False, default=list)
-    tba_match_key = db.Column(db.String(50), unique=True, nullable=True)
+    external_key = db.Column(db.String(50), unique=True, nullable=True)
 
     outcomes = db.relationship('Outcome', backref='match', lazy=True)
 

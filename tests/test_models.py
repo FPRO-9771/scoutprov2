@@ -11,7 +11,7 @@ def session(app):
 
 
 def test_create_team(session):
-    team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771')
+    team = Team(league='frc', number=9771, name='FPRO')
     session.add(team)
     session.commit()
     assert team.id is not None
@@ -28,11 +28,11 @@ def test_create_game(session):
 
 def test_create_event_with_teams(session):
     game = Game(name='Rebuilt', league='frc', score_config=[])
-    team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771')
+    team = Team(league='frc', number=9771, name='FPRO')
     session.add_all([game, team])
     session.commit()
 
-    event = Event(game_id=game.id, name='Traverse City', tba_event_key='2026mitraverse')
+    event = Event(game_id=game.id, name='Traverse City', external_key='2026mitraverse')
     event.teams.append(team)
     session.add(event)
     session.commit()

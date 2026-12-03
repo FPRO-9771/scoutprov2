@@ -6,6 +6,7 @@ from web.extensions import db
 from web.leagues import get_league
 from web.models.event import Event
 from web.models.match import Match
+from web.providers import get_provider
 from web.services.team_service import TeamService
 
 
@@ -56,4 +57,5 @@ def template_context():
     return {
         'current_team': team,
         'current_league': get_league(team.league) if team else None,
+        'provider': get_provider(team.league if team else None),
     }

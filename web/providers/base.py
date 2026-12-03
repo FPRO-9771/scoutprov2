@@ -1,0 +1,143 @@
+"""Canonical shapes for external match data, and the interface every data
+source implements. Outside `web/providers/`, nothing knows which API is in use."""
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from datetime import date
+
+QUAL = 'qual'
+PLAYOFF = 'playoff'
+FINAL = 'final'
+
+
+@dataclass
+class ExtEvent:
+    key: str                        # adapter-defined, opaque to the app
+    name: str
+    short_name: str | None = None
+    city: str | None = None
+    state_prov: str | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+
+
+@dataclass
+class ExtTeam:
+    number: int
+    name: str | None = None         # nickname
+
+
+@dataclass
+class ExtVideo:
+    url: str                        # full watch URL
+    label: str | None = None
+
+
+@dataclass
+class ExtMatch:
+    key: str                        # adapter-defined, unique per event
+    level: str                      # QUAL | PLAYOFF | FINAL
+    level_raw: str                  # adapter's own level code (e.g. TBA 'qm', 'sf', 'f')
+    number: int
+    set_number: int | None = None
+    red: list[int] = field(default_factory=list)
+    blue: list[int] = field(default_factory=list)
+    completed: bool = False
+    scheduled_time: int | None = None   # unix seconds; best prediction available
+    actual_time: int | None = None
+    videos: list[ExtVideo] = field(default_factory=list)
+    label: str = ''                 # human label, e.g. "Qual 12", "SF 2-1"
+
+
+@dataclass
+class ExtTeamEventStatus:
+    event: ExtEvent
+    rank: int | None = None
+
+
+class MatchDataProvider(ABC):
+    """A source of events, teams, matches and rankings for one league.
+
+    Every `get_*` method returns an empty value (None / [] / {}) on failure and
+    logs a warning, so callers never need try/except. Match lists come back in
+    play order (earliest first).
+    """
+
+    league: str
+    display_name: str               # "The Blue Alliance"
+    short_name: str                 # "TBA" — for buttons
+    event_key_hint: str             # example event key, shown on the admin form
+    supports_videos: bool
+    available = True                # False only for the "no data source" provider
+
+    @property
+    def configured(self):
+        """Whether the provider has what it needs (e.g. an API key) to make requests."""
+        return True
+
+    @abstractmethod
+    def team_url(self, number) -> str | None: ...
+
+    @abstractmethod
+    def season_for_event(self, event_key) -> int | None: ...
+
+    @abstractmethod
+    def get_event(self, event_key) -> ExtEvent | None: ...
+
+    @abstractmethod
+    def get_team_events(self, team_number, season) -> list[ExtEvent]: ...
+
+    @abstractmethod
+    def get_event_teams(self, event_key) -> list[ExtTeam]: ...
+
+    @abstractmethod
+    def get_event_matches(self, event_key) -> list[ExtMatch]: ...
+
+    @abstractmethod
+    def get_event_rankings(self, event_key) -> dict[int, int]:
+        """Team number -> rank."""
+
+    @abstractmethod
+    def get_team_event_statuses(self, team_number, season) -> list[ExtTeamEventStatus]: ...
+
+    @abstractmethod
+    def get_team_event_matches(self, team_number, event_key) -> list[ExtMatch]: ...
+
+
+class NullProvider(MatchDataProvider):
+    """Stands in for a league with no data source: everything comes back empty."""
+
+    display_name = ''
+    short_name = ''
+    event_key_hint = ''
+    supports_videos = False
+    available = False
+
+    def __init__(self, league=None):
+        self.league = league
+
+    def team_url(self, number):
+        return None
+
+    def season_for_event(self, event_key):
+        return None
+
+    def get_event(self, event_key):
+        return None
+
+    def get_team_events(self, team_number, season):
+        return []
+
+    def get_event_teams(self, event_key):
+        return []
+
+    def get_event_matches(self, event_key):
+        return []
+
+    def get_event_rankings(self, event_key):
+        return {}
+
+    def get_team_event_statuses(self, team_number, season):
+        return []
+
+    def get_team_event_matches(self, team_number, event_key):
+        return []

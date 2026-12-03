@@ -1,8 +1,10 @@
 import pytest
 
-from web import create_app
+from web import create_app, providers
 from web.extensions import db as _db
 from web.models import Game, Team, Event, Match, User
+from web.services.cache_service import CacheService
+from tests.fake_provider import FakeProvider
 
 
 class TestConfig:
@@ -23,6 +25,17 @@ def app():
 
 
 @pytest.fixture
+def fake_provider(app, monkeypatch):
+    """FRC's data provider replaced by an in-memory fake — no HTTP. Fill its
+    dicts (`event_matches`, `rankings`, ...) to set what the app sees."""
+    provider = FakeProvider()
+    monkeypatch.setitem(providers.ADAPTERS, provider.league, lambda: provider)
+    CacheService.clear()
+    yield provider
+    CacheService.clear()
+
+
+@pytest.fixture
 def client(app):
     return app.test_client()
 
@@ -31,14 +44,14 @@ def client(app):
 def seeded_app(app):
     """App with team 9771, a game, event, teams, matches, and a user."""
     with app.app_context():
-        team = Team(league='frc', number=9771, name='FPRO', tba_key='frc9771', is_home=True)
-        team2 = Team(league='frc', number=1234, name='TestBot', tba_key='frc1234')
-        team3 = Team(league='frc', number=5678, name='RoboTeam', tba_key='frc5678')
+        team = Team(league='frc', number=9771, name='FPRO', is_home=True)
+        team2 = Team(league='frc', number=1234, name='TestBot')
+        team3 = Team(league='frc', number=5678, name='RoboTeam')
         game = Game(name='Rebuilt', league='frc', score_config=[])
         _db.session.add_all([team, team2, team3, game])
         _db.session.commit()
 
-        event = Event(game_id=game.id, name='Traverse City', tba_event_key='2025mitraverse')
+        event = Event(game_id=game.id, name='Traverse City', external_key='2025mitraverse')
         event.teams.extend([team, team2, team3])
         _db.session.add(event)
         _db.session.commit()
