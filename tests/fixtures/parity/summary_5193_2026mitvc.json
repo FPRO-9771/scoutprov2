@@ -1,0 +1,87 @@
+{
+ "past_events": [
+  {
+   "name": "Curie",
+   "rank": 12
+  },
+  {
+   "name": "MSC - Consumers Energy Foundation",
+   "rank": 4
+  },
+  {
+   "name": "Escanaba",
+   "rank": 2
+  },
+  {
+   "name": "Kettering Kickoff - Day 2",
+   "rank": 2
+  },
+  {
+   "name": "Great Lakes Bay Bot Bash",
+   "rank": 1
+  }
+ ],
+ "rank": 1,
+ "videos": [
+  {
+   "label": "Great Lakes Bay Bot Bash \u2014 F 1-2",
+   "url": "https://www.youtube.com/watch?v=VuEoSk0bLhY"
+  },
+  {
+   "label": "Great Lakes Bay Bot Bash \u2014 F 1",
+   "url": "https://www.youtube.com/watch?v=gQQQxRBtG8g"
+  },
+  {
+   "label": "Great Lakes Bay Bot Bash \u2014 SF 11",
+   "url": "https://www.youtube.com/watch?v=2xS0w7nBCHc"
+  },
+  {
+   "label": "Curie \u2014 SF 13",
+   "url": "https://www.youtube.com/watch?v=XyJtyFvCMck"
+  },
+  {
+   "label": "Curie \u2014 SF 12",
+   "url": "https://www.youtube.com/watch?v=pgxAmGwseOI"
+  },
+  {
+   "label": "Curie \u2014 SF 9",
+   "url": "https://www.youtube.com/watch?v=CMnU5QmofAw"
+  },
+  {
+   "label": "MSC - Consumers Energy Foundation \u2014 SF 13",
+   "url": "https://www.youtube.com/watch?v=Rd8HwmlxtNo"
+  },
+  {
+   "label": "MSC - Consumers Energy Foundation \u2014 SF 12",
+   "url": "https://www.youtube.com/watch?v=YUtI8PTYSbM"
+  },
+  {
+   "label": "MSC - Consumers Energy Foundation \u2014 SF 10",
+   "url": "https://www.youtube.com/watch?v=bGn2pcEfhRU"
+  },
+  {
+   "label": "Escanaba \u2014 F 1-2",
+   "url": "https://www.youtube.com/watch?v=0efw-A2E7-g"
+  },
+  {
+   "label": "Escanaba \u2014 F 1",
+   "url": "https://www.youtube.com/watch?v=qWYHOdKB_Vc"
+  },
+  {
+   "label": "Escanaba \u2014 SF 11",
+   "url": "https://www.youtube.com/watch?v=ND4zSmvKvXM"
+  },
+  {
+   "label": "Traverse City \u2014 F 1-2",
+   "url": "https://www.youtube.com/watch?v=ghSVs7ZoVTE"
+  },
+  {
+   "label": "Traverse City \u2014 F 1",
+   "url": "https://www.youtube.com/watch?v=t-gT1EPt8dU"
+  },
+  {
+   "label": "Traverse City \u2014 SF 11",
+   "url": "https://www.youtube.com/watch?v=jfy_KgnZlhg"
+  }
+ ]
+}

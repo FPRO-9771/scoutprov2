@@ -1,0 +1,72 @@
+{
+ "alliance": {
+  "backup": null,
+  "name": "Alliance 1",
+  "number": 1,
+  "pick": 1
+ },
+ "alliance_status_str": "<b>1st Pick</b> of <b>Alliance 1</b>",
+ "last_match_key": "2026miesc_f1m2",
+ "next_match_key": null,
+ "overall_status_str": "Team 5193 was <b>Rank 2/40</b> with a record of <b>10-2-0</b> in quals, competed in the playoffs as the <b>1st Pick</b> of <b>Alliance 1</b>, and <b>won the event</b> with a playoff record of <b>5-0-0</b>.",
+ "pit_location": "A12",
+ "playoff": {
+  "current_level_record": {
+   "losses": 0,
+   "ties": 0,
+   "wins": 2
+  },
+  "double_elim_round": "Finals",
+  "level": "f",
+  "playoff_type": 10,
+  "record": {
+   "losses": 0,
+   "ties": 0,
+   "wins": 5
+  },
+  "status": "won"
+ },
+ "playoff_status_str": "<b>Won the event</b> with a playoff record of <b>5-0-0</b>",
+ "qual": {
+  "num_teams": 40,
+  "ranking": {
+   "dq": 0,
+   "matches_played": 12,
+   "qual_average": null,
+   "rank": 2,
+   "record": {
+    "losses": 2,
+    "ties": 0,
+    "wins": 10
+   },
+   "sort_orders": [
+    3.75,
+    286.08,
+    58.75,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "team_key": "frc5193"
+  },
+  "sort_order_info": [
+   {
+    "name": "Ranking Score",
+    "precision": 2
+   },
+   {
+    "name": "Avg Match",
+    "precision": 2
+   },
+   {
+    "name": "Avg Auto Fuel",
+    "precision": 2
+   },
+   {
+    "name": "Avg Tower",
+    "precision": 2
+   }
+  ],
+  "status": "completed"
+ }
+}

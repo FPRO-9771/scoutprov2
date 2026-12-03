@@ -1,0 +1,235 @@
+[
+ {
+  "address": "1001 Avenida De Las Americas",
+  "city": "Houston",
+  "country": "USA",
+  "district": null,
+  "division_keys": [],
+  "end_date": "2026-05-02",
+  "event_code": "arc",
+  "event_type": 3,
+  "event_type_string": "Championship Division",
+  "first_event_code": "archimedes",
+  "first_event_id": null,
+  "gmaps_place_id": null,
+  "gmaps_url": null,
+  "key": "2026arc",
+  "lat": null,
+  "lng": null,
+  "location_name": "George R. Brown Convention Center",
+  "name": "Archimedes Division",
+  "parent_event_key": "2026cmptx",
+  "playoff_type": 10,
+  "playoff_type_string": "Double Elimination Bracket (8 Alliances)",
+  "postal_code": "77010",
+  "remap_teams": null,
+  "short_name": "Archimedes",
+  "start_date": "2026-04-29",
+  "state_prov": "TX",
+  "timezone": "America/Chicago",
+  "webcasts": [
+   {
+    "channel": "265TvNiCV94",
+    "date": "2026-04-29",
+    "type": "youtube"
+   },
+   {
+    "channel": "qez41N1qB9s",
+    "date": "2026-04-30",
+    "type": "youtube"
+   },
+   {
+    "channel": "XuQbxsAbEXg",
+    "date": "2026-05-01",
+    "type": "youtube"
+   },
+   {
+    "channel": "h5CFfVw6H0Y",
+    "date": "2026-05-02",
+    "type": "youtube"
+   }
+  ],
+  "website": "https://www.firstchampionship.org",
+  "week": null,
+  "year": 2026
+ },
+ {
+  "address": "210 Sports Drive",
+  "city": "Big Rapids",
+  "country": "USA",
+  "district": {
+   "abbreviation": "fim",
+   "display_name": "FIRST in Michigan",
+   "key": "2026fim",
+   "official_advancement_counts": {
+    "cmp": 83,
+    "dcmp": 160
+   },
+   "year": 2026
+  },
+  "division_keys": [],
+  "end_date": "2026-04-11",
+  "event_code": "mibig",
+  "event_type": 1,
+  "event_type_string": "District",
+  "first_event_code": "mibig",
+  "first_event_id": null,
+  "gmaps_place_id": null,
+  "gmaps_url": null,
+  "key": "2026mibig",
+  "lat": null,
+  "lng": null,
+  "location_name": "Ferris State University",
+  "name": "FIM District Ferris State Event presented by Ferris State University",
+  "parent_event_key": null,
+  "playoff_type": 10,
+  "playoff_type_string": "Double Elimination Bracket (8 Alliances)",
+  "postal_code": "49307",
+  "remap_teams": null,
+  "short_name": "Ferris State",
+  "start_date": "2026-04-09",
+  "state_prov": "MI",
+  "timezone": "America/New_York",
+  "webcasts": [
+   {
+    "channel": "RVC44r6EmHU",
+    "date": "2026-04-09",
+    "type": "youtube"
+   },
+   {
+    "channel": "IzU7GWhmpxs",
+    "date": "2026-04-10",
+    "type": "youtube"
+   },
+   {
+    "channel": "qsjiRoSKPt0",
+    "date": "2026-04-11",
+    "type": "youtube"
+   },
+   {
+    "channel": "XuXl4s7ewx8",
+    "date": "2026-04-11",
+    "type": "youtube"
+   }
+  ],
+  "website": "http://www.firstinmichigan.org",
+  "week": 5,
+  "year": 2026
+ },
+ {
+  "address": "Ryder Center 7400 Bay Road",
+  "city": "University Center",
+  "country": "USA",
+  "district": {
+   "abbreviation": "fim",
+   "display_name": "FIRST in Michigan",
+   "key": "2026fim",
+   "official_advancement_counts": {
+    "cmp": 83,
+    "dcmp": 160
+   },
+   "year": 2026
+  },
+  "division_keys": [],
+  "end_date": "2026-04-18",
+  "event_code": "micmp1",
+  "event_type": 5,
+  "event_type_string": "District Championship Division",
+  "first_event_code": "micmp1",
+  "first_event_id": null,
+  "gmaps_place_id": null,
+  "gmaps_url": null,
+  "key": "2026micmp1",
+  "lat": null,
+  "lng": null,
+  "location_name": "Saginaw Valley State University",
+  "name": "FIRST in Michigan State Championship - DTE Energy Foundation Division",
+  "parent_event_key": "2026micmp",
+  "playoff_type": 10,
+  "playoff_type_string": "Double Elimination Bracket (8 Alliances)",
+  "postal_code": "48710",
+  "remap_teams": null,
+  "short_name": "MSC - DTE Energy Foundation",
+  "start_date": "2026-04-16",
+  "state_prov": "MI",
+  "timezone": "America/New_York",
+  "webcasts": [
+   {
+    "channel": "q4JuvuJ0ODc",
+    "date": "2026-04-16",
+    "type": "youtube"
+   },
+   {
+    "channel": "_DTdFpvdGt0",
+    "date": "2026-04-17",
+    "type": "youtube"
+   },
+   {
+    "channel": "AVni9CPONZs",
+    "date": "2026-04-18",
+    "type": "youtube"
+   }
+  ],
+  "website": "https://www.firstinmichigan.org/",
+  "week": 6,
+  "year": 2026
+ },
+ {
+  "address": "5376 N Long Lake Road",
+  "city": "Traverse City",
+  "country": "USA",
+  "district": {
+   "abbreviation": "fim",
+   "display_name": "FIRST in Michigan",
+   "key": "2026fim",
+   "official_advancement_counts": {
+    "cmp": 83,
+    "dcmp": 160
+   },
+   "year": 2026
+  },
+  "division_keys": [],
+  "end_date": "2026-03-21",
+  "event_code": "mitvc",
+  "event_type": 1,
+  "event_type_string": "District",
+  "first_event_code": "mitvc",
+  "first_event_id": null,
+  "gmaps_place_id": null,
+  "gmaps_url": null,
+  "key": "2026mitvc",
+  "lat": null,
+  "lng": null,
+  "location_name": "Traverse City West Senior High School",
+  "name": "FIM District Traverse City Event presented by Cone Drive",
+  "parent_event_key": null,
+  "playoff_type": 10,
+  "playoff_type_string": "Double Elimination Bracket (8 Alliances)",
+  "postal_code": "49685",
+  "remap_teams": null,
+  "short_name": "Traverse City",
+  "start_date": "2026-03-19",
+  "state_prov": "MI",
+  "timezone": "America/New_York",
+  "webcasts": [
+   {
+    "channel": "Ovyx7UVcjfY",
+    "date": "2026-03-19",
+    "type": "youtube"
+   },
+   {
+    "channel": "xXKSk-kaTMM",
+    "date": "2026-03-20",
+    "type": "youtube"
+   },
+   {
+    "channel": "tfFVsOAJLUA",
+    "date": "2026-03-21",
+    "type": "youtube"
+   }
+  ],
+  "website": "http://www.firstinmichigan.org",
+  "week": 2,
+  "year": 2026
+ }
+]

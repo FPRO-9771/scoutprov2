@@ -1,0 +1,52 @@
+{
+ "alliance": null,
+ "alliance_status_str": "--",
+ "last_match_key": "2026arc_qm119",
+ "next_match_key": null,
+ "overall_status_str": "Team 9771 was <b>Rank 74/75</b> with a record of <b>1-8-1</b> in quals.",
+ "pit_location": "A30",
+ "playoff": null,
+ "playoff_status_str": "--",
+ "qual": {
+  "num_teams": 75,
+  "ranking": {
+   "dq": 0,
+   "matches_played": 10,
+   "qual_average": null,
+   "rank": 74,
+   "record": {
+    "losses": 8,
+    "ties": 1,
+    "wins": 1
+   },
+   "sort_orders": [
+    0.6,
+    278.8,
+    64.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "team_key": "frc9771"
+  },
+  "sort_order_info": [
+   {
+    "name": "Ranking Score",
+    "precision": 2
+   },
+   {
+    "name": "Avg Match",
+    "precision": 2
+   },
+   {
+    "name": "Avg Auto Fuel",
+    "precision": 2
+   },
+   {
+    "name": "Avg Tower",
+    "precision": 2
+   }
+  ],
+  "status": "completed"
+ }
+}

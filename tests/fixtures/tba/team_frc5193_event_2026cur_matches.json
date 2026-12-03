@@ -1,0 +1,606 @@
+[
+ {
+  "actual_time": 1777553890,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 402,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc5193",
+     "frc3792",
+     "frc7567"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 704,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc589",
+     "frc254",
+     "frc10254"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm1",
+  "match_number": 1,
+  "post_result_time": 1777554136,
+  "predicted_time": 1777554000,
+  "set_number": 1,
+  "time": 1777554000,
+  "videos": [
+   {
+    "key": "rQ6BuUc87ZI",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "red"
+ },
+ {
+  "actual_time": 1777666107,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 385,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc5193",
+     "frc2053",
+     "frc10922"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 490,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc7028",
+     "frc3932",
+     "frc2992"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm104",
+  "match_number": 104,
+  "post_result_time": 1777666313,
+  "predicted_time": 1777666239,
+  "set_number": 1,
+  "time": 1777665840,
+  "videos": [
+   {
+    "key": "VDIYJgq_v1c",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "red"
+ },
+ {
+  "actual_time": 1777670576,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 535,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc2992",
+     "frc5193",
+     "frc2443"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 440,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc2637",
+     "frc2412",
+     "frc9068"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm113",
+  "match_number": 113,
+  "post_result_time": 1777670761,
+  "predicted_time": 1777670639,
+  "set_number": 1,
+  "time": 1777670160,
+  "videos": [
+   {
+    "key": "23ZBLcBeSlk",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "blue"
+ },
+ {
+  "actual_time": 1777571189,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 272,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc11318",
+     "frc10349",
+     "frc6045"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 349,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc5193",
+     "frc1477",
+     "frc8575"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm25",
+  "match_number": 25,
+  "post_result_time": 1777571396,
+  "predicted_time": 1777571258,
+  "set_number": 1,
+  "time": 1777571100,
+  "videos": [
+   {
+    "key": "Se57nFOcybY",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "red"
+ },
+ {
+  "actual_time": 1777576620,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 393,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc4027",
+     "frc5193",
+     "frc9077"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 329,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc987",
+     "frc2357",
+     "frc7567"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm35",
+  "match_number": 35,
+  "post_result_time": 1777576800,
+  "predicted_time": 1777577109,
+  "set_number": 1,
+  "time": 1777575900,
+  "videos": [
+   {
+    "key": "rXwrKaZeFxI",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "blue"
+ },
+ {
+  "actual_time": 1777580668,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 371,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc3181",
+     "frc11304",
+     "frc870"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 424,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc1684",
+     "frc1714",
+     "frc5193"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm43",
+  "match_number": 43,
+  "post_result_time": 1777580867,
+  "predicted_time": 1777580694,
+  "set_number": 1,
+  "time": 1777579740,
+  "videos": [
+   {
+    "key": "bkgeuSI_BAU",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "red"
+ },
+ {
+  "actual_time": 1777585162,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 599,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc571",
+     "frc294",
+     "frc6800"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 527,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc6615",
+     "frc166",
+     "frc5193"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm52",
+  "match_number": 52,
+  "post_result_time": 1777585375,
+  "predicted_time": 1777585681,
+  "set_number": 1,
+  "time": 1777584060,
+  "videos": [
+   {
+    "key": "59mXkHBnmu8",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "blue"
+ },
+ {
+  "actual_time": 1777640913,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 725,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc5199",
+     "frc5193",
+     "frc1024"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 473,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc6413",
+     "frc6773",
+     "frc5572"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm64",
+  "match_number": 64,
+  "post_result_time": 1777641126,
+  "predicted_time": 1777640880,
+  "set_number": 1,
+  "time": 1777640880,
+  "videos": [
+   {
+    "key": "QPlG1sczMfc",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "blue"
+ },
+ {
+  "actual_time": 1777648303,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 370,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc7565",
+     "frc4611",
+     "frc4256"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 614,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc9066",
+     "frc5193",
+     "frc5907"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm78",
+  "match_number": 78,
+  "post_result_time": 1777648498,
+  "predicted_time": 1777648527,
+  "set_number": 1,
+  "time": 1777647600,
+  "videos": [
+   {
+    "key": "vSelSA2uPaY",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "red"
+ },
+ {
+  "actual_time": 1777656460,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 592,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc3932",
+     "frc1987",
+     "frc5193"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 394,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc5987",
+     "frc7539",
+     "frc7421"
+    ]
+   }
+  },
+  "comp_level": "qm",
+  "event_key": "2026cur",
+  "key": "2026cur_qm95",
+  "match_number": 95,
+  "post_result_time": 1777656654,
+  "predicted_time": 1777656514,
+  "set_number": 1,
+  "time": 1777655760,
+  "videos": [
+   {
+    "key": "aIyyz37qW18",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "blue"
+ },
+ {
+  "actual_time": 1777736648,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 624,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc7028",
+     "frc5193",
+     "frc2992"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 573,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc5712",
+     "frc870",
+     "frc1987"
+    ]
+   }
+  },
+  "comp_level": "sf",
+  "event_key": "2026cur",
+  "key": "2026cur_sf12m1",
+  "match_number": 1,
+  "post_result_time": 1777736831,
+  "predicted_time": 1777736800,
+  "set_number": 12,
+  "time": 1777734720,
+  "videos": [
+   {
+    "key": "pgxAmGwseOI",
+    "type": "youtube"
+   },
+   {
+    "key": "DQ4zBiQ6weo",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "blue"
+ },
+ {
+  "actual_time": 1777738108,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 548,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc7028",
+     "frc5193",
+     "frc3197"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 717,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc5907",
+     "frc166",
+     "frc6369"
+    ]
+   }
+  },
+  "comp_level": "sf",
+  "event_key": "2026cur",
+  "key": "2026cur_sf13m1",
+  "match_number": 1,
+  "post_result_time": 1777738297,
+  "predicted_time": 1777737970,
+  "set_number": 13,
+  "time": 1777735980,
+  "videos": [
+   {
+    "key": "XyJtyFvCMck",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "red"
+ },
+ {
+  "actual_time": 1777729594,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 693,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc7028",
+     "frc5193",
+     "frc3197"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 569,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc870",
+     "frc5712",
+     "frc1987"
+    ]
+   }
+  },
+  "comp_level": "sf",
+  "event_key": "2026cur",
+  "key": "2026cur_sf2m1",
+  "match_number": 1,
+  "post_result_time": 1777729782,
+  "predicted_time": 1777729140,
+  "set_number": 2,
+  "time": 1777729140,
+  "videos": [
+   {
+    "key": "kG7F2_GixX0",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "blue"
+ },
+ {
+  "actual_time": 1777733497,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 600,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc7028",
+     "frc5193",
+     "frc3197"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 772,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc5907",
+     "frc166",
+     "frc6369"
+    ]
+   }
+  },
+  "comp_level": "sf",
+  "event_key": "2026cur",
+  "key": "2026cur_sf7m1",
+  "match_number": 1,
+  "post_result_time": 1777733686,
+  "predicted_time": 1777733631,
+  "set_number": 7,
+  "time": 1777731840,
+  "videos": [
+   {
+    "key": "9_gWHSisvno",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "red"
+ },
+ {
+  "actual_time": 1777734682,
+  "alliances": {
+   "blue": {
+    "dq_team_keys": [],
+    "score": 552,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc2637",
+     "frc125",
+     "frc9609"
+    ]
+   },
+   "red": {
+    "dq_team_keys": [],
+    "score": 603,
+    "surrogate_team_keys": [],
+    "team_keys": [
+     "frc7028",
+     "frc5193",
+     "frc3197"
+    ]
+   }
+  },
+  "comp_level": "sf",
+  "event_key": "2026cur",
+  "key": "2026cur_sf9m1",
+  "match_number": 1,
+  "post_result_time": 1777734882,
+  "predicted_time": 1777734570,
+  "set_number": 9,
+  "time": 1777732920,
+  "videos": [
+   {
+    "key": "CMnU5QmofAw",
+    "type": "youtube"
+   }
+  ],
+  "winning_alliance": "red"
+ }
+]

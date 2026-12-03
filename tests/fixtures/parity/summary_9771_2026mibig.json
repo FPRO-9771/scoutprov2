@@ -1,0 +1,67 @@
+{
+ "past_events": [
+  {
+   "name": "Archimedes",
+   "rank": 74
+  },
+  {
+   "name": "MSC - DTE Energy Foundation",
+   "rank": 30
+  },
+  {
+   "name": "Traverse City",
+   "rank": 30
+  }
+ ],
+ "rank": null,
+ "videos": [
+  {
+   "label": "Archimedes \u2014 Qual 119",
+   "url": "https://www.youtube.com/watch?v=akRgivpMdq4"
+  },
+  {
+   "label": "Archimedes \u2014 Qual 101",
+   "url": "https://www.youtube.com/watch?v=IzHL8CU7XE8"
+  },
+  {
+   "label": "Archimedes \u2014 Qual 93",
+   "url": "https://www.youtube.com/watch?v=eaUWaaBVo80"
+  },
+  {
+   "label": "MSC - DTE Energy Foundation \u2014 F 1-2",
+   "url": "https://www.youtube.com/watch?v=NcXaqoYjRRU"
+  },
+  {
+   "label": "MSC - DTE Energy Foundation \u2014 F 1",
+   "url": "https://www.youtube.com/watch?v=Gy44a1qNHsk"
+  },
+  {
+   "label": "MSC - DTE Energy Foundation \u2014 SF 13",
+   "url": "https://www.youtube.com/watch?v=ryaHct6ctQo"
+  },
+  {
+   "label": "Ferris State \u2014 SF 6",
+   "url": "https://www.youtube.com/watch?v=S1bafHFoMFU"
+  },
+  {
+   "label": "Ferris State \u2014 SF 3",
+   "url": "https://www.youtube.com/watch?v=xhp0HnBoKd8"
+  },
+  {
+   "label": "Ferris State \u2014 Qual 79",
+   "url": "https://www.youtube.com/watch?v=_bvYk0qv7Jw"
+  },
+  {
+   "label": "Traverse City \u2014 F 1-2",
+   "url": "https://www.youtube.com/watch?v=ghSVs7ZoVTE"
+  },
+  {
+   "label": "Traverse City \u2014 F 1",
+   "url": "https://www.youtube.com/watch?v=t-gT1EPt8dU"
+  },
+  {
+   "label": "Traverse City \u2014 SF 13",
+   "url": "https://www.youtube.com/watch?v=rlMtlL4b11g"
+  }
+ ]
+}
