@@ -1,7 +1,7 @@
 import pytest
 
 from web.extensions import db
-from web.models import Team, User, Event, Game
+from web.models import Team, User, Event, Game, Match, Outcome, Robot
 
 
 def test_index_redirects_to_home(client):
@@ -152,3 +152,70 @@ def test_team_search_redirects(authed_client):
 def test_team_search_not_found(authed_client):
     resp = authed_client.get('/teams/search?q=9999', follow_redirects=True)
     assert b'not found' in resp.data or b'not registered' in resp.data
+
+
+# --- Game-definition scouting forms (BioBuzz) ---
+
+@pytest.fixture
+def biobuzz_client(authed_client, seeded_app):
+    with seeded_app.app_context():
+        Game.query.first().name = 'BioBuzz'
+        db.session.commit()
+    return authed_client
+
+
+def test_biobuzz_robot_form_round_trip(biobuzz_client, seeded_app):
+    resp = biobuzz_client.get('/scout/robot/1234')
+    assert resp.status_code == 200
+    assert b'Drivetrain' in resp.data
+
+    resp = biobuzz_client.post('/scout/robot/1234', data={
+        'drivetrain': 'swerve', 'drive_speed': '4', 'launch_type': 'flywheel',
+        'pieces': ['pollen', 'nectar'], 'pickup_sources': ['floor', 'bogus'],
+        'capacity': '3', 'flower_top': 'yes', 'garden_push': 'no', 'auto_tips': '2',
+    })
+    assert resp.status_code == 302
+    with seeded_app.app_context():
+        data = Robot.query.one().scouting_data
+    assert data['drivetrain'] == 'swerve'
+    assert data['drive_speed'] == 4
+    assert data['pieces'] == ['pollen', 'nectar']
+    assert data['pickup_sources'] == ['floor']
+    assert data['flower_top'] is True
+    assert data['garden_push'] is False
+    assert data['hive_guard'] is None
+    assert data['auto_tips'] == 2
+
+    resp = biobuzz_client.get('/scout/robot/1234')
+    assert b'id="f-drivetrain-swerve"\n       value="swerve" autocomplete="off" checked' in resp.data
+
+
+def test_biobuzz_match_form_round_trip(biobuzz_client, seeded_app):
+    with seeded_app.app_context():
+        match_id = Match.query.first().id
+    url = f'/scout/match/{match_id}/team/1234'
+    resp = biobuzz_client.get(url)
+    assert resp.status_code == 200
+    assert b'CELL launches' in resp.data
+
+    resp = biobuzz_client.post(url, data={
+        'auton_start': 'near', 'auton_leave': 'yes', 'auton_preload_made': '9',
+        'teleop_cell_made': '12', 'teleop_cell_missed': '3', 'teleop_defense': '2',
+        'teleop_driving': '7', 'problems': ['tipped'],
+    })
+    assert resp.status_code == 302
+    with seeded_app.app_context():
+        data = Outcome.query.one().scouting_data
+    assert data['auton_preload_made'] == 4  # clamped to the 4-piece limit
+    assert data['teleop_cell_made'] == 12
+    assert data['teleop_cell_missed'] == 3
+    assert data['teleop_defense'] == 2
+    assert data['teleop_driving'] is None  # out of range
+    assert data['teleop_flower_placed'] == 0
+    assert data['problems'] == ['tipped']
+    assert biobuzz_client.get(url).status_code == 200
+
+
+def test_legacy_forms_still_used_for_other_games(authed_client, seeded_app):
+    resp = authed_client.get('/scout/robot/1234')
+    assert b'Shooter System' in resp.data

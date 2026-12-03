@@ -3,7 +3,7 @@ from web.extensions import db
 from web.models.game import Game
 from web.models.team import Team
 
-GAMES = ['Reefscape', 'Rebuilt']
+GAMES = ['Reefscape', 'Rebuilt', 'BioBuzz']
 
 
 def seed_team_9771():

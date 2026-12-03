@@ -1,0 +1,103 @@
+{# Generic tap-friendly scouting controls, driven by web/games definitions. #}
+
+{% macro _badge(input_type, f, value, checked, color) %}
+<input type="{{ input_type }}" class="btn-check" name="{{ f.key }}" id="f-{{ f.key }}-{{ value }}"
+       value="{{ value }}" autocomplete="off" {{ 'checked' if checked }}>
+<label class="btn btn-outline-{{ color }} scout-badge" for="f-{{ f.key }}-{{ value }}">{{ caller() }}</label>
+{% endmacro %}
+
+{% macro _control(f, value) %}
+{% set color = f.color or 'primary' %}
+{% if f.type == 'choice' %}
+    <div class="scout-badges">
+        {% for o in f.options %}
+        {% call _badge('radio', f, o.value, value == o.value, color) %}{{ o.label }}{% endcall %}
+        {% endfor %}
+    </div>
+{% elif f.type == 'multi' %}
+    <div class="scout-badges">
+        {% for o in f.options %}
+        {% call _badge('checkbox', f, o.value, o.value in (value or []), color) %}{{ o.label }}{% endcall %}
+        {% endfor %}
+    </div>
+{% elif f.type == 'yesno' %}
+    <div class="scout-badges">
+        {% call _badge('radio', f, 'yes', value is sameas true, 'success') %}Yes{% endcall %}
+        {% call _badge('radio', f, 'no', value is sameas false, 'danger') %}No{% endcall %}
+    </div>
+{% elif f.type == 'rating' %}
+    <div class="scout-badges">
+        {% for n in range(f.min, f.max + 1) %}
+        {% call _badge('radio', f, n, value == n, color) %}{{ n }}{% endcall %}
+        {% endfor %}
+    </div>
+    <div class="d-flex justify-content-between text-muted small mt-1">
+        <span>{{ f.low }}</span><span>{{ f.high }}</span>
+    </div>
+{% elif f.type == 'defense' %}
+    <div class="scout-badges">
+        {% call _badge('radio', f, 0, value == 0, 'danger') %}None{% endcall %}
+        {% for n in range(1, f.max + 1) %}
+        {% call _badge('radio', f, n, value == n, 'success') %}
+            <span class="muscle-icons">{% for i in range(n) %}<span class="muscle-icon">&#x1F4AA;</span>{% endfor %}</span>
+        {% endcall %}
+        {% endfor %}
+    </div>
+    <div class="d-flex justify-content-between text-muted small mt-1">
+        <span>Didn't defend</span><span>Shut them down</span>
+    </div>
+{% elif f.type == 'counter' %}
+    <div class="scout-counter {{ 'scout-counter-lg' if f.size == 'lg' }}" data-min="{{ f.min }}" data-max="{{ f.max }}">
+        <input type="hidden" name="{{ f.key }}" value="{{ value or 0 }}">
+        <button type="button" class="btn btn-outline-secondary counter-btn" data-step="-1" aria-label="{{ f.label }} minus one">&minus;</button>
+        <output class="counter-value">{{ value or 0 }}</output>
+        <button type="button" class="btn btn-{{ f.color or 'primary' }} counter-btn" data-step="1" aria-label="{{ f.label }} plus one">+</button>
+    </div>
+{% elif f.type == 'text' %}
+    <textarea class="form-control" name="{{ f.key }}" rows="2" maxlength="500">{{ value or '' }}</textarea>
+{% endif %}
+{% endmacro %}
+
+{% macro render_field(f, data) %}
+{% set hidden = f.show_if and data.get(f.show_if.key) not in f.show_if['values'] %}
+<div class="scout-field {{ 'col-6' if f.size == 'lg' else 'col-12' }}"
+     {% if f.show_if %}data-show-key="{{ f.show_if.key }}" data-show-values="{{ f.show_if['values']|join(',') }}"{% endif %}
+     {% if hidden %}hidden{% endif %}>
+    <div class="scout-label">{{ f.label }}{% if f.help %} <small class="text-muted fw-normal">&middot; {{ f.help }}</small>{% endif %}</div>
+    {{ _control(f, data.get(f.key)) }}
+</div>
+{% endmacro %}
+
+{% macro render_sections(sections, data) %}
+{% for s in sections %}
+<div class="card mb-3">
+    <div class="card-header fw-bold">{{ s.title }}</div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% for f in s.fields %}{{ render_field(f, data) }}{% endfor %}
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endmacro %}
+
+{% macro save_button(label, subtitle) %}
+<button type="button" class="btn btn-success save-btn w-100 fw-bold mt-3" data-bs-toggle="modal" data-bs-target="#confirmModal">
+    <i class="bi bi-check-circle"></i> {{ label }}
+</button>
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <i class="bi bi-check-circle text-success" style="font-size: 2.5rem;"></i>
+                <h5 class="mt-3">Save scouting data?</h5>
+                <p class="text-muted mb-0 fw-bold">{{ subtitle }}</p>
+                <div class="mt-4 d-flex gap-2 justify-content-center">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endmacro %}

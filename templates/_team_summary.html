@@ -67,7 +67,7 @@
         <small class="text-muted fw-bold d-block">Robot Build:</small>
         <div class="mt-1">
             {% if robot.drive_system %}<span class="badge bg-secondary me-1">{{ robot.drive_system|title }}</span>{% endif %}
-            {% if robot.ground_intake is not none %}<span class="badge bg-secondary me-1">Intake: {{ 'Yes' if robot.ground_intake else 'No' }}</span>{% endif %}
+            {% if robot.ground_intake is defined and robot.ground_intake is not none %}<span class="badge bg-secondary me-1">Intake: {{ 'Yes' if robot.ground_intake else 'No' }}</span>{% endif %}
             {% if robot.shooter_system %}<span class="badge bg-secondary me-1">{{ robot.shooter_system|title }}</span>{% endif %}
             {% if robot.climb %}<span class="badge bg-secondary me-1">Climb: {{ robot.climb }}</span>{% endif %}
         </div>
