@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_team_summary.html" import team_summary, alliance_fuel_summary with context %}
+{% from "_team_summary.html" import team_summary, alliance_fuel_summary, matchup_table with context %}
 {% block title %}Match {{ match.number }} Prep — ScoutPro{% endblock %}
 
 {% block content %}
@@ -19,7 +19,7 @@
 
 {% macro render_team_card(team) %}
 {% set is_us = team.id == current_team.id %}
-<div class="card mb-3 {{ 'border-warning border-2' if is_us else '' }}">
+<div class="card mb-3 {{ 'border-warning border-2' if is_us else '' }}" id="team-{{ team.id }}">
     <div class="card-header d-flex justify-content-between align-items-center {{ 'bg-warning bg-opacity-25' if is_us else '' }}">
         <div>
             <span class="fw-bold fs-5">{{ team.number }}</span>
@@ -30,21 +30,23 @@
         {% endif %}
     </div>
     <div class="card-body">
-        {{ team_summary(team, summaries.get(team.id, {}), lazy_remote=True) }}
+        {{ team_summary(team, summaries.get(team.id, {}), lazy_remote=True, compact=True) }}
     </div>
 </div>
 {% endmacro %}
 
+{% if matchup %}{{ matchup_table(matchup) }}{% endif %}
+
 <!-- Red Alliance -->
 <h5 class="text-danger fw-bold mb-2"><i class="bi bi-circle-fill me-1"></i> Red Alliance</h5>
-{{ alliance_fuel_summary(red_teams, summaries, 'danger') }}
+{% if not matchup %}{{ alliance_fuel_summary(red_teams, summaries, 'danger') }}{% endif %}
 {% for team in red_teams %}
     {{ render_team_card(team) }}
 {% endfor %}
 
 <!-- Blue Alliance -->
 <h5 class="text-primary fw-bold mb-2 mt-4"><i class="bi bi-circle-fill me-1"></i> Blue Alliance</h5>
-{{ alliance_fuel_summary(blue_teams, summaries, 'primary') }}
+{% if not matchup %}{{ alliance_fuel_summary(blue_teams, summaries, 'primary') }}{% endif %}
 {% for team in blue_teams %}
     {{ render_team_card(team) }}
 {% endfor %}

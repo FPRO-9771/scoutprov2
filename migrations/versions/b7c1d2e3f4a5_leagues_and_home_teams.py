@@ -5,7 +5,7 @@ home teams (FPRO, FPROTO), detaches users from teams, and removes the unused
 Reefscape game if nothing references it.
 
 Revision ID: b7c1d2e3f4a5
-Revises: 3a693e183962
+Revises: c4e8a1b63f20
 Create Date: 2026-12-02 00:00:00
 
 """
@@ -14,7 +14,7 @@ import sqlalchemy as sa
 
 
 revision = 'b7c1d2e3f4a5'
-down_revision = '3a693e183962'
+down_revision = 'c4e8a1b63f20'
 branch_labels = None
 depends_on = None
 
@@ -46,6 +46,8 @@ def upgrade():
     # --- games.league ---
     op.add_column('games', sa.Column('league', sa.String(length=10), nullable=True))
     conn.execute(sa.text("UPDATE games SET league = 'frc'"))
+    # BioBuzz (seeded by c4e8a1b63f20) is the FTC game
+    conn.execute(sa.text("UPDATE games SET league = 'ftc' WHERE lower(replace(name, ' ', '')) = 'biobuzz'"))
     with op.batch_alter_table('games') as batch:
         batch.alter_column('league', existing_type=sa.String(length=10), nullable=False)
 
@@ -100,9 +102,11 @@ def downgrade():
     ftc_teams = conn.execute(sa.text(
         "SELECT COUNT(*) FROM teams WHERE league = 'ftc' AND NOT (number = 39391 AND is_home = :t)"
     ), {'t': True}).scalar()
-    ftc_games = conn.execute(sa.text("SELECT COUNT(*) FROM games WHERE league = 'ftc'")).scalar()
-    if ftc_teams or ftc_games:
-        raise RuntimeError('Cannot downgrade: FTC teams or games exist. Remove them first.')
+    ftc_events = conn.execute(sa.text(
+        "SELECT COUNT(*) FROM events WHERE game_id IN (SELECT id FROM games WHERE league = 'ftc')"
+    )).scalar()
+    if ftc_teams or ftc_events:
+        raise RuntimeError('Cannot downgrade: FTC teams or events exist. Remove them first.')
 
     conn.execute(sa.text("DELETE FROM teams WHERE league = 'ftc'"))
 

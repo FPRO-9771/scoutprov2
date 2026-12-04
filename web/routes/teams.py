@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 
 from web.auth import login_required
 from web.extensions import db
+from web.games import get_definition
 from web.models.event import Event
 from web.models.user import User
 from web.services.analytics_service import AnalyticsService
@@ -46,6 +47,7 @@ def detail(number):
     event = db.session.get(Event, session['event_id'])
 
     summary = TeamSummaryService.build(team, event)
+    definition = get_definition(event.game) if event else None
 
     outcomes = AnalyticsService.get_team_outcomes(team.id, event.id) if event else []
     user_ids = {o.user_id for o in outcomes}
@@ -54,4 +56,5 @@ def detail(number):
 
     return render_template('teams/detail.html',
                            team=team, summary=summary,
-                           outcomes=outcomes, scouts=scouts)
+                           outcomes=outcomes, scouts=scouts,
+                           history_columns=definition.HISTORY_COLUMNS if definition else None)

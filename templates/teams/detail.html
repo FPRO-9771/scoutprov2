@@ -29,6 +29,26 @@
     <div class="card-body">
         {% if outcomes %}
         <div class="table-responsive">
+            {% if history_columns %}
+            <table class="table table-sm mb-0 text-nowrap">
+                <thead>
+                    <tr>
+                        <th>Match</th>
+                        {% for label, _cell in history_columns %}<th>{{ label }}</th>{% endfor %}
+                        <th>By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for outcome in outcomes %}
+                    <tr>
+                        <td class="fw-bold">{{ outcome.match.number }}</td>
+                        {% for _label, cell in history_columns %}<td>{{ cell(outcome.scouting_data) }}</td>{% endfor %}
+                        <td class="text-muted">{{ scouts.get(outcome.user_id, '?') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
             <table class="table table-sm mb-0">
                 <thead>
                     <tr>
@@ -55,7 +75,15 @@
                     {% endfor %}
                 </tbody>
             </table>
+            {% endif %}
         </div>
+        {% for outcome in outcomes if outcome.scouting_data.get('notes') %}
+        <div class="small mt-2">
+            <span class="fw-bold">Match {{ outcome.match.number }}</span>
+            <span class="text-muted">({{ scouts.get(outcome.user_id, '?') }})</span>
+            {{ outcome.scouting_data.notes }}
+        </div>
+        {% endfor %}
         {% else %}
             <p class="text-muted mb-0">No match scouting data yet.</p>
         {% endif %}

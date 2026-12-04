@@ -92,6 +92,32 @@
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-sm table-hover mb-0 sortable-table">
+                        {% if game_columns %}
+                        <thead class="table-light">
+                            <tr>
+                                <th class="sortable" data-col="0">Team <i class="bi bi-arrow-down-up"></i></th>
+                                {% for heading in game_columns %}
+                                <th class="sortable text-nowrap" data-col="{{ loop.index }}">{{ heading }} <i class="bi bi-arrow-down-up"></i></th>
+                                {% endfor %}
+                                <th class="sortable text-nowrap" data-col="{{ game_columns|length + 1 }}"># <i class="bi bi-arrow-down-up"></i></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in game_rows %}
+                            <tr class="team-row" data-href="{{ url_for('teams.detail', number=row.team.number) }}">
+                                <td class="fw-bold" title="{{ row.team.name or '' }}">{{ row.team.number }}</td>
+                                {% for cell in row.cells %}
+                                <td data-value="{{ cell.value if cell.value is not none else -1 }}">
+                                    {% if cell.value is not none %}
+                                        <span class="score-with-confidence"><span class="{{ 'text-success fw-bold' if cell.strong }}">{{ cell.value }}</span>{{ confidence_dot(cell.confidence) }}</span>
+                                    {% else %}-{% endif %}
+                                </td>
+                                {% endfor %}
+                                <td class="text-muted">{{ row.match_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        {% else %}
                         <thead class="table-light">
                             <tr>
                                 <th class="sortable" data-col="0">Team <i class="bi bi-arrow-down-up"></i></th>
@@ -126,6 +152,7 @@
                             </tr>
                             {% endfor %}
                         </tbody>
+                        {% endif %}
                     </table>
                 </div>
             </div>

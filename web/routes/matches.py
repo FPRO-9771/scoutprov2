@@ -4,7 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from flask import Blueprint, current_app, jsonify, render_template, session
 
 from web.auth import login_required
+from web.games import get_definition
 from web.models.match import Match
+from web.services.game_stats_service import GameStatsService
 from web.services.team_service import TeamService
 from web.services.team_summary_service import TeamSummaryService
 from web.utils.current_team import current_league, get_current_team_number, get_match_or_404
@@ -44,9 +46,13 @@ def prep_detail(match_id):
         for team in red_teams + blue_teams
     }
 
+    definition = get_definition(event.game) if event else None
+    matchup = (GameStatsService.matchup(event, definition, red_teams, blue_teams)
+               if definition else None)
+
     return render_template('matches/prep_detail.html',
                            match=match, red_teams=red_teams, blue_teams=blue_teams,
-                           summaries=summaries)
+                           summaries=summaries, matchup=matchup)
 
 
 @matches_bp.route('/prep/<int:match_id>/remote')

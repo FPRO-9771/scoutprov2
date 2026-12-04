@@ -1,0 +1,159 @@
+from collections import defaultdict
+
+from flask import g
+
+from web.models.match import Match
+from web.models.outcome import Outcome
+from web.services.analytics_service import AnalyticsService
+
+STRONG_QUANTILE = 0.75  # highlight the top quarter of teams in each metric
+MIN_TEAMS_TO_RANK = 4
+UNRELIABLE_SHARE = 0.25  # warn when this share of a team's reports list a problem
+
+
+class GameStatsService:
+    """Team stats for games described by a web.games definition."""
+
+    @staticmethod
+    def event_stats(event, definition):
+        """Per-team stats plus event-wide bests and highlight thresholds, once per request."""
+        cache = g.setdefault('game_stats', {})
+        if event.id not in cache:
+            cache[event.id] = GameStatsService._compute(event, definition)
+        return cache[event.id]
+
+    @staticmethod
+    def _compute(event, definition):
+        matches = Match.query.filter_by(event_id=event.id).all()
+        scheduled = defaultdict(int)
+        for match in matches:
+            for number in (match.red_teams or []) + (match.blue_teams or []):
+                scheduled[number] += 1
+
+        rows_by_team = defaultdict(list)
+        outcomes = Outcome.query.filter(Outcome.match_id.in_([m.id for m in matches])).all()
+        for outcome in outcomes:
+            rows_by_team[outcome.team_id].append(outcome.scouting_data or {})
+
+        numbers = {t.id: t.number for t in event.teams}
+        teams = {
+            team_id: GameStatsService._team_stats(
+                rows_by_team.get(team_id, []), definition, scheduled[numbers.get(team_id)])
+            for team_id in set(numbers) | set(rows_by_team)
+        }
+        best = {
+            m['key']: max((t['values'][m['key']] or 0 for t in teams.values()), default=0)
+            for m in definition.METRICS
+        }
+        strong_at = {m['key']: GameStatsService._strong_threshold(teams, m['key'])
+                     for m in definition.METRICS}
+        return {'teams': teams, 'best': best, 'strong_at': strong_at}
+
+    @staticmethod
+    def _strong_threshold(teams, key):
+        values = sorted(v for t in teams.values() if (v := t['values'][key]))
+        if len(values) < MIN_TEAMS_TO_RANK:
+            return None
+        return values[int(len(values) * STRONG_QUANTILE)]
+
+    @staticmethod
+    def _cells(stats, team_stats, columns):
+        cells = []
+        for key, _heading in columns:
+            value = team_stats['values'][key] if team_stats else None
+            threshold = stats['strong_at'][key]
+            cells.append({
+                'value': value,
+                'confidence': team_stats['confidence'].get(key) if team_stats else None,
+                'strong': bool(value and threshold and value >= threshold),
+            })
+        return cells
+
+    @staticmethod
+    def _team_stats(rows, definition, scheduled_matches):
+        played = [r for r in rows if definition.counts_for_stats(r)]
+        problems = definition.PROBLEMS
+        flags = [
+            {'label': o['label'], 'count': n} for o in problems['options']
+            if (n := sum(o['value'] in (r.get(problems['key']) or []) for r in rows))
+        ]
+        troubled = sum(bool(r.get(problems['key'])) for r in rows)
+        return {
+            'count': len(rows),
+            'unreliable': bool(rows) and troubled / len(rows) >= UNRELIABLE_SHARE,
+            'values': {m['key']: m['per_team'](played) for m in definition.METRICS},
+            'confidence': {
+                m['key']: AnalyticsService._field_confidence(m['samples'](played), scheduled_matches)
+                for m in definition.METRICS if m['confidence']
+            },
+            'flags': flags,
+        }
+
+    @staticmethod
+    def _bar(metric, team, best):
+        return {
+            'label': metric['short'], 'title': metric['label'],
+            'value': team['values'][metric['key']],
+            'max': metric['scale'] or best[metric['key']] or 1,
+            'suffix': metric['suffix'], 'color': metric['color'],
+        }
+
+    @staticmethod
+    def team_summary(team, event, definition):
+        """Bar groups and problem flags for one team card."""
+        stats = GameStatsService.event_stats(event, definition)
+        team_stats = stats['teams'].get(team.id)
+        if not team_stats or not team_stats['count']:
+            return None
+        metrics = {m['key']: m for m in definition.METRICS}
+
+        def bar(key):
+            return GameStatsService._bar(metrics[key], team_stats, stats['best'])
+
+        return {
+            'count': team_stats['count'],
+            'groups': [{'title': title, 'bars': [bar(k) for k in keys]}
+                       for title, keys in definition.SUMMARY_GROUPS],
+            'flags': team_stats['flags'],
+        }
+
+    @staticmethod
+    def dashboard_rows(event, definition):
+        """One row per team for the analytics table, in DASHBOARD_COLUMNS order."""
+        stats = GameStatsService.event_stats(event, definition)
+        return [
+            {'team': team,
+             'cells': GameStatsService._cells(stats, stats['teams'][team.id],
+                                              definition.DASHBOARD_COLUMNS),
+             'match_count': stats['teams'][team.id]['count']}
+            for team in sorted(event.teams, key=lambda t: t.number)
+        ]
+
+    @staticmethod
+    def matchup(event, definition, red_teams, blue_teams):
+        """Side-by-side alliance comparison for match prep, in PREP_COLUMNS order."""
+        stats = GameStatsService.event_stats(event, definition)
+        metrics = {m['key']: m for m in definition.METRICS}
+        columns = definition.PREP_COLUMNS
+
+        def alliance(name, color, teams):
+            rows = []
+            for team in teams:
+                team_stats = stats['teams'].get(team.id)
+                rows.append({
+                    'team': team,
+                    'cells': GameStatsService._cells(stats, team_stats, columns),
+                    'unreliable': bool(team_stats and team_stats['unreliable']),
+                })
+            totals = []
+            for index, (key, _heading) in enumerate(columns):
+                values = [v for r in rows if (v := r['cells'][index]['value']) is not None]
+                additive = metrics[key]['additive'] and values
+                totals.append(round(sum(values), 1) if additive else None)
+            return {'name': name, 'color': color, 'rows': rows, 'totals': totals}
+
+        return {
+            'columns': [heading for _key, heading in columns],
+            'alliances': [alliance('Red', 'danger', red_teams),
+                          alliance('Blue', 'primary', blue_teams)],
+        }

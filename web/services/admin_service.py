@@ -16,7 +16,7 @@ class AdminService:
         return game
 
     @staticmethod
-    def update_game(game_id, name=None, logo=None, score_config=None):
+    def update_game(game_id, name=None, logo=None, score_config=None, scoring_guide=None):
         game = db.session.get(Game, game_id)
         if not game:
             return None
@@ -26,6 +26,8 @@ class AdminService:
             game.logo = logo
         if score_config is not None:
             game.score_config = score_config
+        if scoring_guide is not None:
+            game.scoring_guide = scoring_guide.strip() or None
         db.session.commit()
         return game
 

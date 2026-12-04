@@ -57,7 +57,9 @@ def update_game(game_id):
     except json.JSONDecodeError:
         flash('Invalid JSON for score config.', 'error')
         return redirect(url_for('admin.games'))
-    AdminService.update_game(game_id, name=name, logo=logo, score_config=score_config)
+    scoring_guide = request.form.get('scoring_guide')
+    AdminService.update_game(game_id, name=name, logo=logo, score_config=score_config,
+                             scoring_guide=scoring_guide)
     return redirect(url_for('admin.games'))
 
 

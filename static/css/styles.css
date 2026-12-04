@@ -850,3 +850,145 @@ main {
     opacity: 0.8;
 }
 
+
+/* Scoring guide (rendered markdown) */
+.scoring-guide h2 { font-size: 1.1rem; font-weight: 700; margin: 1rem 0 0.4rem; }
+.scoring-guide table { width: 100%; margin-bottom: 0.5rem; }
+.scoring-guide th, .scoring-guide td { padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--bs-border-color); }
+.scoring-guide th { font-size: 0.8rem; text-transform: uppercase; color: var(--bs-secondary-color); }
+.scoring-guide > :last-child { margin-bottom: 0; }
+
+/* ─── Game-definition scouting controls ─── */
+.scout-label {
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+.scout-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.scout-badge {
+    --badge-color: var(--bs-primary);
+    flex: 1 1 auto;
+    min-width: 3.5rem;
+    min-height: 52px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.6rem !important;
+    font-weight: 700;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.scout-badge.btn-outline-success { --badge-color: var(--bs-success); }
+.scout-badge.btn-outline-danger { --badge-color: var(--bs-danger); }
+
+/* Colour comes only from the checked state, so a lingering touch "hover"
+   never makes an unselected badge look selected. */
+.scout-badge,
+.scout-badge:hover {
+    color: var(--badge-color);
+    border-color: var(--badge-color);
+    background-color: transparent;
+}
+
+.btn-check:checked + .scout-badge {
+    color: #fff;
+    border-color: var(--badge-color);
+    background-color: var(--badge-color);
+}
+
+.scout-counter {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.scout-counter .counter-btn {
+    flex: 1 1 0;
+    min-height: 56px;
+    border-radius: 0.6rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    touch-action: manipulation;
+}
+
+.scout-counter .counter-value {
+    min-width: 3.5rem;
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--bs-primary);
+}
+
+/* Large counters (the core numbers): value on top, big + in the middle */
+.scout-counter-lg {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.scout-counter-lg .counter-value {
+    order: 1;
+    font-size: 3rem;
+    line-height: 1.1;
+}
+
+.scout-counter-lg .counter-btn[data-step="1"] {
+    order: 2;
+    min-height: 110px;
+    font-size: 3rem;
+}
+
+.scout-counter-lg .counter-btn[data-step="-1"] {
+    order: 3;
+    min-height: 44px;
+}
+
+.robot-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.robot-badges .badge {
+    white-space: normal;
+    text-align: left;
+}
+
+/* ─── Match prep: alliance comparison ─── */
+.matchup-table {
+    font-size: 0.85rem;
+    text-align: right;
+}
+
+.matchup-table th:first-child,
+.matchup-table td:first-child {
+    text-align: left;
+    padding-left: 0.75rem;
+}
+
+.matchup-table th:last-child,
+.matchup-table td:last-child {
+    padding-right: 0.75rem;
+}
+
+.matchup-table a {
+    color: inherit;
+}
+
+.matchup-danger td:first-child { box-shadow: inset 4px 0 0 var(--bs-danger); }
+.matchup-primary td:first-child { box-shadow: inset 4px 0 0 var(--bs-primary); }
+
+.matchup-total td {
+    font-weight: 800;
+    border-bottom-width: 2px;
+}
+
+.matchup-danger .matchup-total td { color: var(--bs-danger); background-color: rgba(var(--bs-danger-rgb), 0.08); }
+.matchup-primary .matchup-total td { color: var(--bs-primary); background-color: rgba(var(--bs-primary-rgb), 0.06); }
+.matchup-table .matchup-us td { background-color: rgba(var(--bs-warning-rgb), 0.25); }
