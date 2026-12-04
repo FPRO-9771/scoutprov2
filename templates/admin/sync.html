@@ -1,17 +1,13 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% block title %}Data Sync — Admin — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="d-flex align-items-center mb-3">
-    <a href="{{ url_for('admin.index') }}" class="btn btn-sm btn-outline-primary me-2">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <h2 class="fw-bold text-primary mb-0">Data Sync</h2>
-</div>
+{{ page_header('Data Sync', back=url_for('admin.index')) }}
 
 {% if not provider.available %}
 <div class="alert alert-secondary">
-    <i class="bi bi-info-circle"></i> No data source is set up for {{ current_league.name }} yet. Add events, teams and matches by hand from the Admin panel.
+    {{ icon('info-circle') }} No data source is set up for {{ current_league.name }} yet. Add events, teams and matches by hand from the Admin panel.
 </div>
 {% else %}
 
@@ -24,11 +20,11 @@
         </p>
         <form action="{{ url_for('admin.import_team_events') }}" method="post">
             <div class="row g-2 mb-2">
-                <div class="col">
+                <div class="col-6">
                     <label class="form-label small fw-bold">Team #</label>
                     <input type="number" name="team_number" class="form-control" value="{{ current_team.number }}">
                 </div>
-                <div class="col">
+                <div class="col-6">
                     <label class="form-label small fw-bold">Year</label>
                     <input type="number" name="year" class="form-control" value="{{ current_year }}" required>
                 </div>
@@ -42,7 +38,7 @@
                 </select>
             </div>
             <button type="submit" class="btn btn-success">
-                <i class="bi bi-cloud-download"></i> Import Team Events
+                {{ icon('cloud-download') }} Import Team Events
             </button>
         </form>
     </div>
@@ -61,12 +57,12 @@
         <div class="d-flex gap-2 flex-wrap">
             <form action="{{ url_for('admin.sync_teams') }}" method="post">
                 <button type="submit" class="btn btn-info">
-                    <i class="bi bi-cloud-download"></i> Sync Teams
+                    {{ icon('cloud-download') }} Sync Teams
                 </button>
             </form>
             <form action="{{ url_for('admin.sync_matches') }}" method="post">
                 <button type="submit" class="btn btn-info">
-                    <i class="bi bi-cloud-download"></i> Sync Matches
+                    {{ icon('cloud-download') }} Sync Matches
                 </button>
             </form>
         </div>
@@ -74,12 +70,12 @@
 </div>
 {% elif event %}
 <div class="alert alert-warning">
-    <i class="bi bi-exclamation-triangle"></i> <strong>{{ event.name }}</strong> has no external event key. Set one in
+    {{ icon('exclamation-triangle') }} <strong>{{ event.name }}</strong> has no external event key. Set one in
     <a href="{{ url_for('admin.events') }}">Event Management</a> to enable syncing.
 </div>
 {% else %}
 <div class="alert alert-secondary">
-    <i class="bi bi-info-circle"></i> No active event selected. Pick one from the event picker to sync teams and matches.
+    {{ icon('info-circle') }} No active event selected. Pick one from the event picker to sync teams and matches.
 </div>
 {% endif %}
 {% endif %}

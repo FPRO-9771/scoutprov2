@@ -350,6 +350,6 @@ def test_first_ftc_event_can_be_imported_from_the_ui(app, client, biobuzz):
         client.post('/admin/sync/teams')
         client.post('/admin/sync/matches')
 
-    assert len(event.teams) == 37
-    assert client.get('/scout/robots').status_code == 200
-    assert client.get('/home').status_code == 200
+        assert len(event.teams) == 37
+        assert client.get('/scout/robots').status_code == 200
+        assert client.get('/home').status_code == 200      # reads the schedule: keep it on fixtures

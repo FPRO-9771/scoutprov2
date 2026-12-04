@@ -49,13 +49,13 @@ def test_game_without_a_definition_is_an_error():
         get_definition(Game(name='Mystery Game', league='frc'))
 
 
-def test_game_without_a_definition_shows_a_plain_message(authed_client, seeded_app):
+def test_game_without_a_definition_shows_a_plain_message(authed_client, seeded_app, fake_provider):
     with seeded_app.app_context():
         Game.query.first().name = 'Mystery Game'
         db.session.commit()
     resp = authed_client.get('/analytics/')
     assert resp.status_code == 503
-    assert b"isn't set up for scouting yet" in resp.data
+    assert b'Mystery Game isn&#39;t set up for scouting yet' in resp.data
 
 
 # --- Rebuilt: data saved by the old hard-coded forms still displays ---
@@ -74,7 +74,7 @@ def _old_rebuilt_data(app):
         return match.id
 
 
-def test_rebuilt_old_data_on_team_page(authed_client, seeded_app):
+def test_rebuilt_old_data_on_team_page(authed_client, seeded_app, fake_provider):
     _old_rebuilt_data(seeded_app)
     page = authed_client.get('/teams/1234').get_data(as_text=True)
     for text in ('Swerve', 'Turret', 'Intake', 'Climb: L2', 'T-Fuel', 'Based on 1 match'):

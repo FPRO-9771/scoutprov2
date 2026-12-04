@@ -1,46 +1,29 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% block title %}Scout a Robot — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('main.home') }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <div>
-        <h2>Scout a Robot</h2>
-        <small class="text-muted">{{ teams|length }} teams at {{ session.get('event_name') }}</small>
-    </div>
-</div>
+{{ page_header('Scout a Robot', back=url_for('main.home'),
+               subtitle=teams|length ~ ' teams at ' ~ session.get('event_name')) }}
 
-<div class="btn-group btn-group-sm mb-3" role="group" aria-label="Sort robots">
+<div class="btn-group mb-3" role="group" aria-label="Sort robots">
     <a href="{{ url_for('scouting.robot_list', sort='number') }}"
-       class="btn {{ 'btn-primary' if sort != 'status' else 'btn-outline-primary' }}">By number</a>
+       class="btn btn-sm {{ 'btn-primary' if sort != 'status' else 'btn-outline-primary' }}">By number</a>
     <a href="{{ url_for('scouting.robot_list', sort='status') }}"
-       class="btn {{ 'btn-primary' if sort == 'status' else 'btn-outline-primary' }}">Unscouted first</a>
+       class="btn btn-sm {{ 'btn-primary' if sort == 'status' else 'btn-outline-primary' }}">Unscouted first</a>
 </div>
-
 
 <div class="list-group">
     {% for team in teams %}
     <a href="{{ url_for('scouting.robot_input', team_number=team.number) }}"
        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-        <div>
-            <span class="fw-bold">{{ team.number }}</span>
-            <span class="text-muted ms-2">{{ team.name or '' }}</span>
-        </div>
-        {% if scouted.get(team.id) %}
-            <span class="scout-status scout-status-done"></span>
-        {% else %}
-            <span class="scout-status scout-status-none"></span>
-        {% endif %}
+        <div>{{ team_label(team) }}</div>
+        <span class="scout-status scout-status-{{ 'done' if scouted.get(team.id) else 'none' }}"></span>
     </a>
     {% endfor %}
 </div>
 
 {% if not teams %}
-<div class="empty-state">
-    <i class="bi bi-robot d-block"></i>
-    <p>No teams found at this event.</p>
-</div>
+{{ empty_state('robot', 'No teams found at this event.') }}
 {% endif %}
 {% endblock %}

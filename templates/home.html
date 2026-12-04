@@ -8,23 +8,23 @@
 </div>
 
 {{ next_match_banner(next_match) }}
-{{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon='binoculars') }}
+{{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon_name='binoculars') }}
 
 {% if leaderboard %}
 <div class="card mb-4">
     <div class="card-header fw-semibold">Today's Match Scouting Leaderboard</div>
     <div class="table-responsive">
-        <table class="table table-sm mb-0">
+        <table class="table table-sm mb-0" id="leaderboard">
             <thead>
                 <tr>
-                    <th style="width: 3rem;">#</th>
+                    <th class="col-rank">#</th>
                     <th>Scout</th>
                     <th class="text-end">Matches</th>
                 </tr>
             </thead>
             <tbody>
                 {% for row in leaderboard %}
-                <tr{% if loop.index > 5 %} class="leaderboard-extra d-none"{% endif %}>
+                <tr{% if loop.index > 5 %} class="is-extra d-none"{% endif %}>
                     <td>{{ loop.index }}</td>
                     <td>{{ row.username }}</td>
                     <td class="text-end">{{ row.count }}</td>
@@ -35,10 +35,8 @@
     </div>
     {% if leaderboard|length > 5 %}
     <div class="card-footer text-center p-2">
-        <button type="button" class="btn btn-sm btn-link text-decoration-none" id="leaderboard-toggle"
-                data-expanded="false">
-            Show all ({{ leaderboard|length }})
-        </button>
+        <button type="button" class="btn btn-sm btn-link text-decoration-none" data-show-more="#leaderboard"
+                data-more="Show all ({{ leaderboard|length }})" data-less="Show top 5">Show all ({{ leaderboard|length }})</button>
     </div>
     {% endif %}
 </div>
@@ -46,7 +44,7 @@
 
 {% if game and game.scoring_guide %}
 <a href="{{ url_for('main.scoring_guide') }}" class="btn btn-outline-primary w-100 mb-4">
-    <i class="bi bi-question-circle"></i> How do the points work?
+    {{ icon('question-circle') }} How do the points work?
 </a>
 {% endif %}
 
@@ -55,17 +53,17 @@
     <div class="input-group">
         <input type="number" name="q" class="form-control" placeholder="Search team number..." inputmode="numeric" required>
         <button class="btn btn-primary" type="submit">
-            <i class="bi bi-search"></i>
+            {{ icon('search') }}
         </button>
     </div>
 </form>
 
 <!-- Action Buttons -->
-<div class="row g-3">
+<div class="row">
     <div class="col-6">
         <a href="{{ url_for('matches.prep_list') }}" class="action-card card text-center text-decoration-none">
             <div class="card-body py-4">
-                <i class="bi bi-clipboard-data action-icon text-info"></i>
+                {{ icon('clipboard-data', 'action-icon text-info') }}
                 <div class="action-label">Match Prep</div>
             </div>
         </a>
@@ -73,7 +71,7 @@
     <div class="col-6">
         <a href="{{ url_for('scouting.match_list') }}" class="action-card card text-center text-decoration-none">
             <div class="card-body py-4">
-                <i class="bi bi-eye action-icon text-success"></i>
+                {{ icon('eye', 'action-icon text-success') }}
                 <div class="action-label">Scout Match</div>
             </div>
         </a>
@@ -81,7 +79,7 @@
     <div class="col-6">
         <a href="{{ url_for('scouting.robot_list') }}" class="action-card card text-center text-decoration-none">
             <div class="card-body py-4">
-                <i class="bi bi-wrench-adjustable action-icon text-warning"></i>
+                {{ icon('wrench-adjustable', 'action-icon text-warning') }}
                 <div class="action-label">Scout Robot</div>
             </div>
         </a>
@@ -89,27 +87,10 @@
     <div class="col-6">
         <a href="{{ url_for('analytics.dashboard') }}" class="action-card card text-center text-decoration-none">
             <div class="card-body py-4">
-                <i class="bi bi-bar-chart-line action-icon text-danger"></i>
+                {{ icon('bar-chart-line', 'action-icon text-danger') }}
                 <div class="action-label">Analytics</div>
             </div>
         </a>
     </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-(function() {
-    const btn = document.getElementById('leaderboard-toggle');
-    if (!btn) return;
-    const extras = document.querySelectorAll('.leaderboard-extra');
-    const totalCount = extras.length + 5;
-    btn.addEventListener('click', function() {
-        const expanded = btn.dataset.expanded === 'true';
-        extras.forEach(row => row.classList.toggle('d-none', expanded));
-        btn.dataset.expanded = expanded ? 'false' : 'true';
-        btn.textContent = expanded ? 'Show all (' + totalCount + ')' : 'Show top 5';
-    });
-})();
-</script>
 {% endblock %}

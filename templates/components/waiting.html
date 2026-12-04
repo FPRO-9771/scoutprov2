@@ -1,0 +1,95 @@
+{# Everything the app says while someone waits. One vocabulary, in one place
+   (see "UX language" in plans/frame-rebuild.md).
+
+   The jokes are picked at random. Add your own, but keep the rule: a waiting
+   scout must still learn two things — it's the signal that's slow, and nothing
+   is broken. Never blame the phone or the scout. #}
+
+{# After about 4 seconds #}
+{% set SLOW_QUIPS = [
+    "The signal is stuck in a pin. Counting to five…",
+    "This page is still in the queue line.",
+    "The signal is browning out. Hold tight…",
+    "Waiting for the field to connect. Classic.",
+    "The wifi brought a kitbot to a swerve fight.",
+    "The signal threw a tread. Putting it back on…",
+    "Loading at the speed of a tank drive on fresh carpet.",
+    "The wifi needs a fresh battery. Swapping it out…",
+    "The signal took the long way around the field.",
+    "Bumpers on, signal off. Give it a second.",
+] %}
+
+{# After about 12 seconds. Always "Not broken, just slow, like <something slow
+   from robotics>." Only compare it to slow things, never to broken ones. #}
+{% set STUCK_QUIPS = [
+    "Not broken, just slow, like an old tank drive.",
+    "Not broken, just slow, like a robot on a dying battery.",
+    "Not broken, just slow, like the inspection line on load-in day.",
+    "Not broken, just slow, like the queue line on Saturday morning.",
+    "Not broken, just slow, like a mecanum drive in a pushing match.",
+    "Not broken, just slow, like a six-wheel drive turning on carpet.",
+    "Not broken, just slow, like a field reset after a game piece spill.",
+    "Not broken, just slow, like a climber with one second on the clock.",
+    "Not broken, just slow, like a robot dragging its bumper.",
+    "Not broken, just slow, like a rookie driver stuck in midfield traffic.",
+] %}
+
+{# The mascot of every wait: a robot working up a sweat. Drawn inline (and
+   animated by the few rules at the top of base.html) so it can show before
+   anything else has downloaded. #}
+{% macro sweating_robot() %}
+<svg class="robot" viewBox="0 0 64 64" aria-hidden="true">
+    <g class="robot-body">
+        <line x1="32" y1="6" x2="32" y2="13" stroke="#2F055A" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="32" cy="5" r="3" fill="#c9a87c"/>
+        <rect x="14" y="13" width="36" height="26" rx="7" fill="#2F055A"/>
+        <circle cx="24" cy="25" r="4.5" fill="#fff"/><circle cx="40" cy="25" r="4.5" fill="#fff"/>
+        <circle cx="24" cy="26" r="2" fill="#2F055A"/><circle cx="40" cy="26" r="2" fill="#2F055A"/>
+        <path d="M25 33q3.500-3 7 0t7 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <rect x="19" y="42" width="26" height="16" rx="4" fill="#4a1a7a"/>
+        <rect x="9" y="44" width="7" height="11" rx="3.500" fill="#2F055A"/>
+        <rect x="48" y="44" width="7" height="11" rx="3.500" fill="#2F055A"/>
+    </g>
+    <path class="robot-sweat" d="M9 12q-4 6 0 8q4-2 0-8z" fill="#4aa3df"/>
+    <path class="robot-sweat robot-sweat-late" d="M56 9q-4 6 0 8q4-2 0-8z" fill="#4aa3df"/>
+</svg>
+{% endmacro %}
+
+{# First visit: painted from the HTML alone, before any stylesheet or script
+   arrives. Timed with CSS, so it works even if scripts never load.
+   static/css/app.css hides it as its last rule. #}
+{% macro boot_splash() %}
+<div class="boot" role="status">
+    {{ sweating_robot() }}
+    <p>Loading ScoutPro…</p>
+    <p class="boot-slow">{{ SLOW_QUIPS|random }}</p>
+    <p class="boot-stuck">{{ STUCK_QUIPS|random }}<br><a href="">Try again</a></p>
+</div>
+{% endmacro %}
+
+{# Moving between pages and saving: driven by static/js/app.js, which says
+   "Loading… <slow quip>", then "<stuck quip>" (plus the save warning). #}
+{% macro busy_indicator() %}
+<div class="busy" id="busy" role="status" hidden
+     data-slow='{{ SLOW_QUIPS|tojson }}'
+     data-stuck='{{ STUCK_QUIPS|tojson }}'
+     data-save-warning="Keep this page open so your scouting isn't lost.">
+    <div class="busy-bar"></div>
+    <div class="busy-note" hidden>
+        {{ sweating_robot() }}
+        <div>
+            <div data-busy-text></div>
+            <button type="button" class="btn btn-sm btn-primary" data-busy-retry hidden>Try again</button>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{# A part of a page that fills in after the rest (e.g. rankings on match prep).
+   `url` is where its script fetches from; `failed` is what it says if that fails. #}
+{% macro status_note(id, loading, failed, url) %}
+<div class="alert alert-info small" id="{{ id }}" role="status" data-url="{{ url }}" data-failed="{{ failed }}">
+    <span class="spinner"></span>
+    <span data-status-text>{{ loading }}</span>
+</div>
+{% endmacro %}

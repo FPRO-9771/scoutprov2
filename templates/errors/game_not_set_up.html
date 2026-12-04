@@ -1,11 +1,10 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import error_page %}
 {% block title %}Game not set up — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="empty-state" style="padding: 5rem 1.5rem;">
-    <h5 class="text-muted mb-2">{{ game.name }} isn't set up for scouting yet</h5>
-    <p class="text-muted mb-4">Nothing is broken on your phone. Please tell a mentor: the game
-        "{{ game.name }}" needs a scouting definition (or its name fixed in Admin &rarr; Games).</p>
-    <a href="{{ url_for('main.select_event') }}" class="btn btn-primary">Pick another event</a>
-</div>
+{% call error_page(none, 'muted', game.name ~ " isn't set up for scouting yet",
+                   'Nothing is broken on your phone. Please tell a mentor: the game "' ~ game.name ~ '" needs a scouting definition (or its name fixed in Admin → Games).') %}
+<a href="{{ url_for('main.select_event') }}" class="btn btn-primary">Pick another event</a>
+{% endcall %}
 {% endblock %}

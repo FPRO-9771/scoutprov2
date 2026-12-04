@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
+{% from "components/waiting.html" import status_note %}
+{% block title %}Style Guide — ScoutPro{% endblock %}
+
+{# Every shared piece of UI in one place. Building a page? Copy from here.
+   Styles: static/css/app.css. Macros: templates/components/. Behaviour: static/js/app.js. #}
+
+{% macro example(title, how) %}
+<div class="card mb-3">
+    <div class="card-header fw-bold">{{ title }}</div>
+    <div class="card-body">
+        {{ caller() }}
+        <div class="form-text mt-3"><code>{{ how }}</code></div>
+    </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+{{ page_header('Style Guide', back=url_for('admin.index'), subtitle='Every shared piece of UI') }}
+
+{% call example('Page header', "{{ page_header('Title', back=url_for(...), subtitle='...') }}") %}
+{{ page_header('Scout a Match', back='#', subtitle='42 matches at Michigan Qualifier') }}
+{% endcall %}
+
+{% call example('Buttons', 'class="btn btn-primary" · btn-outline-primary · btn-sm') %}
+<div class="d-flex flex-wrap gap-2 mb-2">
+    {% for tone in ['primary', 'secondary', 'success', 'danger', 'warning', 'info'] %}
+    <button type="button" class="btn btn-{{ tone }}">{{ tone|title }}</button>
+    {% endfor %}
+</div>
+<div class="d-flex flex-wrap gap-2 mb-2">
+    {% for tone in ['primary', 'secondary', 'success', 'danger', 'warning', 'info'] %}
+    <button type="button" class="btn btn-outline-{{ tone }}">{{ tone|title }}</button>
+    {% endfor %}
+</div>
+<div class="d-flex flex-wrap gap-2 align-items-center">
+    <button type="button" class="btn btn-sm btn-primary">Small</button>
+    <button type="button" class="btn btn-primary">{{ icon('cloud-download') }} With icon</button>
+    <button type="button" class="btn btn-link">Link</button>
+    <div class="btn-group">
+        <button type="button" class="btn btn-sm btn-primary">Joined</button>
+        <button type="button" class="btn btn-sm btn-outline-primary">Buttons</button>
+    </div>
+</div>
+{% endcall %}
+
+{% call example('Icons', "{{ icon('name') }} — add new ones in tools/build_icons.py") %}
+<div class="d-flex flex-wrap gap-3 fs-5">
+    {% for name in ['arrow-left', 'eye', 'wrench-adjustable', 'clipboard-data', 'bar-chart-line', 'stopwatch', 'binoculars', 'check-circle', 'cloud-upload', 'cloud-check', 'cloud-slash', 'exclamation-triangle-fill'] %}
+    <span title="{{ name }}">{{ icon(name) }}</span>
+    {% endfor %}
+</div>
+{% endcall %}
+
+{% call example('Badges', 'class="badge bg-primary"') %}
+{% for tone in ['primary', 'secondary', 'success', 'danger', 'warning', 'info'] %}
+<span class="badge bg-{{ tone }}">{{ tone|title }}</span>
+{% endfor %}
+<span class="badge bg-light border">Light</span>
+{% endcall %}
+
+{% call example('Messages', 'class="alert alert-info" · status_note(...) for a part still loading') %}
+<div class="alert alert-success"><span>Saved.</span></div>
+<div class="alert alert-info"><span>For your information.</span></div>
+<div class="alert alert-warning"><span>Showing a saved copy — no signal right now.</span></div>
+<div class="alert alert-danger alert-dismissible">
+    <span>Something needs you to act.</span>
+    <button type="button" class="btn-close" data-dismiss=".alert" aria-label="Close">&times;</button>
+</div>
+{{ status_note('example-status', 'Loading rankings…', '', '') }}
+{% endcall %}
+
+{% call example('List', 'class="list-group" > class="list-group-item list-group-item-action"') %}
+<div class="list-group">
+    {% for number, name in [(9771, 'FPRO'), (39391, 'FPROTO')] %}
+    <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <div>{{ team_label({'number': number, 'name': name}) }}</div>
+        <span class="scout-status scout-status-{{ 'done' if loop.first else 'none' }}"></span>
+    </a>
+    {% endfor %}
+</div>
+{% endcall %}
+
+{% call example('Tabs', '<button class="nav-link" data-tab="#pane"> + <div class="tab-pane" id="pane">') %}
+<ul class="nav nav-tabs mb-3">
+    <li><button class="nav-link active" data-tab="#guide-one" type="button">One</button></li>
+    <li><button class="nav-link" data-tab="#guide-two" type="button">Two</button></li>
+</ul>
+<div>
+    <div class="tab-pane active" id="guide-one">First pane.</div>
+    <div class="tab-pane" id="guide-two">Second pane.</div>
+</div>
+{% endcall %}
+
+{% call example('Show / hide and dialog', 'data-toggle="#id" · data-open-dialog="#id" + <dialog class="dialog">') %}
+<div class="d-flex gap-2">
+    <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="#guide-more">Show / hide</button>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-open-dialog="#guide-dialog">Open dialog</button>
+</div>
+<p class="mt-2 mb-0" id="guide-more" hidden>Now you see me.</p>
+<dialog class="dialog" id="guide-dialog">
+    {{ icon('check-circle', 'dialog-icon text-success') }}
+    <h5 class="mt-3">Are you sure?</h5>
+    <button type="button" class="btn btn-outline-secondary" data-close-dialog>Close</button>
+</dialog>
+{% endcall %}
+
+{% call example('Form', 'class="form-label" · form-control · form-select · input-group') %}
+<label class="form-label small fw-bold" for="guide-name">Name</label>
+<input type="text" class="form-control mb-2" id="guide-name" placeholder="Text">
+<div class="input-group">
+    <input type="number" class="form-control" placeholder="Search team number..." aria-label="Team number">
+    <button type="button" class="btn btn-primary" aria-label="Search">{{ icon('search') }}</button>
+</div>
+{% endcall %}
+
+{% call example('Table', 'class="table table-sm" inside class="table-responsive"') %}
+<div class="table-responsive">
+    <table class="table table-sm mb-0">
+        <thead><tr><th class="sortable" data-col="0">Team</th><th class="sortable" data-col="1">Score</th></tr></thead>
+        <tbody><tr><td>9771</td><td>12.5</td></tr><tr><td>1234</td><td>8</td></tr></tbody>
+    </table>
+</div>
+{% endcall %}
+
+{% call example('Empty state', "{{ empty_state('robot', 'No teams found at this event.') }}") %}
+{{ empty_state('robot', 'No teams found at this event.') }}
+{% endcall %}
+
+{% call example('Waiting', 'Automatic on every link and form (static/js/app.js). Words: templates/components/waiting.html') %}
+{% from "components/waiting.html" import sweating_robot %}
+<div class="d-flex align-items-center gap-3">
+{{ sweating_robot() }}
+<p class="mb-0">A bar appears at the top when a tap takes a moment. After 4 seconds it adds a
+    joke about the slow signal; after 12 it says plainly that nothing is broken and offers Try again.
+    The sweating robot keeps them company.</p>
+</div>
+{% endcall %}
+{% endblock %}

@@ -1,13 +1,9 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import error_page %}
 {% block title %}Error — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="empty-state" style="padding: 5rem 1.5rem;">
-    <h1 class="display-1 fw-bold text-danger" style="opacity: 0.3;">500</h1>
-    <h5 class="text-muted mb-2">Something went wrong</h5>
-    <p class="text-muted mb-4">We're working on it. Please try again.</p>
-    <a href="{{ url_for('main.home') }}" class="btn btn-primary">
-        <i class="bi bi-house"></i> Back to Home
-    </a>
-</div>
+{% call error_page('500', 'danger', 'Something went wrong', "It's not your phone. Please try again, and tell a mentor if it keeps happening.") %}
+<a href="{{ url_for('main.home') }}" class="btn btn-primary">{{ icon('house') }} Back to Home</a>
+{% endcall %}
 {% endblock %}

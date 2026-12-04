@@ -32,6 +32,12 @@ def home():
                            next_match=next_match, next_scouting_match=next_scouting_match)
 
 
+@main_bp.route('/styleguide')
+def styleguide():
+    """Every shared piece of UI on one page, for whoever is building the next one."""
+    return render_template('styleguide.html')
+
+
 @main_bp.route('/scoring-guide')
 @login_required
 def scoring_guide():
@@ -121,7 +127,7 @@ def select_event():
         if event and event.league == league:
             session['event_id'] = event.id
             session['event_name'] = event.name
-            return redirect(url_for('main.index'))
+            return redirect(url_for('main.home'))
 
     events = (
         Event.query.join(Game)
@@ -142,6 +148,7 @@ def _default_home_team():
 
 
 def _set_team(team):
+    session.permanent = True
     if session.get('team_id') != team.id:
         _clear_event()
     session['team_id'] = team.id
@@ -159,6 +166,7 @@ def _to_events():
 
 
 def _set_user_session(user):
+    session.permanent = True
     session['user_id'] = user.id
     session['username'] = user.username
     response = _to_events()

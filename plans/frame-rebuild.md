@@ -48,8 +48,8 @@ have to ask "is it broken?".
   connections. No SPA, no Node build step: a student can edit a file and reload.
 - **One of each.** One base template, one stylesheet, one JS entry point, one save
   path, one stats service. A second way to do something is a bug.
-- **Shared UI is a macro or a module, never copy-paste.** Jinja macros in
-  `templates/components/`, JS modules in `static/js/`.
+- **Shared UI is a macro or a script, never copy-paste.** Jinja macros in
+  `templates/components/`, scripts in `static/js/`, styles in `static/css/app.css`.
 - **Every wait has words.** Loading, saving, queued, stale and failed each have one
   shared component and plain-English copy (see "UX language").
 - **Tests stay green after every step**, and new behaviour gets tests.
@@ -59,8 +59,8 @@ have to ask "is it broken?".
 | # | Phase | Goal | Size | Status |
 |---|-------|------|------|--------|
 | 1 | Retire the legacy path | A | M | Done |
-| 2 | The frame: assets, shell, components, loading states | A, B, C | M | Next |
-| 3 | Save queue and offline | B, C | L | — |
+| 2 | The frame: assets, shell, components, loading states | A, B, C | M | Done |
+| 3 | Save queue and offline | B, C | L | Next |
 | 4 | Server runtime and freshness | B, C | S–M | — |
 
 ### Phase 1 — Retire the legacy path (done)
@@ -94,28 +94,50 @@ and that data saved by the old Rebuilt forms still displays.
 their analytics, team pages and match prep; every page ≤ 10 queries (asserted in
 a test); test suite green.
 
-### Phase 2 — The frame
+### Phase 2 — The frame (done)
 
-1. **Assets.** Self-host Bootstrap (CSS + only the JS we use). Replace the icon
-   font with an SVG sprite of the icons in use. WhiteNoise: compression,
-   fingerprinted filenames, cache forever. Flask-Compress for HTML.
-2. **Shell.** New `base.html`: one connection, one small stylesheet, deferred
-   scripts, inline first-paint spinner with a message. Split `styles.css` by
-   concern and delete what's unused.
-3. **Components.** `templates/components/`: page header, card, list row, banner,
-   status pill, empty state, loading state. Pages use these; no page writes its
-   own header or alert markup.
-4. **JS.** One entry point (`static/js/app.js`) loading small ES modules:
-   navigation progress, form helpers, time formatting, status area. No inline
-   scripts in templates.
-5. **Loading states (goal C).** A progress bar on every navigation and submit.
-   After 4s it adds words; after 12s it reassures and offers "Try again".
-6. **Session.** Permanent session and a remembered event, so a phone that drops
-   its session doesn't walk the scout back through login and event picking.
+1. **No CSS framework.** Bootstrap was 44 KB of a 71 KB first visit and the app
+   restyled most of what it used, so it is gone. `static/css/app.css` is the whole
+   stylesheet: theme, base, layout, components, utilities, app pieces. Tabs,
+   show/hide, dialogs (native `<dialog>`) and dismissible messages are a few
+   lines in `static/js/app.js`.
+2. **Assets.** Everything is served from this site. `static_url()` adds a
+   fingerprint of the file's contents, and fingerprinted files are cached
+   forever (`web/assets.py`). Flask-Compress brotli-compresses pages and static
+   files. Icons are an SVG sprite of only the icons in use
+   (`tools/build_icons.py`, `{{ icon('name') }}`). The brand font is woff2.
+3. **Shell.** `base.html` paints a loading splash from the HTML alone (the
+   stylesheet link sits in the body, after the splash), then the stylesheet's
+   last rule swaps it for the page. Scripts are `defer`red.
+4. **Components.** `templates/components/ui.html` (page header, empty state,
+   team label, error page) and `components/waiting.html` (everything said while
+   waiting). `/styleguide` shows every component; it is linked from Admin.
+5. **JS.** `static/js/app.js` on every page (one `ScoutPro` object), plus
+   `scout-fields.js` and `prep.js` on the pages that need them. Plain scripts,
+   not ES modules: a fingerprint can't reach a module's own imports without an
+   import map, which older iPhones lack.
+6. **Loading states (goal C).** A progress bar on every link and form. After 4s
+   a sweating robot and a robotics pun about the slow signal; after 12s "Not
+   broken, just slow, like …" and Try again. Saves add "keep this page open".
+7. **Session.** Permanent (180 days), so a phone that restarts its browser keeps
+   the scout, team and event. Event select goes straight to `/home`.
 
-**Done when:** first visit ≤ 80 KB on one connection; later pages one request
-≤ 5 KB; no inline `<script>` or `style=` in templates; every page uses the
-components; a throttled "Slow 3G" walkthrough never shows a blank or silent screen.
+**Result (40 teams / 80 matches):**
+
+| | Before | After |
+|---|---|---|
+| First visit | ~230 KB, two connections | ~31 KB, one connection |
+| Later pages | HTML + 3–4 static re-checks | one request: match list 2.1 KB, match form 3.8 KB |
+| Analytics page | 188 KB | 6.6 KB |
+
+`tests/test_frame.py` keeps it that way: no inline scripts or styles, no assets
+from other sites, every class used is defined in `app.css`, every icon used is
+in the sprite, fingerprinted files are cached forever, pages are compressed.
+
+**Not done here:** the unused `Game.score_config` column and its admin field
+(needs a migration). Checked in desktop Chrome only — the splash relies on the
+browser painting content above a stylesheet link in the body, so try an iPhone
+before an event.
 
 ### Phase 3 — Save queue and offline
 
@@ -158,8 +180,8 @@ One vocabulary, used everywhere. Short, friendly, no jargon ("signal", not
 | State | What the scout sees |
 |---|---|
 | Loading, < 4s | Progress bar only |
-| Loading, 4–12s | "Loading… the signal here is slow." |
-| Loading, > 12s | "Still working — it's not broken, just slow. Hang tight." + Try again |
+| Loading, 4–12s | Sweating robot + "Loading… " and a robotics pun about the slow signal |
+| Loading, > 12s | "Not broken, just slow, like an old tank drive." (the ending varies) + Try again |
 | Saved, not sent | "Saved on this phone ✓ — will send when there's signal" |
 | Sending | "Sending…" |
 | Sent | "Sent ✓" (fades) |
@@ -175,7 +197,9 @@ scout must act on.
 
 - **Refactor in place, not a rewrite.** Models, services, providers and game
   definitions are sound; the delivery layer and the legacy path are what change.
-- **No SPA, no build step.**
+- **No SPA, no build step, no CSS framework.** Our own small stylesheet and the
+  browser's built-in elements; `/styleguide` is the reference.
+- **Waiting is allowed to be funny**, as long as it says the signal is slow and nothing is broken.
 - **Rebuilt is history:** read-only in practice, kept viewable via a definition.
 
 ## Open items

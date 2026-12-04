@@ -1,24 +1,17 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "_team_summary.html" import team_summary with context %}
 {% block title %}Team {{ team.number }} — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('main.home') }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <div>
-        <h2>Team {{ team.number }}</h2>
-        <span class="text-muted">{{ team.name or '' }}</span>
-    </div>
-</div>
+{{ page_header('Team ' ~ team.number, back=url_for('main.home'), subtitle=team.name) }}
 
 <div class="card mb-3">
     <div class="card-body">
         {{ team_summary(team, summary) }}
         {% if not summary.robot %}
         <a href="{{ url_for('scouting.robot_input', team_number=team.number) }}" class="btn btn-sm btn-outline-primary mt-2">
-            <i class="bi bi-wrench-adjustable"></i> Scout this robot
+            {{ icon('wrench-adjustable') }} Scout this robot
         </a>
         {% endif %}
     </div>

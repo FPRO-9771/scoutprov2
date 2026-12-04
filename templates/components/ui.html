@@ -1,0 +1,36 @@
+{# Shared page furniture. Pages use these instead of writing their own markup. #}
+
+{% macro page_header(title, back=None, subtitle=None) %}
+<div class="page-header">
+    {% if back %}
+    <a href="{{ back }}" class="back-btn btn" aria-label="Back">{{ icon('arrow-left') }}</a>
+    {% endif %}
+    <div>
+        <h2>{{ title }}</h2>
+        {% if subtitle %}<small class="text-muted">{{ subtitle }}</small>{% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+{# Use with {% call %} to add a button under the message. #}
+{% macro empty_state(icon_name, message) %}
+<div class="empty-state">
+    {{ icon(icon_name) }}
+    <p>{{ message }}</p>
+    {% if caller %}{{ caller() }}{% endif %}
+</div>
+{% endmacro %}
+
+{% macro team_label(team) %}
+<span class="fw-bold">{{ team.number }}</span>
+<span class="text-muted ms-2">{{ team.name or '' }}</span>
+{% endmacro %}
+
+{% macro error_page(code, tone, heading, message) %}
+<div class="empty-state empty-state-tall">
+    {% if code %}<div class="error-code text-{{ tone }}">{{ code }}</div>{% endif %}
+    <h5 class="text-muted mb-2">{{ heading }}</h5>
+    <p class="text-muted mb-4">{{ message }}</p>
+    {{ caller() }}
+</div>
+{% endmacro %}

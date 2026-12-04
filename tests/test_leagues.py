@@ -272,7 +272,7 @@ def test_videos_skipped_when_provider_has_none(frc_client, app, two_leagues, fak
 
 def test_prep_page_names_the_provider(frc_client, two_leagues, fake_provider):
     page = frc_client.get(f"/matches/prep/{two_leagues['frc_match']}").data.decode()
-    assert 'Loading rankings &amp; videos from Fake Data Source' in page
+    assert 'Loading rankings and videos from Fake Data Source' in page
     assert 'href="https://fake.example/team/1234"' in page
     assert '<span data-remote-videos-btn' in page
 

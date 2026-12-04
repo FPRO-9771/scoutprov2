@@ -19,11 +19,11 @@
     {%- endif -%}
 {%- endmacro %}
 
-{% macro next_match_banner(next_match, variant='primary', label='Your next match', icon='stopwatch') %}
+{% macro next_match_banner(next_match, variant='primary', label='Your next match', icon_name='stopwatch') %}
     {% if next_match and next_match.match %}
     <div class="next-match-banner next-match-banner-{{ variant }} mb-3">
         <div class="next-match-label">
-            <i class="bi bi-{{ icon }}"></i>
+            {{ icon(icon_name) }}
             <span class="next-match-label-text">{{ label }}</span>
         </div>
         <a href="{{ url_for('scouting.match_teams', match_id=next_match.match.id) }}"

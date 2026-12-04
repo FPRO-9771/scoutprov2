@@ -81,11 +81,5 @@ def prep_remote(match_id):
     return jsonify(results)
 
 
-@matches_bp.route('/<int:match_id>')
-@login_required
-def detail(match_id):
-    return render_template('stub.html', title=f'Match {match_id}', message='Match detail page.')
-
-
 def _resolve_teams(team_numbers):
     return TeamService.get_by_numbers(current_league(), team_numbers)

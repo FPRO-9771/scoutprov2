@@ -1,14 +1,10 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "_priority.html" import priority_badge %}
 {% block title %}Match {{ match.number }} — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('scouting.match_list') }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <h2>Match {{ match.number }}</h2>
-</div>
+{{ page_header('Match ' ~ match.number, back=url_for('scouting.match_list')) }}
 
 {% macro team_row(team) %}
 <a href="{{ url_for('scouting.match_input', match_id=match.id, team_number=team.number) }}"
@@ -27,9 +23,9 @@
 <!-- Red Alliance -->
 <div class="card alliance-card alliance-red mb-3">
     <div class="card-header">
-        <i class="bi bi-circle-fill me-1"></i> Red Alliance
+        {{ icon('circle-fill', 'me-1') }} Red Alliance
     </div>
-    <div class="list-group list-group-flush" style="box-shadow: none;">
+    <div class="list-group list-group-flush">
         {% for team in red_teams %}{{ team_row(team) }}{% endfor %}
     </div>
 </div>
@@ -37,9 +33,9 @@
 <!-- Blue Alliance -->
 <div class="card alliance-card alliance-blue mb-3">
     <div class="card-header">
-        <i class="bi bi-circle-fill me-1"></i> Blue Alliance
+        {{ icon('circle-fill', 'me-1') }} Blue Alliance
     </div>
-    <div class="list-group list-group-flush" style="box-shadow: none;">
+    <div class="list-group list-group-flush">
         {% for team in blue_teams %}{{ team_row(team) }}{% endfor %}
     </div>
 </div>

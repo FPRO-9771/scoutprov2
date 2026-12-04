@@ -1,28 +1,27 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% block title %}Select Event — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h2><i class="bi bi-calendar-event me-2"></i>Select Event</h2>
-</div>
+{{ page_header('Select Event') }}
 
 {% if events %}
-    <div class="row g-3">
+    <div class="row">
         {% for event in events %}
             <div class="col-12 col-md-6">
                 <a href="{{ url_for('main.select_event', event_id=event.id) }}"
                    class="card select-card text-decoration-none text-dark d-block h-100
                           {{ 'active' if session.get('event_id') == event.id else '' }}">
                     <div class="card-body">
-                        <h5 class="card-title mb-1 fw-bold">{{ event.name }}</h5>
+                        <h5 class="mb-1 fw-bold">{{ event.name }}</h5>
                         {% if event.location %}
                             <p class="text-muted mb-1 small">
-                                <i class="bi bi-geo-alt"></i> {{ event.location }}
+                                {{ icon('geo-alt') }} {{ event.location }}
                             </p>
                         {% endif %}
                         {% if event.date %}
                             <p class="text-muted mb-0 small">
-                                <i class="bi bi-calendar3"></i> {{ event.date.strftime('%b %d, %Y') }}
+                                {{ icon('calendar3') }} {{ event.date.strftime('%b %d, %Y') }}
                             </p>
                         {% endif %}
                     </div>
@@ -31,12 +30,10 @@
         {% endfor %}
     </div>
 {% else %}
-    <div class="empty-state">
-        <i class="bi bi-calendar-x d-block"></i>
-        <p>No {{ current_league.name }} events yet. Add or import one from the Admin panel.</p>
+    {% call empty_state('calendar-x', 'No ' ~ current_league.name ~ ' events yet. Add or import one from the Admin panel.') %}
         <a href="{{ url_for('admin.sync' if provider.available else 'admin.events') }}" class="btn btn-primary">
-            <i class="bi bi-cloud-download"></i> {{ 'Import events' if provider.available else 'Add an event' }}
+            {{ icon('cloud-download') }} {{ 'Import events' if provider.available else 'Add an event' }}
         </a>
-    </div>
+    {% endcall %}
 {% endif %}
 {% endblock %}

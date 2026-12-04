@@ -1,3 +1,4 @@
+// Loaded by the scouting forms, after app.js.
 // Behaviour for the generic scouting controls in templates/scouting/_fields.html.
 // Badges are native radios/checkboxes, so only counters, conditional fields
 // and the "next tab" buttons need script.
@@ -30,8 +31,7 @@ document.addEventListener('change', refreshConditionalFields);
 
 document.querySelectorAll('.next-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-        const tabBtn = document.querySelector(`[data-bs-target="${btn.dataset.next}"]`);
-        bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+        ScoutPro.showTab(btn.dataset.next);
         window.scrollTo({top: 0});
     });
 });

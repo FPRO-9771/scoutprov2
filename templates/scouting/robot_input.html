@@ -1,17 +1,10 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "scouting/_fields.html" import render_sections, save_button %}
 {% block title %}Scout Robot — Team {{ team.number }} — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('scouting.robot_list') }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <div>
-        <h2>Team {{ team.number }}</h2>
-        <small class="text-muted">{{ team.name or '' }}</small>
-    </div>
-</div>
+{{ page_header('Team ' ~ team.number, back=url_for('scouting.robot_list'), subtitle=team.name) }}
 
 <form action="{{ url_for('scouting.robot_save', team_number=team.number) }}" method="post">
     {{ render_sections(sections, data) }}
@@ -20,5 +13,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/scout-fields.js') }}"></script>
+<script defer src="{{ static_url('js/scout-fields.js') }}"></script>
 {% endblock %}

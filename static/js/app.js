@@ -1,0 +1,184 @@
+// Shared behaviour for every page. Page-specific scripts (scout-fields.js,
+// prep.js) add to the ScoutPro object defined here.
+const ScoutPro = {};
+
+// --- Waiting ---------------------------------------------------------------
+// A tap that leads to another page shows a progress bar straight away, then
+// words if the wait drags on, so a slow signal never looks like a broken app.
+// The words (and jokes) live in templates/components/waiting.html.
+ScoutPro.busy = (() => {
+    const SHOW_BAR_AFTER = 150;     // ms: quick loads never flash the bar
+    const SLOW_AFTER = 4000;
+    const STUCK_AFTER = 12000;
+
+    const el = document.getElementById('busy');
+    const note = el.querySelector('.busy-note');
+    const text = el.querySelector('[data-busy-text]');
+    const retry = el.querySelector('[data-busy-retry]');
+    const slowQuips = JSON.parse(el.dataset.slow);
+    const stuckQuips = JSON.parse(el.dataset.stuck);
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    let timers = [];
+    let retryUrl = null;
+
+    function say(message, canRetry) {
+        text.textContent = message;
+        retry.hidden = !(canRetry && retryUrl);
+        note.hidden = false;
+    }
+
+    // kind: 'load' (going to a page) or 'save' (sending a form).
+    // url: where "Try again" should go; leave out for saves.
+    function start(kind, url) {
+        stop();
+        retryUrl = url || null;
+        const saving = kind === 'save';
+        timers = [
+            setTimeout(() => { el.hidden = false; }, SHOW_BAR_AFTER),
+            setTimeout(() => say(`${saving ? 'Saving' : 'Loading'}… ${pick(slowQuips)}`, false), SLOW_AFTER),
+            setTimeout(() => say(pick(stuckQuips) + (saving ? ` ${el.dataset.saveWarning}` : ''), true), STUCK_AFTER),
+        ];
+    }
+
+    function stop() {
+        timers.forEach(clearTimeout);
+        timers = [];
+        el.hidden = true;
+        note.hidden = true;
+    }
+
+    retry.addEventListener('click', () => {
+        const url = retryUrl;
+        start('load', url);
+        window.location.href = url;
+    });
+
+    return { start, stop };
+})();
+
+// Links to another page of the app
+document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (link.target === '_blank' || link.hasAttribute('download')) return;
+    if (link.origin !== window.location.origin) return;
+    if (link.getAttribute('href').startsWith('#')) return;
+    ScoutPro.busy.start('load', link.href);
+});
+
+// Forms: show progress, and ignore a second tap on the button
+document.addEventListener('submit', event => {
+    const form = event.target;
+    if (event.defaultPrevented) return;
+    if (form.dataset.submitting) {
+        event.preventDefault();
+        return;
+    }
+    form.dataset.submitting = 'true';
+    ScoutPro.busy.start(form.method === 'post' ? 'save' : 'load');
+});
+
+// Arriving (including coming back with the Back button): nothing is pending
+window.addEventListener('pageshow', () => {
+    ScoutPro.busy.stop();
+    document.querySelectorAll('form[data-submitting]').forEach(form => {
+        delete form.dataset.submitting;
+    });
+});
+
+// --- Small interactions ----------------------------------------------------
+// Tabs: <button class="nav-link" data-tab="#pane"> shows <div class="tab-pane" id="pane">
+ScoutPro.showTab = selector => {
+    const pane = document.querySelector(selector);
+    const button = document.querySelector(`[data-tab="${selector}"]`);
+    pane.parentElement.querySelectorAll(':scope > .tab-pane').forEach(other => {
+        other.classList.toggle('active', other === pane);
+    });
+    button.closest('.nav').querySelectorAll('.nav-link').forEach(other => {
+        other.classList.toggle('active', other === button);
+    });
+};
+
+document.addEventListener('click', event => {
+    const target = event.target.closest('[data-tab], [data-toggle], [data-dismiss], [data-open-dialog], [data-close-dialog]');
+    if (!target) return;
+    const data = target.dataset;
+    if (data.tab) ScoutPro.showTab(data.tab);
+    // Show / hide another element: <button data-toggle="#details">
+    if (data.toggle) document.querySelectorAll(data.toggle).forEach(el => { el.hidden = !el.hidden; });
+    // Remove the enclosing message: <button data-dismiss=".alert">
+    if (data.dismiss) target.closest(data.dismiss).remove();
+    // Confirmation dialogs: <button data-open-dialog="#id"> and <button data-close-dialog>
+    if (data.openDialog) document.querySelector(data.openDialog).showModal();
+    if ('closeDialog' in data) target.closest('dialog').close();
+});
+
+// --- Icons and text --------------------------------------------------------
+// Same output as the icon() template helper, for markup built in scripts
+ScoutPro.icon = name =>
+    `<svg class="icon" aria-hidden="true"><use href="${document.body.dataset.icons}#${name}"></use></svg>`;
+
+ScoutPro.escapeHtml = value => {
+    const div = document.createElement('div');
+    div.textContent = value == null ? '' : String(value);
+    return div.innerHTML;
+};
+
+// --- Times -----------------------------------------------------------------
+// <span class="next-match-time" data-unix="..."> -> "in ~12 min (10:42 AM)"
+document.querySelectorAll('.next-match-time[data-unix]').forEach(el => {
+    const unix = parseInt(el.dataset.unix, 10);
+    if (!unix) return;
+    const minutes = Math.round((unix * 1000 - Date.now()) / 60000);
+    const time = new Date(unix * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    if (minutes > 0 && minutes < 180) {
+        el.textContent = `in ~${minutes} min (${time})`;
+    } else if (minutes <= 0 && minutes > -30) {
+        el.textContent = `starting now (${time})`;
+    } else {
+        el.textContent = time;
+    }
+});
+
+// --- "Show all" buttons ----------------------------------------------------
+// <button data-show-more="#table" data-more="Show all (9)" data-less="Show top 5">
+// toggles the rows marked .is-extra inside the target.
+document.querySelectorAll('[data-show-more]').forEach(button => {
+    const extras = document.querySelectorAll(`${button.dataset.showMore} .is-extra`);
+    button.addEventListener('click', () => {
+        const expand = button.textContent.trim() === button.dataset.more;
+        extras.forEach(row => row.classList.toggle('d-none', !expand));
+        button.textContent = expand ? button.dataset.less : button.dataset.more;
+    });
+});
+
+// --- Tables ----------------------------------------------------------------
+// Rows that open a page: <tr data-href="...">
+document.querySelectorAll('tr[data-href]').forEach(row => {
+    row.addEventListener('click', () => {
+        ScoutPro.busy.start('load', row.dataset.href);
+        window.location.href = row.dataset.href;
+    });
+});
+
+// Sortable columns: <th class="sortable" data-col="2">; cells may carry data-value
+document.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+        const table = th.closest('table');
+        const tbody = table.querySelector('tbody');
+        const col = parseInt(th.dataset.col, 10);
+        const ascending = th.dataset.sort !== 'asc';
+        table.querySelectorAll('th.sortable').forEach(other => { other.dataset.sort = ''; });
+        th.dataset.sort = ascending ? 'asc' : 'desc';
+
+        const value = row => {
+            const cell = row.cells[col];
+            const number = parseFloat(cell.dataset.value !== undefined ? cell.dataset.value : cell.textContent);
+            return Number.isNaN(number) ? -999 : number;
+        };
+        Array.from(tbody.rows)
+            .sort((a, b) => (ascending ? value(a) - value(b) : value(b) - value(a)))
+            .forEach(row => tbody.appendChild(row));
+    });
+});

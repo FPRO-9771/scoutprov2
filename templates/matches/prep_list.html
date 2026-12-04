@@ -1,16 +1,10 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% block title %}Match Prep — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('main.home') }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <div>
-        <h2>Match Prep</h2>
-        <small class="text-muted">{{ matches|length }} matches for Team {{ current_team.number }}</small>
-    </div>
-</div>
+{{ page_header('Match Prep', back=url_for('main.home'),
+               subtitle=matches|length ~ ' matches for Team ' ~ current_team.number) }}
 
 <div class="list-group">
     {% for match, alliance in matches %}
@@ -25,9 +19,6 @@
 </div>
 
 {% if not matches %}
-<div class="empty-state">
-    <i class="bi bi-clipboard-x d-block"></i>
-    <p>No matches found for Team {{ current_team.number }} at this event.</p>
-</div>
+{{ empty_state('clipboard-x', 'No matches found for Team ' ~ current_team.number ~ ' at this event.') }}
 {% endif %}
 {% endblock %}

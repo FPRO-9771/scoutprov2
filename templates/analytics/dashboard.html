@@ -1,37 +1,29 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% block title %}Analytics — ScoutPro{% endblock %}
 
 {% macro confidence_dot(value) %}
     {% if value is not none %}
-        {% set pct = (value * 100) | round | int %}
-        {% set r = (212 + (21 - 212) * value) | round | int %}
-        {% set g = (237 + (87 - 237) * value) | round | int %}
-        {% set b = (218 + (36 - 218) * value) | round | int %}
-        <span class="confidence-dot" style="background-color: rgb({{ r }}, {{ g }}, {{ b }});" title="Confidence: {{ pct }}%"></span>
+        <span class="confidence-dot" style="--confidence: {{ value }}" title="Confidence: {{ (value * 100)|round|int }}%"></span>
     {% endif %}
 {% endmacro %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('main.home') }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <h2>Analytics</h2>
-</div>
+{{ page_header('Analytics', back=url_for('main.home')) }}
 
 <!-- Tabs -->
 <ul class="nav nav-tabs mb-3" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#performance" type="button">Performance</button>
+        <button class="nav-link active fw-bold" data-tab="#performance" type="button">Performance</button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#gaps" type="button">Scouting Gaps</button>
+        <button class="nav-link fw-bold" data-tab="#gaps" type="button">Scouting Gaps</button>
     </li>
 </ul>
 
 <div class="tab-content">
     <!-- Scouting Gaps -->
-    <div class="tab-pane fade" id="gaps" role="tabpanel">
+    <div class="tab-pane" id="gaps" role="tabpanel">
 
         <div class="card mb-3">
             <div class="card-header fw-bold d-flex justify-content-between align-items-center">
@@ -40,13 +32,10 @@
             </div>
             <div class="card-body">
                 {% if unscouted_robots %}
-                <div class="list-group list-group-flush" style="box-shadow: none;">
+                <div class="list-group list-group-flush">
                     {% for team in unscouted_robots %}
                     <div class="list-group-item d-flex justify-content-between align-items-center px-0 border-0">
-                        <div>
-                            <span class="fw-bold">{{ team.number }}</span>
-                            <span class="text-muted ms-2">{{ team.name or '' }}</span>
-                        </div>
+                        <div>{{ team_label(team) }}</div>
                         <a href="{{ url_for('scouting.robot_input', team_number=team.number) }}" class="btn btn-sm btn-outline-warning">
                             Scout
                         </a>
@@ -54,7 +43,7 @@
                     {% endfor %}
                 </div>
                 {% else %}
-                <p class="text-success mb-0"><i class="bi bi-check-circle"></i> All robots scouted!</p>
+                <p class="text-success mb-0">{{ icon('check-circle') }} All robots scouted!</p>
                 {% endif %}
             </div>
         </div>
@@ -80,30 +69,30 @@
                 </div>
                 {% endfor %}
                 {% else %}
-                <p class="text-success mb-0"><i class="bi bi-check-circle"></i> All match outcomes scouted!</p>
+                <p class="text-success mb-0">{{ icon('check-circle') }} All match outcomes scouted!</p>
                 {% endif %}
             </div>
         </div>
     </div>
 
     <!-- Performance Summary -->
-    <div class="tab-pane fade show active" id="performance" role="tabpanel">
+    <div class="tab-pane active" id="performance" role="tabpanel">
         <div class="card">
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover mb-0 sortable-table table-sticky-first">
+                    <table class="table table-sm table-hover mb-0 table-sticky-first">
                         <thead class="table-light">
                             <tr>
-                                <th class="sortable" data-col="0">Team <i class="bi bi-arrow-down-up"></i></th>
+                                <th class="sortable" data-col="0">Team {{ icon('arrow-down-up') }}</th>
                                 {% for heading in columns %}
-                                <th class="sortable text-nowrap" data-col="{{ loop.index }}">{{ heading }} <i class="bi bi-arrow-down-up"></i></th>
+                                <th class="sortable text-nowrap" data-col="{{ loop.index }}">{{ heading }} {{ icon('arrow-down-up') }}</th>
                                 {% endfor %}
-                                <th class="sortable text-nowrap" data-col="{{ columns|length + 1 }}"># <i class="bi bi-arrow-down-up"></i></th>
+                                <th class="sortable text-nowrap" data-col="{{ columns|length + 1 }}"># {{ icon('arrow-down-up') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for row in rows %}
-                            <tr class="team-row" data-href="{{ url_for('teams.detail', number=row.team.number) }}">
+                            <tr data-href="{{ url_for('teams.detail', number=row.team.number) }}">
                                 <td class="fw-bold" title="{{ row.team.name or '' }}">{{ row.team.number }}</td>
                                 {% for cell in row.cells %}
                                 <td data-value="{{ cell.value if cell.value is not none else -1 }}">
@@ -122,46 +111,4 @@
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-// Client-side table sorting
-document.querySelectorAll('.sortable').forEach(th => {
-    th.addEventListener('click', () => {
-        const table = th.closest('table');
-        const tbody = table.querySelector('tbody');
-        const rows = Array.from(tbody.querySelectorAll('tr'));
-        const col = parseInt(th.dataset.col);
-        const asc = th.dataset.sort !== 'asc';
-        th.dataset.sort = asc ? 'asc' : 'desc';
-
-        // Reset other headers
-        table.querySelectorAll('.sortable').forEach(h => {
-            if (h !== th) h.dataset.sort = '';
-        });
-
-        rows.sort((a, b) => {
-            const cellA = a.cells[col];
-            const cellB = b.cells[col];
-            let valA = cellA.dataset.value !== undefined ? parseFloat(cellA.dataset.value) : parseFloat(cellA.textContent);
-            let valB = cellB.dataset.value !== undefined ? parseFloat(cellB.dataset.value) : parseFloat(cellB.textContent);
-            if (isNaN(valA)) valA = -999;
-            if (isNaN(valB)) valB = -999;
-            return asc ? valA - valB : valB - valA;
-        });
-
-        rows.forEach(r => tbody.appendChild(r));
-    });
-});
-
-// Row-click navigation on Performance table
-document.querySelectorAll('tr.team-row').forEach(row => {
-    row.style.cursor = 'pointer';
-    row.addEventListener('click', () => {
-        const href = row.dataset.href;
-        if (href) window.location.href = href;
-    });
-});
-</script>
 {% endblock %}

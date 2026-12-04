@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 
 from dotenv import load_dotenv
 
@@ -24,6 +25,15 @@ class Config:
 
     # Dev-only: treat every match as unplayed so past events render priority UI as if live
     DEV_PRETEND_UNPLAYED = os.environ.get('DEV_PRETEND_UNPLAYED') == '1'
+
+    # Stay signed in (with the chosen event) across browser restarts, and don't
+    # re-send the cookie on every response
+    PERMANENT_SESSION_LIFETIME = timedelta(days=180)
+    SESSION_REFRESH_EACH_REQUEST = False
+
+    # Brotli level for pages and static files: noticeably smaller than the default
+    # (4) for a few milliseconds of server time
+    COMPRESS_BR_LEVEL = 6
 
     # Session security
     SESSION_COOKIE_HTTPONLY = True

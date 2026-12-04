@@ -6,10 +6,10 @@
     <div class="login-card">
         <div class="card">
             <div class="card-body p-4 text-center">
-                <h1 class="brand-logo mb-1" style="color: var(--bs-primary) !important; font-size: 2.5rem;">ScoutPro</h1>
+                <h1 class="brand-logo brand-logo-lg mb-1">ScoutPro</h1>
                 {% if not team %}
                 <p class="text-muted mb-4">Scouting for FPRO Robotics</p>
-                <h6 class="text-muted text-uppercase fw-bold mb-3" style="letter-spacing: 0.5px; font-size: 0.75rem;">Select Your Team</h6>
+                <h6 class="section-label">Select Your Team</h6>
                 <div class="list-group mb-2">
                     {% for t in teams %}
                         <a href="{{ url_for('main.login', team=t.id) }}"
@@ -18,7 +18,7 @@
                                 <span class="fw-bold">{{ t.name }}</span>
                                 <span class="text-muted ms-1">{{ t.league|upper }} {{ t.number }}</span>
                             </span>
-                            <i class="bi bi-chevron-right text-muted"></i>
+                            {{ icon('chevron-right', 'text-muted') }}
                         </a>
                     {% else %}
                         <div class="list-group-item text-muted">No home teams set up. Run <code>python seed_data.py</code>.</div>
@@ -31,26 +31,26 @@
                 </p>
 
                 {% if users %}
-                    <h6 class="text-muted text-uppercase fw-bold mb-3" style="letter-spacing: 0.5px; font-size: 0.75rem;">Select Your Name</h6>
+                    <h6 class="section-label">Select Your Name</h6>
                     <div class="list-group mb-4">
                         {% for user in users %}
                             <a href="{{ url_for('main.login', select_user=user.id) }}"
                                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                <span><i class="bi bi-person"></i> {{ user.username }}</span>
-                                <i class="bi bi-chevron-right text-muted"></i>
+                                <span>{{ icon('person') }} {{ user.username }}</span>
+                                {{ icon('chevron-right', 'text-muted') }}
                             </a>
                         {% endfor %}
                     </div>
                 {% endif %}
 
                 <hr class="my-4">
-                <h6 class="text-muted text-uppercase fw-bold mb-3" style="letter-spacing: 0.5px; font-size: 0.75rem;">New Scout</h6>
+                <h6 class="section-label">New Scout</h6>
                 <form method="POST" action="{{ url_for('main.login') }}">
                     <div class="input-group">
                         <input type="text" name="username" class="form-control" placeholder="Enter your name"
                                required maxlength="80" autocomplete="off">
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-plus-lg"></i> Join
+                            {{ icon('plus-lg') }} Join
                         </button>
                     </div>
                 </form>

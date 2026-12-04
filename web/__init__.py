@@ -1,7 +1,8 @@
 from flask import Flask, render_template
 
 from config import Config
-from web.extensions import db, migrate
+from web import assets
+from web.extensions import compress, db, migrate
 
 
 def create_app(config_class=Config):
@@ -15,6 +16,8 @@ def create_app(config_class=Config):
     # Extensions
     db.init_app(app)
     migrate.init_app(app, db)
+    compress.init_app(app)
+    assets.init_app(app)
 
     # Import models so Alembic discovers them
     import web.models  # noqa: F401

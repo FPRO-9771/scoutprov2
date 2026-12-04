@@ -1,34 +1,28 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "scouting/_fields.html" import render_sections, save_button %}
 {% block title %}Scout Match {{ match.number }} — Team {{ team.number }} — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('scouting.match_teams', match_id=match.id) }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <div>
-        <h2>Team {{ team.number }}</h2>
-        <small class="text-muted">Match {{ match.number }} — {{ team.name or '' }}</small>
-    </div>
-</div>
+{{ page_header('Team ' ~ team.number, back=url_for('scouting.match_teams', match_id=match.id),
+               subtitle='Match ' ~ match.number ~ ' — ' ~ (team.name or '')) }}
 
 <form action="{{ url_for('scouting.match_save', match_id=match.id, team_number=team.number) }}" method="post">
-    <ul class="nav nav-tabs nav-fill match-tabs mb-3" role="tablist">
+    <ul class="nav nav-tabs match-tabs mb-3" role="tablist">
         {% for t in tabs %}
         <li class="nav-item" role="presentation">
-            <button class="nav-link fw-bold {{ 'active' if loop.first }}" data-bs-toggle="tab" data-bs-target="#tab-{{ t.key }}" type="button">{{ t.title }}</button>
+            <button class="nav-link fw-bold {{ 'active' if loop.first }}" data-tab="#tab-{{ t.key }}" type="button">{{ t.title }}</button>
         </li>
         {% endfor %}
     </ul>
 
     <div class="tab-content">
         {% for t in tabs %}
-        <div class="tab-pane fade {{ 'show active' if loop.first }}" id="tab-{{ t.key }}" role="tabpanel">
+        <div class="tab-pane {{ 'active' if loop.first }}" id="tab-{{ t.key }}" role="tabpanel">
             {{ render_sections(t.sections, data) }}
             {% if not loop.last %}
             <button type="button" class="btn btn-outline-primary w-100 fw-bold next-tab-btn" data-next="#tab-{{ tabs[loop.index].key }}">
-                Next: {{ tabs[loop.index].title }} <i class="bi bi-arrow-right"></i>
+                Next: {{ tabs[loop.index].title }} {{ icon('arrow-right') }}
             </button>
             {% else %}
             {{ save_button('Save Match Scouting', 'Team ' ~ team.number ~ ' · Match ' ~ match.number) }}
@@ -40,5 +34,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/scout-fields.js') }}"></script>
+<script defer src="{{ static_url('js/scout-fields.js') }}"></script>
 {% endblock %}

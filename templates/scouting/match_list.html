@@ -1,36 +1,25 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "_priority.html" import match_priority_class, next_match_banner %}
 {% block title %}Scout a Match — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('main.home') }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <div>
-        <h2>Scout a Match</h2>
-        <small class="text-muted">{{ matches|length }} matches at {{ session.get('event_name') }}</small>
-    </div>
-</div>
+{{ page_header('Scout a Match', back=url_for('main.home'),
+               subtitle=matches|length ~ ' matches at ' ~ session.get('event_name')) }}
 
-{{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon='binoculars') }}
+{{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon_name='binoculars') }}
 
-<div class="row g-2">
+<div class="match-grid">
     {% for match in matches %}
-    <div class="col" style="flex: 0 0 20%; max-width: 20%;">
-        <a href="{{ url_for('scouting.match_teams', match_id=match.id) }}"
-           class="btn w-100 fw-bold match-btn btn-outline-secondary {{ match_priority_class(match, priority_teams) }}">
-            {{ match.number }}
-        </a>
-    </div>
+    <a href="{{ url_for('scouting.match_teams', match_id=match.id) }}"
+       class="btn fw-bold match-btn btn-outline-secondary {{ match_priority_class(match, priority_teams) }}">
+        {{ match.number }}
+    </a>
     {% endfor %}
 </div>
 
 {% if not matches %}
-<div class="empty-state">
-    <i class="bi bi-grid-3x3 d-block"></i>
-    <p>No matches to scout{% if hidden_count %} — {{ hidden_count }} already completed{% endif %}.</p>
-</div>
+{{ empty_state('grid-3x3', 'No matches to scout' ~ (' — ' ~ hidden_count ~ ' already completed' if hidden_count else '') ~ '.') }}
 {% endif %}
 
 {% if hidden_count or show_completed %}

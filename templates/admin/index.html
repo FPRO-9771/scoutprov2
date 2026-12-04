@@ -1,48 +1,51 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import page_header, empty_state, team_label %}
 {% block title %}Admin — ScoutPro{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <a href="{{ url_for('main.home') }}" class="back-btn btn">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-    <h2>Admin Panel</h2>
-</div>
+{{ page_header('Admin Panel', back=url_for('main.home')) }}
 
 <div class="list-group">
     <a href="{{ url_for('admin.games') }}" class="list-group-item list-group-item-action admin-item d-flex align-items-center gap-3">
-        <i class="bi bi-controller admin-icon-primary"></i>
+        <span class="admin-icon admin-icon-primary">{{ icon('controller') }}</span>
         <div>
             <div class="fw-bold">Games</div>
             <small class="text-muted">Create and configure games</small>
         </div>
     </a>
     <a href="{{ url_for('admin.events') }}" class="list-group-item list-group-item-action admin-item d-flex align-items-center gap-3">
-        <i class="bi bi-calendar-event admin-icon-info"></i>
+        <span class="admin-icon admin-icon-info">{{ icon('calendar-event') }}</span>
         <div>
             <div class="fw-bold">Events</div>
             <small class="text-muted">Manage competition events</small>
         </div>
     </a>
     <a href="{{ url_for('admin.teams') }}" class="list-group-item list-group-item-action admin-item d-flex align-items-center gap-3">
-        <i class="bi bi-people admin-icon-success"></i>
+        <span class="admin-icon admin-icon-success">{{ icon('people') }}</span>
         <div>
             <div class="fw-bold">Teams</div>
             <small class="text-muted">Add teams and link to events</small>
         </div>
     </a>
     <a href="{{ url_for('admin.matches') }}" class="list-group-item list-group-item-action admin-item d-flex align-items-center gap-3">
-        <i class="bi bi-grid-3x3 admin-icon-warning"></i>
+        <span class="admin-icon admin-icon-warning">{{ icon('grid-3x3') }}</span>
         <div>
             <div class="fw-bold">Matches</div>
             <small class="text-muted">Create and edit match schedules</small>
         </div>
     </a>
     <a href="{{ url_for('admin.sync') }}" class="list-group-item list-group-item-action admin-item d-flex align-items-center gap-3">
-        <i class="bi bi-cloud-download admin-icon-danger"></i>
+        <span class="admin-icon admin-icon-danger">{{ icon('cloud-download') }}</span>
         <div>
             <div class="fw-bold">Data Sync</div>
             <small class="text-muted">{% if provider.available %}Import events, teams and matches from {{ provider.display_name }}{% else %}Import events, teams and matches{% endif %}</small>
+        </div>
+    </a>
+    <a href="{{ url_for('main.styleguide') }}" class="list-group-item list-group-item-action admin-item d-flex align-items-center gap-3">
+        <span class="admin-icon admin-icon-primary">{{ icon('grid-3x3') }}</span>
+        <div>
+            <div class="fw-bold">Style Guide</div>
+            <small class="text-muted">Every shared piece of UI, for building pages</small>
         </div>
     </a>
 </div>

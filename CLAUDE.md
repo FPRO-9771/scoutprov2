@@ -4,7 +4,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
 
 ## Stack
 - Flask + SQLAlchemy + Flask-Migrate
-- Bootstrap 5 (mobile-first)
+- No CSS or JS framework: one stylesheet (`static/css/app.css`) and small plain scripts, mobile-first
 - Heroku (PostgreSQL in prod, SQLite in dev)
 - External event/match data through providers (`web/providers/`): The Blue Alliance for FRC, FTCScout for FTC
 
@@ -19,8 +19,10 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
   - `services/` — business logic (static methods)
   - `providers/` — external data sources behind one interface (`get_provider(league)`)
   - `utils/` — shared helpers
-- `templates/` — Jinja2 templates
-- `static/` — CSS, JS, fonts
+- `templates/` — Jinja2 templates; shared UI macros in `templates/components/`
+- `static/` — `css/app.css`, `js/` (`app.js` on every page), `icons.svg`, fonts
+- `web/assets.py` — `static_url()` (fingerprinted, cached forever) and `icon()`
+- `tools/build_icons.py` — rebuilds `static/icons.svg` when an icon is added
 - `web/leagues.py` — supported leagues (FRC, FTC) and per-league facts (alliance size)
 - `plans/` — work plans: `README.md` + numbered files for multi-league (done), `frame-rebuild.md` for the current clean/fast/calm rebuild
 - `web/games/` — one definition module per game (form fields, metrics, column lists); every game has one
@@ -53,6 +55,9 @@ pytest
 - JSON columns for flexible scouting data (game-specific)
 - Nothing game-specific outside `web/games/<game>.py`: forms, stats and analytics are generic.
   New game = new definition module registered in `web/games/__init__.py`; new metric = one line in its `METRICS`
+- UI: build pages from what `/styleguide` shows (`page_header`, `empty_state`, `icon('name')`, the classes in `app.css`).
+  No inline scripts or styles, no assets from other sites, `static_url()` for every static file (`tests/test_frame.py` enforces it)
+- Built for slow venue connections: keep pages small, and anything said while waiting goes in `templates/components/waiting.html`
 - Every page stays within 10 SQL queries however big the event (`tests/test_games.py` enforces it)
 - Login: pick a home team (`Team.is_home`), then a name. Users aren't tied to a team.
 - Everything is scoped to the current home team's league (`web/utils/current_team.py`):
