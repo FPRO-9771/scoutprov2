@@ -13,7 +13,6 @@
 {% endmacro %}
 
 {% macro team_summary(team, summary, lazy_remote=False, compact=False) %}
-    {% set avgs = summary.averages %}
     {% set robot = summary.robot %}
     {% set rank = summary.rank %}
     {% set past = summary.past_events %}
@@ -62,29 +61,6 @@
     <small class="text-muted d-block mb-2">Based on {{ stats.count }} match{{ 'es' if stats.count != 1 else '' }}{% if stats.reports != stats.count %} ({{ stats.reports }} scouting reports){% endif %}</small>
     {% endif %}
 
-    {% if avgs %}
-    <div class="row g-2 mb-2">
-        <div class="col-6">
-            <div class="fw-bold small border-bottom mb-1">Auton</div>
-            {{ bar_metric('Fuel', avgs.auton_balls.avg if avgs.auton_balls else none, 5, 'warning') }}
-            {{ bar_metric('Climb', avgs.auton_climb.avg if avgs.auton_climb else none, 3, 'info') }}
-        </div>
-        <div class="col-6">
-            <div class="fw-bold small border-bottom mb-1">Teleop</div>
-            {{ bar_metric('Fuel', avgs.teleop_balls.avg if avgs.teleop_balls else none, 5, 'warning') }}
-            {{ bar_metric('Climb', avgs.teleop_climb.avg if avgs.teleop_climb else none, 3, 'info') }}
-        </div>
-    </div>
-
-    <div class="mb-2">
-        <div class="fw-bold small border-bottom mb-1">Defense</div>
-        {{ bar_metric('Freq.', avgs.defense_frequency, 100, 'success', suffix='%') }}
-        {{ bar_metric('Str.', avgs.defense_strength, 3, 'success') }}
-    </div>
-
-    <small class="text-muted d-block mb-2">Based on {{ avgs.count }} match{{ 'es' if avgs.count != 1 else '' }}</small>
-    {% endif %}
-
     {% if summary.robot_badges %}
     <div class="mb-2">
         <small class="text-muted fw-bold d-block">Robot Build:</small>
@@ -103,16 +79,6 @@
         </div>
         {% endif %}
         {% if robot.notes %}<small class="d-block mt-1"><i class="bi bi-chat-left-text"></i> {{ robot.notes }}</small>{% endif %}
-    </div>
-    {% elif robot %}
-    <div class="mb-2">
-        <small class="text-muted fw-bold d-block">Robot Build:</small>
-        <div class="mt-1">
-            {% if robot.drive_system %}<span class="badge bg-secondary me-1">{{ robot.drive_system|title }}</span>{% endif %}
-            {% if robot.ground_intake is defined and robot.ground_intake is not none %}<span class="badge bg-secondary me-1">Intake: {{ 'Yes' if robot.ground_intake else 'No' }}</span>{% endif %}
-            {% if robot.shooter_system %}<span class="badge bg-secondary me-1">{{ robot.shooter_system|title }}</span>{% endif %}
-            {% if robot.climb %}<span class="badge bg-secondary me-1">Climb: {{ robot.climb }}</span>{% endif %}
-        </div>
     </div>
     {% endif %}
 
@@ -144,12 +110,12 @@
         {% endif %}
     </div>
 
-    {% if not avgs and not stats and not robot and not rank and not past %}
+    {% if not stats and not robot and not rank and not past %}
     <small class="text-muted">No data available yet</small>
     {% endif %}
 {% endmacro %}
 
-{# Definition-driven games: every team in the match side by side, with alliance totals #}
+{# Every team in the match side by side, with alliance totals #}
 {% macro matchup_table(matchup) %}
 <div class="card mb-2">
     <div class="card-body p-0">
@@ -182,25 +148,4 @@
     </div>
 </div>
 <small class="text-muted d-block mb-3">Averages per match &middot; <span class="text-success fw-bold">green</span> = top quarter at this event &middot; <i class="bi bi-exclamation-triangle-fill text-danger"></i> = problems in 1 of 4 matches or more &middot; tap a team for details</small>
-{% endmacro %}
-
-{% macro alliance_fuel_summary(teams, summaries, color) %}
-<div class="card mb-2">
-    <div class="card-body py-2 px-3">
-        <div class="fw-bold small text-muted mb-1">Teleop Fuel</div>
-        {% for team in teams %}
-            {% set s = summaries.get(team.id) %}
-            {% set avgs = s.averages if s else none %}
-            {% set fuel = (avgs.teleop_balls.avg if avgs and avgs.teleop_balls else none) %}
-            {% set pct = ((fuel / 5) * 100) if fuel is not none and fuel > 0 else 0 %}
-            <div class="d-flex align-items-center gap-1 mb-1">
-                <small class="prep-label" style="min-width: 48px;">{{ team.number }}</small>
-                <div class="prep-bar flex-grow-1">
-                    <div class="prep-bar-fill bg-{{ color }}" style="width: {{ pct }}%"></div>
-                </div>
-                <small class="prep-value">{% if fuel is not none %}{{ fuel }}{% else %}—{% endif %}</small>
-            </div>
-        {% endfor %}
-    </div>
-</div>
 {% endmacro %}

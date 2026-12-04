@@ -66,22 +66,3 @@ class OutcomeService:
             .all()
         )
         return [{'username': username, 'count': count} for username, count in rows]
-
-    @staticmethod
-    def get_event_match_scout_status(event_id):
-        matches = Match.query.filter_by(event_id=event_id).order_by(Match.number).all()
-        result = {}
-        for match in matches:
-            total_teams = len(match.red_teams or []) + len(match.blue_teams or [])
-            scouted_teams = (
-                db.session.query(func.count(func.distinct(Outcome.team_id)))
-                .filter(Outcome.match_id == match.id)
-                .scalar()
-            )
-            if scouted_teams == 0:
-                result[match.id] = 'none'
-            elif scouted_teams >= total_teams:
-                result[match.id] = 'all'
-            else:
-                result[match.id] = 'partial'
-        return result

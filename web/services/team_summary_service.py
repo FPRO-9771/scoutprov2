@@ -4,7 +4,6 @@ from web.games import get_definition
 from web.games.fields import badges
 from web.models.robot import Robot
 from web.providers import get_provider
-from web.services.analytics_service import AnalyticsService
 from web.services.game_stats_service import GameStatsService
 
 
@@ -14,37 +13,35 @@ class TeamSummaryService:
     @staticmethod
     def build(team, event):
         summary = TeamSummaryService.build_local(team, event)
-        if event:
-            summary.update(TeamSummaryService.build_remote(
-                event.league, team.number, event.external_key
-            ))
+        summary.update(TeamSummaryService.build_remote(
+            event.league, team.number, event.external_key
+        ))
         return summary
 
     @staticmethod
     def build_local(team, event):
         """Fast, DB-only portion of the summary (no external API calls)."""
-        summary = {
-            'averages': None,
-            'robot': None,
-            'rank': None,
-            'past_events': [],
-            'videos': [],
-        }
-        if not event:
-            return summary
+        return TeamSummaryService.build_local_many([team], event)[team.id]
 
-        robot = Robot.query.filter_by(team_id=team.id, game_id=event.game_id).first()
-        if robot and robot.scouting_data:
-            summary['robot'] = robot.scouting_data
-
+    @staticmethod
+    def build_local_many(teams, event):
+        """{team id: local summary} for several teams, with one robot query for all of them."""
         definition = get_definition(event.game)
-        if definition:
-            summary['stats'] = GameStatsService.team_summary(team, event, definition)
-            summary['robot_badges'] = badges(definition.ROBOT_SECTIONS, summary['robot'] or {})
-        else:
-            summary['averages'] = AnalyticsService.get_team_match_summary(team.id, event.id)
-
-        return summary
+        robots = Robot.query.filter(
+            Robot.game_id == event.game_id, Robot.team_id.in_([t.id for t in teams]),
+        ).all()
+        robot_data = {r.team_id: r.scouting_data or None for r in robots}
+        return {
+            team.id: {
+                'stats': GameStatsService.team_summary(team, event, definition),
+                'robot': robot_data.get(team.id),
+                'robot_badges': badges(definition.ROBOT_SECTIONS, robot_data.get(team.id) or {}),
+                'rank': None,
+                'past_events': [],
+                'videos': [],
+            }
+            for team in teams
+        }
 
     @staticmethod
     def build_remote(league, team_number, event_key):

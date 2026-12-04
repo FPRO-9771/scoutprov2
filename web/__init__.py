@@ -48,6 +48,12 @@ def create_app(config_class=Config):
     app.cli.add_command(seed_demo_command)
 
     # Error handlers
+    from web.games import GameNotSetUp
+
+    @app.errorhandler(GameNotSetUp)
+    def game_not_set_up(e):
+        return render_template('errors/game_not_set_up.html', game=e.game), 503
+
     @app.errorhandler(404)
     def not_found(e):
         return render_template('errors/404.html'), 404

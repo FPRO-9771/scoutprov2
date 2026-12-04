@@ -4,6 +4,7 @@ A metric is a dict with a `per_team(rows)` function returning one number (or
 None when there is nothing to report). `samples(rows)`, when present, returns
 the per-match values behind it and is used for the confidence dots.
 """
+import statistics
 
 
 def _num(row, field):
@@ -17,6 +18,25 @@ def _mean(values):
 
 def _percent(part, whole):
     return round(part / whole * 100) if whole else None
+
+
+def confidence(values, scheduled_matches):
+    """0-1 trust in an average: how many of the team's matches it covers (60%)
+    and how consistent the values are (40%). None when there is nothing to judge."""
+    n = len(values)
+    if n == 0 or scheduled_matches == 0:
+        return None
+    frequency = min(n / scheduled_matches, 1.0)
+    if n < 2:
+        consistency = 0.3
+    else:
+        mean = sum(values) / n
+        sd = statistics.stdev(values)
+        if mean > 0:
+            consistency = max(0.0, 1.0 - min(sd / mean, 1.0))
+        else:
+            consistency = 1.0 if sd == 0 else 0.0
+    return round(0.6 * frequency + 0.4 * consistency, 3)
 
 
 def _metric(key, label, per_team, short=None, suffix='', scale=None,

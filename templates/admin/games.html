@@ -17,6 +17,12 @@
         <span class="badge bg-secondary">ID: {{ game.id }}</span>
     </div>
     <div class="card-body">
+        {% if not has_definition(game) %}
+        <div class="alert alert-danger py-2 small">
+            No scouting definition matches this name, so its events can't be scouted.
+            Names that work: {{ defined_names|join(', ') }}.
+        </div>
+        {% endif %}
         <form action="{{ url_for('admin.update_game', game_id=game.id) }}" method="post">
             <div class="mb-2">
                 <label class="form-label small fw-bold">Name</label>

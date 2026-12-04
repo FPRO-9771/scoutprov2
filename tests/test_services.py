@@ -88,51 +88,43 @@ def test_match_scout_counts(ctx):
     assert counts[ctx['team'].id] == 1
 
 
-def test_event_match_scout_status(ctx):
-    status = OutcomeService.get_event_match_scout_status(ctx['event'].id)
-    assert status[ctx['match'].id] == 'none'
-
-    OutcomeService.save_outcome(ctx['match'].id, ctx['team'].id, ctx['user'].id, {'auton_balls': 3})
-    status = OutcomeService.get_event_match_scout_status(ctx['event'].id)
-    assert status[ctx['match'].id] == 'partial'
-
-
 # --- Analytics Service ---
 
-def test_team_match_averages(ctx):
-    assert AnalyticsService.get_team_match_averages(ctx['team'].id, ctx['event'].id) is None
-
-    OutcomeService.save_outcome(ctx['match'].id, ctx['team'].id, ctx['user'].id,
-                                {'auton_balls': 2, 'teleop_balls': 4})
-    avgs = AnalyticsService.get_team_match_averages(ctx['team'].id, ctx['event'].id)
-    assert avgs['auton_balls'] == 2.0
-    assert avgs['teleop_balls'] == 4.0
-
-
-def test_team_match_summary(ctx):
-    OutcomeService.save_outcome(ctx['match'].id, ctx['team'].id, ctx['user'].id,
-                                {'auton_balls': 3, 'teleop_climb': 2})
-    summary = AnalyticsService.get_team_match_summary(ctx['team'].id, ctx['event'].id)
-    assert summary['count'] == 1
-    assert summary['auton_balls']['avg'] == 3.0
-    assert summary['teleop_climb']['min'] == 2
-
-
 def test_get_unscouted_robots(ctx):
-    unscouted = AnalyticsService.get_unscouted_robots(ctx['event'].id, ctx['game'].id)
-    assert len(unscouted) == 1
-    assert unscouted[0].number == 9771
+    unscouted = AnalyticsService.get_unscouted_robots(ctx['event'])
+    assert [t.number for t in unscouted] == [9771]
 
     RobotService.save_robot(ctx['team'].id, ctx['game'].id, {'drive_system': 'swerve'})
-    unscouted = AnalyticsService.get_unscouted_robots(ctx['event'].id, ctx['game'].id)
-    assert len(unscouted) == 0
+    assert AnalyticsService.get_unscouted_robots(ctx['event']) == []
 
 
-def test_get_all_team_averages(ctx):
-    results = AnalyticsService.get_all_team_averages(ctx['event'].id)
-    assert len(results) == 1
-    assert results[0]['team'].number == 9771
-    assert results[0]['match_count'] == 0
+def test_get_unscouted_matches(ctx):
+    other = Team(league='frc', number=1234, name='Other')
+    db.session.add(other)
+    db.session.commit()
+
+    gaps = AnalyticsService.get_unscouted_matches(ctx['event'])
+    assert [(g['scouted'], g['total']) for g in gaps] == [(0, 2)]
+    assert [t.number for t in gaps[0]['unscouted_teams']] == [9771, 1234]
+
+    OutcomeService.save_outcome(ctx['match'].id, ctx['team'].id, ctx['user'].id, {'auton_balls': 3})
+    gaps = AnalyticsService.get_unscouted_matches(ctx['event'])
+    assert [(g['scouted'], g['total']) for g in gaps] == [(1, 2)]
+    assert [t.number for t in gaps[0]['unscouted_teams']] == [1234]
+
+    OutcomeService.save_outcome(ctx['match'].id, other.id, ctx['user'].id, {'auton_balls': 1})
+    assert AnalyticsService.get_unscouted_matches(ctx['event']) == []
+
+
+def test_get_team_outcomes_in_match_order(ctx):
+    later = Match(event_id=ctx['event'].id, number=2, red_teams=[9771], blue_teams=[1234])
+    db.session.add(later)
+    db.session.commit()
+    OutcomeService.save_outcome(later.id, ctx['team'].id, ctx['user'].id, {'auton_balls': 1})
+    OutcomeService.save_outcome(ctx['match'].id, ctx['team'].id, ctx['user'].id, {'auton_balls': 3})
+
+    outcomes = AnalyticsService.get_team_outcomes(ctx['team'].id, ctx['event'].id)
+    assert [o.match.number for o in outcomes] == [1, 2]
 
 
 # --- Admin Service ---

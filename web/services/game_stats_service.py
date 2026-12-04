@@ -2,10 +2,10 @@ from collections import defaultdict
 
 from flask import g
 
+from web.games import stats as game_stats
 from web.games.fields import combine, fields_in_tabs
 from web.models.match import Match
 from web.models.outcome import Outcome
-from web.services.analytics_service import AnalyticsService
 
 STRONG_QUANTILE = 0.75  # highlight the top quarter of teams in each metric
 MIN_TEAMS_TO_RANK = 4
@@ -93,18 +93,19 @@ class GameStatsService:
     def _team_stats(rows, definition, scheduled_matches):
         """Stats from one row per scouted match. Problem counts are matches, not reports."""
         played = [r for r in rows if definition.counts_for_stats(r)]
-        problems = definition.PROBLEMS
+        problems = definition.PROBLEMS  # None for a game that doesn't record problems
+        reported = [r.get(problems['key']) or [] for r in rows] if problems else []
         flags = [
-            {'label': o['label'], 'count': n} for o in problems['options']
-            if (n := sum(o['value'] in (r.get(problems['key']) or []) for r in rows))
+            {'label': o['label'], 'count': n} for o in (problems['options'] if problems else [])
+            if (n := sum(o['value'] in ticked for ticked in reported))
         ]
-        troubled = sum(bool(r.get(problems['key'])) for r in rows)
+        troubled = sum(bool(ticked) for ticked in reported)
         return {
             'count': len(rows),
             'unreliable': bool(rows) and troubled / len(rows) >= UNRELIABLE_SHARE,
             'values': {m['key']: m['per_team'](played) for m in definition.METRICS},
             'confidence': {
-                m['key']: AnalyticsService._field_confidence(m['samples'](played), scheduled_matches)
+                m['key']: game_stats.confidence(m['samples'](played), scheduled_matches)
                 for m in definition.METRICS if m['confidence']
             },
             'flags': flags,

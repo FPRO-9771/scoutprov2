@@ -22,7 +22,8 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
 - `templates/` — Jinja2 templates
 - `static/` — CSS, JS, fonts
 - `web/leagues.py` — supported leagues (FRC, FTC) and per-league facts (alliance size)
-- `plans/` — multi-league (FRC + FTC) work plan, one file per phase
+- `plans/` — work plans: `README.md` + numbered files for multi-league (done), `frame-rebuild.md` for the current clean/fast/calm rebuild
+- `web/games/` — one definition module per game (form fields, metrics, column lists); every game has one
 - `seed_data.py` — seeds home teams (FPRO, FPROTO) and games
 
 ## Development
@@ -50,6 +51,9 @@ pytest
 - Short modules, separated concerns, DRY
 - Service layer for business logic, thin routes
 - JSON columns for flexible scouting data (game-specific)
+- Nothing game-specific outside `web/games/<game>.py`: forms, stats and analytics are generic.
+  New game = new definition module registered in `web/games/__init__.py`; new metric = one line in its `METRICS`
+- Every page stays within 10 SQL queries however big the event (`tests/test_games.py` enforces it)
 - Login: pick a home team (`Team.is_home`), then a name. Users aren't tied to a team.
 - Everything is scoped to the current home team's league (`web/utils/current_team.py`):
   team numbers are only unique per league, so look teams up with `TeamService.get_by_number(s)`,

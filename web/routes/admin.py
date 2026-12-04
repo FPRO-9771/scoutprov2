@@ -5,6 +5,7 @@ from flask import Blueprint, abort, render_template, request, redirect, url_for,
 
 from web.auth import login_required, team_required
 from web.extensions import db
+from web.games import defined_game_names, has_definition
 from web.models.game import Game
 from web.models.event import Event
 from web.models.match import Match
@@ -30,7 +31,8 @@ def index():
 @admin_bp.route('/games')
 @team_required
 def games():
-    return render_template('admin/games.html', games=_league_games())
+    return render_template('admin/games.html', games=_league_games(),
+                           has_definition=has_definition, defined_names=defined_game_names())
 
 
 @admin_bp.route('/games/create', methods=['POST'])

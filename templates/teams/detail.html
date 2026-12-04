@@ -29,7 +29,6 @@
     <div class="card-body">
         {% if outcomes %}
         <div class="table-responsive">
-            {% if history_columns %}
             <table class="table table-sm mb-0 table-sticky-first text-nowrap">
                 <thead>
                     <tr>
@@ -48,34 +47,6 @@
                     {% endfor %}
                 </tbody>
             </table>
-            {% else %}
-            <table class="table table-sm mb-0 table-sticky-first">
-                <thead>
-                    <tr>
-                        <th>Match</th>
-                        <th>A-Fuel</th>
-                        <th>A-Climb</th>
-                        <th>T-Fuel</th>
-                        <th>T-Def</th>
-                        <th>T-Clmb</th>
-                        <th>By</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for outcome in outcomes %}
-                    <tr>
-                        <td class="fw-bold">{{ outcome.match.number }}</td>
-                        <td>{{ outcome.scouting_data.get('auton_balls', '-') }}</td>
-                        <td>{{ outcome.scouting_data.get('auton_climb', '-') }}</td>
-                        <td>{{ outcome.scouting_data.get('teleop_balls', '-') }}</td>
-                        <td>{{ outcome.scouting_data.get('teleop_defense', '-') }}</td>
-                        <td>{{ outcome.scouting_data.get('teleop_climb', '-') }}</td>
-                        <td class="text-muted">{{ scouts.get(outcome.user_id, '?') }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% endif %}
         </div>
         {% for outcome in outcomes if outcome.scouting_data.get('notes') %}
         <div class="small mt-2">

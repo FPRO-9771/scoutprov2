@@ -92,18 +92,17 @@
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-sm table-hover mb-0 sortable-table table-sticky-first">
-                        {% if game_columns %}
                         <thead class="table-light">
                             <tr>
                                 <th class="sortable" data-col="0">Team <i class="bi bi-arrow-down-up"></i></th>
-                                {% for heading in game_columns %}
+                                {% for heading in columns %}
                                 <th class="sortable text-nowrap" data-col="{{ loop.index }}">{{ heading }} <i class="bi bi-arrow-down-up"></i></th>
                                 {% endfor %}
-                                <th class="sortable text-nowrap" data-col="{{ game_columns|length + 1 }}"># <i class="bi bi-arrow-down-up"></i></th>
+                                <th class="sortable text-nowrap" data-col="{{ columns|length + 1 }}"># <i class="bi bi-arrow-down-up"></i></th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for row in game_rows %}
+                            {% for row in rows %}
                             <tr class="team-row" data-href="{{ url_for('teams.detail', number=row.team.number) }}">
                                 <td class="fw-bold" title="{{ row.team.name or '' }}">{{ row.team.number }}</td>
                                 {% for cell in row.cells %}
@@ -117,42 +116,6 @@
                             </tr>
                             {% endfor %}
                         </tbody>
-                        {% else %}
-                        <thead class="table-light">
-                            <tr>
-                                <th class="sortable" data-col="0">Team <i class="bi bi-arrow-down-up"></i></th>
-                                <th>Name</th>
-                                <th class="sortable" data-col="2">A-Fuel <i class="bi bi-arrow-down-up"></i></th>
-                                <th class="sortable" data-col="3">T-Fuel <i class="bi bi-arrow-down-up"></i></th>
-                                <th class="sortable" data-col="4">T-Def <i class="bi bi-arrow-down-up"></i></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in team_averages %}
-                            {% set a = row.averages %}
-                            {% set c = row.confidence %}
-                            <tr class="team-row" data-href="{{ url_for('teams.detail', number=row.team.number) }}">
-                                <td class="fw-bold">{{ row.team.number }}</td>
-                                <td class="text-muted">{{ row.team.name or '' }}</td>
-                                <td data-value="{{ a.get('auton_balls', -1) }}">
-                                    {% if a.get('auton_balls') is not none %}
-                                        <span class="score-with-confidence"><span class="{{ 'text-success fw-bold' if a.auton_balls >= 3 else 'text-danger' if a.auton_balls <= 1 else '' }}">{{ a.auton_balls }}</span>{{ confidence_dot(c.get('auton_balls')) }}</span>
-                                    {% else %}-{% endif %}
-                                </td>
-                                <td data-value="{{ a.get('teleop_balls', -1) }}">
-                                    {% if a.get('teleop_balls') is not none %}
-                                        <span class="score-with-confidence"><span class="{{ 'text-success fw-bold' if a.teleop_balls >= 3 else 'text-danger' if a.teleop_balls <= 1 else '' }}">{{ a.teleop_balls }}</span>{{ confidence_dot(c.get('teleop_balls')) }}</span>
-                                    {% else %}-{% endif %}
-                                </td>
-                                <td data-value="{{ a.get('teleop_defense', -1) }}">
-                                    {% if a.get('teleop_defense') is not none %}
-                                        <span class="score-with-confidence"><span class="{{ 'text-success fw-bold' if a.teleop_defense >= 2 else '' }}">{{ a.teleop_defense }}</span>{{ confidence_dot(c.get('teleop_defense')) }}</span>
-                                    {% else %}-{% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                        {% endif %}
                     </table>
                 </div>
             </div>

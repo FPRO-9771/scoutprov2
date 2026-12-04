@@ -254,11 +254,6 @@ def test_biobuzz_match_form_round_trip(biobuzz_client, seeded_app):
     assert biobuzz_client.get(url).status_code == 200
 
 
-def test_legacy_forms_still_used_for_other_games(authed_client, seeded_app):
-    resp = authed_client.get('/scout/robot/1234')
-    assert b'Shooter System' in resp.data
-
-
 def _scout_biobuzz_match(client, app, team_number, **data):
     with app.app_context():
         match_id = Match.query.first().id

@@ -41,14 +41,9 @@ def prep_detail(match_id):
     red_teams = _resolve_teams(match.red_teams or [])
     blue_teams = _resolve_teams(match.blue_teams or [])
 
-    summaries = {
-        team.id: TeamSummaryService.build_local(team, event)
-        for team in red_teams + blue_teams
-    }
+    summaries = TeamSummaryService.build_local_many(red_teams + blue_teams, event)
 
-    definition = get_definition(event.game) if event else None
-    matchup = (GameStatsService.matchup(event, definition, red_teams, blue_teams)
-               if definition else None)
+    matchup = GameStatsService.matchup(event, get_definition(event.game), red_teams, blue_teams)
 
     return render_template('matches/prep_detail.html',
                            match=match, red_teams=red_teams, blue_teams=blue_teams,

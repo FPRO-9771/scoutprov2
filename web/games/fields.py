@@ -43,9 +43,9 @@ def counter(key, label, maximum, **extra):
     return _field('counter', key, label, min=0, max=maximum, **extra)
 
 
-def rating(key, label, low='', high='', **extra):
-    """1-5 badges with captions at either end."""
-    return _field('rating', key, label, min=1, max=5, low=low, high=high, **extra)
+def rating(key, label, low='', high='', minimum=1, maximum=5, **extra):
+    """A badge per level (1-5 unless told otherwise) with captions at either end."""
+    return _field('rating', key, label, min=minimum, max=maximum, low=low, high=high, **extra)
 
 
 def defense(key, label, **extra):

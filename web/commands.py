@@ -10,6 +10,8 @@ from web.models.event import Event
 from web.models.match import Match
 from web.models.robot import Robot
 from web.models.outcome import Outcome
+from web.games import get_definition
+from web.games.fields import fields_in, fields_in_tabs
 from web.leagues import FRC, get_league
 from web.providers import get_provider
 from web.services.import_service import ImportService
@@ -102,23 +104,15 @@ def seed_demo_command():
         click.echo('Created 10 demo matches')
 
     # Seed robot builds
-    drive_systems = ['tank', 'swerve']
-    shooter_systems = ['fixed', 'turret']
-    climbs = ['none', 'L1', 'L2', 'L3']
+    definition = get_definition(game)
+    robot_fields = fields_in(definition.ROBOT_SECTIONS)
+    match_fields = fields_in_tabs(definition.MATCH_TABS)
     robot_count = 0
     for team in event.teams:
         existing = Robot.query.filter_by(team_id=team.id, game_id=game.id).first()
         if not existing:
-            robot = Robot(
-                team_id=team.id, game_id=game.id,
-                scouting_data={
-                    'drive_system': random.choice(drive_systems),
-                    'ground_intake': random.choice([True, False]),
-                    'shooter_system': random.choice(shooter_systems),
-                    'climb': random.choice(climbs),
-                },
-            )
-            db.session.add(robot)
+            db.session.add(Robot(team_id=team.id, game_id=game.id,
+                                 scouting_data=_random_answers(robot_fields)))
             robot_count += 1
     db.session.commit()
     click.echo(f'Seeded {robot_count} robot builds')
@@ -138,16 +132,30 @@ def seed_demo_command():
             if not existing:
                 outcome = Outcome(
                     match_id=match.id, team_id=team.id, user_id=user.id,
-                    scouting_data={
-                        'auton_balls': random.randint(0, 5),
-                        'auton_climb': random.randint(0, 3),
-                        'teleop_balls': random.randint(0, 5),
-                        'teleop_defense': random.randint(0, 3),
-                        'teleop_climb': random.randint(0, 3),
-                    },
+                    scouting_data=_random_answers(match_fields),
                 )
                 db.session.add(outcome)
                 outcome_count += 1
     db.session.commit()
     click.echo(f'Seeded {outcome_count} match outcomes')
     click.echo('Demo data seeding complete!')
+
+
+def _random_answers(fields):
+    """A plausible random answer for every field of a game's form."""
+    answers = {}
+    for f in fields:
+        kind = f['type']
+        if kind == 'choice':
+            answers[f['key']] = random.choice(f['options'])['value']
+        elif kind == 'multi':
+            answers[f['key']] = [o['value'] for o in f['options'] if random.random() < 0.3]
+        elif kind == 'yesno':
+            answers[f['key']] = random.choice([True, False])
+        elif kind == 'counter':
+            answers[f['key']] = random.randint(f['min'], min(f['max'], 8))
+        elif kind in ('rating', 'defense'):
+            answers[f['key']] = random.randint(f['min'], f['max'])
+        else:
+            answers[f['key']] = ''
+    return answers

@@ -47,9 +47,7 @@ def detail(number):
     event = db.session.get(Event, session['event_id'])
 
     summary = TeamSummaryService.build(team, event)
-    definition = get_definition(event.game) if event else None
-
-    outcomes = AnalyticsService.get_team_outcomes(team.id, event.id) if event else []
+    outcomes = AnalyticsService.get_team_outcomes(team.id, event.id)
     user_ids = {o.user_id for o in outcomes}
     users = User.query.filter(User.id.in_(user_ids)).all() if user_ids else []
     scouts = {u.id: u.username for u in users}
@@ -57,4 +55,4 @@ def detail(number):
     return render_template('teams/detail.html',
                            team=team, summary=summary,
                            outcomes=outcomes, scouts=scouts,
-                           history_columns=definition.HISTORY_COLUMNS if definition else None)
+                           history_columns=get_definition(event.game).HISTORY_COLUMNS)
