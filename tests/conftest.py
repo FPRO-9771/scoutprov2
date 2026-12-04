@@ -24,6 +24,15 @@ def app():
         _db.drop_all()
 
 
+@pytest.fixture(autouse=True)
+def ftcscout_answering():
+    """The adapter's pause-after-a-stall is shared state; start every test without it."""
+    from web.providers.ftcscout import FTCScoutAdapter
+    FTCScoutAdapter._paused_until = 0.0
+    yield
+    FTCScoutAdapter._paused_until = 0.0
+
+
 @pytest.fixture
 def fake_provider(app, monkeypatch):
     """FRC's data provider replaced by an in-memory fake — no HTTP. Fill its

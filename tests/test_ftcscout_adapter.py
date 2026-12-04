@@ -200,13 +200,60 @@ def test_stalled_request_is_retried_once(ftc):
         assert ftc.get_event(UPCOMING_EVENT).name == 'Pellston Qualifier'
     assert get.call_count == 2
 
-    with patch('requests.get', side_effect=requests.Timeout('stalled')) as get:
-        assert ftc.get_event(UPCOMING_EVENT) is None
-    assert get.call_count == 2      # one retry, then give up
-
     with patch('requests.get', return_value=FakeResponse(None)) as get:
         assert ftc.get_event('2026:NOPE') is None
     assert get.call_count == 1      # a 404 is an answer, not a stall
+
+
+def test_requests_pause_after_a_stall(ftc):
+    """Once the API has stalled twice in a row, later calls return empty at once
+    instead of each waiting out its own timeouts, then resume after the pause."""
+    import requests
+    from unittest.mock import patch
+    from web.providers import ftcscout
+
+    with patch('requests.get', side_effect=requests.Timeout('stalled')) as get, \
+            patch('requests.post', side_effect=requests.Timeout('stalled')) as post:
+        assert ftc.get_event(UPCOMING_EVENT) is None
+        assert get.call_count == 2                  # one retry, then give up
+        assert ftc.get_event_matches(UPCOMING_EVENT) == []
+        assert ftc.get_event_teams(UPCOMING_EVENT) == []
+        assert ftc.get_team_event_statuses(OUR_TEAM, SEASON) == []
+        assert (get.call_count, post.call_count) == (2, 0)      # nothing more was sent
+
+    with ftcscout_fixtures():
+        assert ftc.get_event(UPCOMING_EVENT) is None            # still paused
+        with patch.object(ftcscout.time, 'monotonic',
+                          return_value=ftcscout.time.monotonic() + ftcscout.PAUSE_AFTER_STALL + 1):
+            assert ftc.get_event(UPCOMING_EVENT).name == 'Pellston Qualifier'
+
+
+def test_graphql_stall_does_not_stack_timeouts(ftc):
+    """Teams come from GraphQL with a REST fallback; if GraphQL stalls, the
+    fallback is skipped rather than waiting on a second stall."""
+    import requests
+    from unittest.mock import patch
+
+    with patch('requests.post', side_effect=requests.Timeout('stalled')) as post, \
+            patch('requests.get') as get:
+        assert ftc.get_event_teams(UPCOMING_EVENT) == []
+    assert (post.call_count, get.call_count) == (1, 0)
+
+
+def test_sync_says_what_it_did(app, client, biobuzz):
+    fproto = Team(league=FTC, number=OUR_TEAM, name='FPROTO', is_home=True)
+    user = User(username='scout')
+    event = Event(game_id=biobuzz.id, name='Pellston Qualifier', external_key=UPCOMING_EVENT)
+    db.session.add_all([fproto, user, event])
+    db.session.commit()
+    with client.session_transaction() as sess:
+        sess.update(user_id=user.id, username='scout', team_id=fproto.id, event_id=event.id)
+
+    with ftcscout_fixtures():
+        page = client.post('/admin/sync/teams', follow_redirects=True).data.decode()
+        assert 'Synced 37 new teams from FTCScout.' in page
+        page = client.post('/admin/sync/matches', follow_redirects=True).data.decode()
+        assert 'Nothing to sync: FTCScout has no matches for this event yet' in page
 
 
 # --- An FTC event imported end to end ---

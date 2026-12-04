@@ -20,8 +20,12 @@ Where the result differs from the plan below, or adds to it:
      game 1); there is no separate match number.
 - **`/teams/:number/events/:season` has no event details** (code and stats only),
   so team events cost one more request per event. Results are cached.
-- **One retry** on a timeout or dropped connection: the API stalled on a single
-  request during the first live import, which showed up as "No events found".
+- **Stalls:** the API sometimes stops answering for most of a minute (it did
+  during the first local import and again on the first production sync, which
+  hit Heroku's 30-second limit). Timeouts are short (3s connect, 6s read), a
+  timed-out request gets one retry, and after that every FTCScout call returns
+  empty at once for 30 seconds. Sync Teams / Sync Matches now say what they
+  did, since "nothing new" and "no answer" otherwise look the same.
 - **`team_required`** (`web/auth.py`): the admin index, games, events and sync
   pages no longer need a selected event. Without this a league with no events
   could never import its first one. The empty event picker links to the import page.

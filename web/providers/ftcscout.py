@@ -5,6 +5,7 @@ Event keys are `"{season}:{code}"` (e.g. `2026:USMIPEQ`), because FTCScout
 event codes are only unique within a season.
 """
 import logging
+import time
 from datetime import datetime
 
 import requests
@@ -19,7 +20,11 @@ logger = logging.getLogger(__name__)
 
 REST_URL = 'https://api.ftcscout.org/rest/v1'
 GRAPHQL_URL = 'https://api.ftcscout.org/graphql'
-TIMEOUT = 10
+# The API sometimes stalls for most of a minute. A page must still answer well
+# inside the web server's 30-second limit, so: short timeouts, one retry, and
+# after a stall no further requests for a while (they return empty at once).
+TIMEOUT = (3, 6)            # seconds to connect, seconds to wait for the response
+PAUSE_AFTER_STALL = 30      # seconds
 
 # The REST team list for an event has numbers but no names; this gets both in one request.
 EVENT_TEAMS_QUERY = """
@@ -100,36 +105,49 @@ class FTCScoutAdapter(MatchDataProvider):
 
     # --- HTTP ---
 
-    @staticmethod
-    def _get(endpoint):
-        """REST GET. None on any failure (an unknown event is a 404).
+    _paused_until = 0.0     # shared by every instance: time.monotonic() when requests resume
 
-        The API occasionally stalls on one request, so a timeout or dropped
-        connection gets one more try before giving up.
-        """
+    @classmethod
+    def _stalled(cls, what, error):
+        logger.warning(f'FTCScout is not answering ({what} — {error}); '
+                       f'pausing requests for {PAUSE_AFTER_STALL}s')
+        cls._paused_until = time.monotonic() + PAUSE_AFTER_STALL
+
+    @classmethod
+    def _get(cls, endpoint):
+        """REST GET. None on any failure (an unknown event is a 404)."""
         for attempt in (1, 2):
+            if time.monotonic() < cls._paused_until:
+                return None
             try:
                 resp = requests.get(REST_URL + endpoint, timeout=TIMEOUT)
                 resp.raise_for_status()
                 return resp.json()
-            except (requests.ConnectionError, requests.Timeout) as e:
+            except requests.Timeout as e:               # slow: worth pausing for
+                if attempt == 2:
+                    cls._stalled(endpoint, e)
+            except requests.ConnectionError as e:       # refused or dropped: fails fast
                 logger.warning(f'FTCScout request failed (attempt {attempt}): {endpoint} — {e}')
             except (requests.RequestException, ValueError) as e:
                 logger.warning(f'FTCScout request failed: {endpoint} — {e}')
                 break
         return None
 
-    @staticmethod
-    def _graphql(query, variables):
+    @classmethod
+    def _graphql(cls, query, variables):
         """GraphQL query. Returns the `data` object, or None on any failure."""
+        if time.monotonic() < cls._paused_until:
+            return None
         try:
             resp = requests.post(GRAPHQL_URL, json={'query': query, 'variables': variables},
                                  timeout=TIMEOUT)
             resp.raise_for_status()
             return resp.json().get('data')
+        except requests.Timeout as e:
+            cls._stalled('GraphQL', e)
         except (requests.RequestException, ValueError) as e:
             logger.warning(f'FTCScout GraphQL request failed — {e}')
-            return None
+        return None
 
     def _participations(self, event_key):
         """Team number -> that team's stats at the event ({} before it has played)."""

@@ -245,7 +245,8 @@ def sync_teams():
         flash('No event selected.', 'error')
         return redirect(url_for('admin.sync'))
 
-    ImportService.import_event_teams(event_id)
+    count = ImportService.import_event_teams(event_id)
+    _flash_sync_result(count, 'new team')
     return redirect(url_for('admin.sync'))
 
 
@@ -259,7 +260,8 @@ def sync_matches():
         flash('No event selected.', 'error')
         return redirect(url_for('admin.sync'))
 
-    ImportService.import_event_matches(event_id)
+    count = ImportService.import_event_matches(event_id)
+    _flash_sync_result(count, 'match', plural='matches')
     return redirect(url_for('admin.sync'))
 
 
@@ -284,6 +286,17 @@ def _alliances_from_form():
         numbers = [request.form.get(f'{color}{i}', type=int) for i in range(1, size + 1)]
         alliances.append([n for n in numbers if n])
     return alliances
+
+
+def _flash_sync_result(count, noun, plural=None):
+    """A sync that brings in nothing looks the same whether the source had
+    nothing new or couldn't be reached, so say which it might be."""
+    name = get_provider(current_league()).display_name
+    if count:
+        flash(f'Synced {count} {noun if count == 1 else plural or noun + "s"} from {name}.', 'success')
+    else:
+        flash(f'Nothing to sync: {name} has no {plural or noun + "s"} for this event yet, '
+              "or it isn't answering right now. Try again in a minute.", 'info')
 
 
 def _provider_available():
