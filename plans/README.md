@@ -12,7 +12,7 @@ Each phase is its own PR. FRC Rebuilt must keep working after every phase.
 | 1 | [Leagues and home teams](01-leagues-and-home-teams.md) | M | — | Done (not deployed) |
 | 2 | [Data providers and adapters](02-providers-and-adapters.md) | M | 1 | Done (not deployed) |
 | 3 | [Game registry and input library](03-game-registry-and-input-library.md) | L | 1 | Next — game stream |
-| 4 | [FTCScout adapter](04-ftcscout-adapter.md) | S–M | 2 | Next — data stream |
+| 4 | [FTCScout adapter](04-ftcscout-adapter.md) | S–M | 2 | Done (not deployed) |
 | 5 | [BioBuzz game definition](05-biobuzz.md) | S | 3, 4 | Waiting on scouting notes |
 
 Phase 1 came first because "which team am I, which league is this" is the

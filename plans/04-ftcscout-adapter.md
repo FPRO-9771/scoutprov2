@@ -1,6 +1,35 @@
 # Phase 4 — FTCScout adapter
 
-**Stream:** data, after phase 2. **Status:** not started.
+**Stream:** data, after phase 2. **Status:** done (not deployed), except the admin event search box.
+
+## As built
+
+Where the result differs from the plan below, or adds to it:
+
+- **`main` was merged in first** (BioBuzz forms, analytics and scoring guide had
+  landed there). The leagues migration `b7c1d2e3f4a5` now follows main's
+  `c4e8a1b63f20`, so there is one head, and it marks the BioBuzz game as FTC.
+- **Answers to "verify against live responses":**
+  1. The REST event-teams list has no team names, so `get_event_teams` makes one
+     GraphQL request for numbers and names, and falls back to the REST list
+     (numbers only) if GraphQL fails.
+  2. `tournamentLevel` is `Quals`, `Semis`, `Finals` or `DoubleElim`.
+  3. Rank is `stats.rank`; `stats` is `null` until the team has played.
+  4. `hasBeenPlayed`; `scheduledStartTime` / `actualStartTime` are ISO strings.
+  5. Quals are `id` 1..N. A playoff `id` packs series and game (`21001` = series 1,
+     game 1); there is no separate match number.
+- **`/teams/:number/events/:season` has no event details** (code and stats only),
+  so team events cost one more request per event. Results are cached.
+- **One retry** on a timeout or dropped connection: the API stalled on a single
+  request during the first live import, which showed up as "No events found".
+- **`team_required`** (`web/auth.py`): the admin index, games, events and sync
+  pages no longer need a selected event. Without this a league with no events
+  could never import its first one. The empty event picker links to the import page.
+- **Not built:** the season + search box on the admin import form. "Import Team
+  Events" covers FPROTO's events; any other event can be added by key
+  (`2026:CODE`) on the admin Events page.
+- Fixtures: `tests/fixtures/ftcscout/` (re-record with `tests/fixtures/record_ftcscout.py`),
+  replayed by `tests/ftcscout_fixtures.py`.
 
 ## Starting point
 

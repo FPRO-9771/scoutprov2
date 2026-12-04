@@ -6,7 +6,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
 - Flask + SQLAlchemy + Flask-Migrate
 - Bootstrap 5 (mobile-first)
 - Heroku (PostgreSQL in prod, SQLite in dev)
-- External event/match data through providers (`web/providers/`): The Blue Alliance for FRC
+- External event/match data through providers (`web/providers/`): The Blue Alliance for FRC, FTCScout for FTC
 
 ## Project Structure
 - `app.py` — entry point, creates app via factory
@@ -58,4 +58,4 @@ pytest
 - Outside `web/providers/`, nothing knows which API is in use: services call `get_provider(league)`
   and work with the canonical shapes in `web/providers/base.py` (`ExtEvent`, `ExtMatch`, ...)
 - Tests never hit the network: use the `fake_provider` fixture, or `tests/tba_fixtures.py` to replay
-  the recorded TBA payloads in `tests/fixtures/tba/`
+  the recorded TBA payloads in `tests/fixtures/tba/` (`tests/ftcscout_fixtures.py` does the same for FTCScout)

@@ -213,7 +213,7 @@ def test_admin_add_team_uses_league(ftc_client, app, two_leagues):
         assert twin in db.session.get(Event, two_leagues['ftc_event']).teams
 
 
-def test_ftc_sync_blocked_without_a_provider(ftc_client):
+def test_ftc_sync_blocked_without_a_provider(ftc_client, no_ftc_provider):
     for path in ('/admin/sync/teams', '/admin/sync/matches', '/admin/sync/import-team-events'):
         resp = ftc_client.post(path, follow_redirects=True)
         assert b'No data source is set up for FTC yet' in resp.data
@@ -277,7 +277,7 @@ def test_prep_page_names_the_provider(frc_client, two_leagues, fake_provider):
     assert '<span data-remote-videos-btn' in page
 
 
-def test_prep_page_without_a_provider(ftc_client, two_leagues):
+def test_prep_page_without_a_provider(ftc_client, two_leagues, no_ftc_provider):
     page = ftc_client.get(f"/matches/prep/{two_leagues['ftc_match']}").data.decode()
     assert 'remote-loading' not in page          # no banner, no lazy-load script
     assert 'thebluealliance' not in page
@@ -295,9 +295,15 @@ def test_sync_page_wording(frc_client, ftc_client):
     assert 'Data Sync' in frc
     assert 'Import Team Events from The Blue Alliance' in frc
     ftc = ftc_client.get('/admin/sync').data.decode()
+    assert 'Import Team Events from FTCScout' in ftc
+    assert 'value="39391"' in ftc
+    assert frc_client.get('/admin/tba').status_code == 404
+
+
+def test_sync_page_without_a_provider(ftc_client, no_ftc_provider):
+    ftc = ftc_client.get('/admin/sync').data.decode()
     assert 'No data source is set up for FTC yet' in ftc
     assert 'Import Team Events' not in ftc
-    assert frc_client.get('/admin/tba').status_code == 404
 
 
 def test_sync_imports_through_the_provider(frc_client, app, two_leagues, fake_provider):

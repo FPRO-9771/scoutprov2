@@ -1,0 +1,230 @@
+{
+ "data": {
+  "eventByCode": {
+   "teams": [
+    {
+     "team": {
+      "name": "Red Storm Robotics-White",
+      "number": 5292
+     }
+    },
+    {
+     "team": {
+      "name": "G3: Geeks, Gears, & Gadgets Green",
+      "number": 5411
+     }
+    },
+    {
+     "team": {
+      "name": "Atomic Toads",
+      "number": 6294
+     }
+    },
+    {
+     "team": {
+      "name": "G3: Geeks, Gears, & Gadgets Blue",
+      "number": 8621
+     }
+    },
+    {
+     "team": {
+      "name": "Artificial Intellegence",
+      "number": 10474
+     }
+    },
+    {
+     "team": {
+      "name": "Mad Mechanics",
+      "number": 10698
+     }
+    },
+    {
+     "team": {
+      "name": "SnowBots Blue",
+      "number": 10723
+     }
+    },
+    {
+     "team": {
+      "name": "SnowBots Silver",
+      "number": 13284
+     }
+    },
+    {
+     "team": {
+      "name": "Tech BraveBots Purple",
+      "number": 13533
+     }
+    },
+    {
+     "team": {
+      "name": "Galactic Gears",
+      "number": 14791
+     }
+    },
+    {
+     "team": {
+      "name": "Static Eagles",
+      "number": 15104
+     }
+    },
+    {
+     "team": {
+      "name": "Darth Innovators",
+      "number": 15724
+     }
+    },
+    {
+     "team": {
+      "name": "Metal Makers",
+      "number": 15814
+     }
+    },
+    {
+     "team": {
+      "name": "The Robotic Rangers",
+      "number": 17352
+     }
+    },
+    {
+     "team": {
+      "name": "Junk Yard Dogs",
+      "number": 17401
+     }
+    },
+    {
+     "team": {
+      "name": "Vikingbots",
+      "number": 19250
+     }
+    },
+    {
+     "team": {
+      "name": "Holy Gears",
+      "number": 20159
+     }
+    },
+    {
+     "team": {
+      "name": "Brave Battle Bots",
+      "number": 20246
+     }
+    },
+    {
+     "team": {
+      "name": "BraveBot 47",
+      "number": 20247
+     }
+    },
+    {
+     "team": {
+      "name": "Jr BraveBots",
+      "number": 20248
+     }
+    },
+    {
+     "team": {
+      "name": "RoboHornets",
+      "number": 21622
+     }
+    },
+    {
+     "team": {
+      "name": "TC Titans - Apollo",
+      "number": 23410
+     }
+    },
+    {
+     "team": {
+      "name": "TC Titans - Artemis",
+      "number": 23411
+     }
+    },
+    {
+     "team": {
+      "name": "Junkyard Pups",
+      "number": 23588
+     }
+    },
+    {
+     "team": {
+      "name": "BraveBot Jr",
+      "number": 24654
+     }
+    },
+    {
+     "team": {
+      "name": "Tahquamenon Marvels",
+      "number": 27461
+     }
+    },
+    {
+     "team": {
+      "name": "AnchorBits",
+      "number": 27689
+     }
+    },
+    {
+     "team": {
+      "name": "BraveBot 67",
+      "number": 28000
+     }
+    },
+    {
+     "team": {
+      "name": "Omnibots",
+      "number": 31738
+     }
+    },
+    {
+     "team": {
+      "name": "Titanium Tridents",
+      "number": 31908
+     }
+    },
+    {
+     "team": {
+      "name": "Nanoherd",
+      "number": 32241
+     }
+    },
+    {
+     "team": {
+      "name": "Crash N Burners",
+      "number": 34098
+     }
+    },
+    {
+     "team": {
+      "name": "TC Titans - Orion",
+      "number": 37680
+     }
+    },
+    {
+     "team": {
+      "name": "Holy Gears Next Gen",
+      "number": 38168
+     }
+    },
+    {
+     "team": {
+      "name": "AnchorBytes",
+      "number": 38293
+     }
+    },
+    {
+     "team": {
+      "name": "Tech BraveBots White",
+      "number": 39016
+     }
+    },
+    {
+     "team": {
+      "name": "FPROTO",
+      "number": 39391
+     }
+    }
+   ]
+  }
+ }
+}

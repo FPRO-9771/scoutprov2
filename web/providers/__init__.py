@@ -6,14 +6,16 @@
 Services work with the canonical shapes in `base.py`; each data source's
 specifics stay inside its adapter module.
 """
-from web.leagues import FRC
+from web.leagues import FRC, FTC
 from web.providers.base import NullProvider
 from web.providers.cached import CachedProvider
+from web.providers.ftcscout import FTCScoutAdapter
 from web.providers.tba import TBAAdapter
 
 # The only place a league is tied to a data source
 ADAPTERS = {
     FRC: TBAAdapter,
+    FTC: FTCScoutAdapter,
 }
 
 

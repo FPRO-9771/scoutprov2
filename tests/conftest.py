@@ -36,6 +36,13 @@ def fake_provider(app, monkeypatch):
 
 
 @pytest.fixture
+def no_ftc_provider(app, monkeypatch):
+    """FTC with no data source registered, as a league is before it has an adapter."""
+    monkeypatch.delitem(providers.ADAPTERS, 'ftc')
+    CacheService.clear()
+
+
+@pytest.fixture
 def client(app):
     return app.test_client()
 

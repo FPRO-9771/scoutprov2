@@ -1,0 +1,128 @@
+{
+ "data": {
+  "eventByCode": {
+   "teams": [
+    {
+     "team": {
+      "name": "Twisted Devils Red",
+      "number": 5663
+     }
+    },
+    {
+     "team": {
+      "name": "Twisted Devils Green",
+      "number": 9087
+     }
+    },
+    {
+     "team": {
+      "name": "Twisted Devils Black",
+      "number": 10024
+     }
+    },
+    {
+     "team": {
+      "name": "Robogators",
+      "number": 10062
+     }
+    },
+    {
+     "team": {
+      "name": "SnowBots Blue",
+      "number": 10723
+     }
+    },
+    {
+     "team": {
+      "name": "Menominee Jr High",
+      "number": 12075
+     }
+    },
+    {
+     "team": {
+      "name": "SnowBots Silver",
+      "number": 13284
+     }
+    },
+    {
+     "team": {
+      "name": "Tech BraveBots Purple",
+      "number": 13533
+     }
+    },
+    {
+     "team": {
+      "name": "ElectroStangs Black",
+      "number": 13570
+     }
+    },
+    {
+     "team": {
+      "name": "Mo Bots",
+      "number": 13598
+     }
+    },
+    {
+     "team": {
+      "name": "MOre Bots",
+      "number": 15357
+     }
+    },
+    {
+     "team": {
+      "name": "Robotic Strong ARMS Red",
+      "number": 16032
+     }
+    },
+    {
+     "team": {
+      "name": "Menominee Jr High II",
+      "number": 17286
+     }
+    },
+    {
+     "team": {
+      "name": "Gwinn Robotowners Gold",
+      "number": 17770
+     }
+    },
+    {
+     "team": {
+      "name": "BetaWolves FTC",
+      "number": 19679
+     }
+    },
+    {
+     "team": {
+      "name": "Junkyard Pups",
+      "number": 23588
+     }
+    },
+    {
+     "team": {
+      "name": "Gwinn Robotowners Black",
+      "number": 28221
+     }
+    },
+    {
+     "team": {
+      "name": "Red Devil Robotics",
+      "number": 30552
+     }
+    },
+    {
+     "team": {
+      "name": "DynaMos",
+      "number": 38259
+     }
+    },
+    {
+     "team": {
+      "name": "Tech BraveBots White",
+      "number": 39016
+     }
+    }
+   ]
+  }
+ }
+}

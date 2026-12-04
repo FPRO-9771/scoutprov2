@@ -3,7 +3,7 @@ from datetime import datetime
 
 from flask import Blueprint, abort, render_template, request, redirect, url_for, session, flash
 
-from web.auth import login_required
+from web.auth import login_required, team_required
 from web.extensions import db
 from web.models.game import Game
 from web.models.event import Event
@@ -20,7 +20,7 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
 
 @admin_bp.route('/')
-@login_required
+@team_required
 def index():
     return render_template('admin/index.html')
 
@@ -28,13 +28,13 @@ def index():
 # --- Games ---
 
 @admin_bp.route('/games')
-@login_required
+@team_required
 def games():
     return render_template('admin/games.html', games=_league_games())
 
 
 @admin_bp.route('/games/create', methods=['POST'])
-@login_required
+@team_required
 def create_game():
     name = request.form.get('name', '').strip()
     logo = request.form.get('logo', '').strip() or None
@@ -46,7 +46,7 @@ def create_game():
 
 
 @admin_bp.route('/games/<int:game_id>/update', methods=['POST'])
-@login_required
+@team_required
 def update_game(game_id):
     _get_game_or_404(game_id)
     name = request.form.get('name', '').strip()
@@ -66,7 +66,7 @@ def update_game(game_id):
 # --- Events ---
 
 @admin_bp.route('/events')
-@login_required
+@team_required
 def events():
     league_events = (
         Event.query.join(Game)
@@ -78,7 +78,7 @@ def events():
 
 
 @admin_bp.route('/events/create', methods=['POST'])
-@login_required
+@team_required
 def create_event():
     name = request.form.get('name', '').strip()
     game_id = request.form.get('game_id', type=int)
@@ -103,7 +103,7 @@ def create_event():
 
 
 @admin_bp.route('/events/<int:event_id>/update', methods=['POST'])
-@login_required
+@team_required
 def update_event(event_id):
     get_event_or_404(event_id)
     name = request.form.get('name', '').strip() or None
@@ -196,9 +196,11 @@ def edit_match(match_id):
 # --- Data Sync (import from the league's data provider) ---
 
 @admin_bp.route('/sync')
-@login_required
+@team_required
 def sync():
-    event = db.session.get(Event, session.get('event_id'))
+    event = db.session.get(Event, session['event_id']) if session.get('event_id') else None
+    if event and event.league != current_league():
+        event = None
     return render_template(
         'admin/sync.html',
         event=event,
@@ -208,7 +210,7 @@ def sync():
 
 
 @admin_bp.route('/sync/import-team-events', methods=['POST'])
-@login_required
+@team_required
 def import_team_events():
     year = request.form.get('year', type=int)
     game_id = request.form.get('game_id', type=int)

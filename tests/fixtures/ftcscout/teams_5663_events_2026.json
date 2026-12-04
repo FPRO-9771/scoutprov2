@@ -1,0 +1,68 @@
+[
+ {
+  "createdAt": "2026-11-11T02:36:06.016Z",
+  "eventCode": "USMIBCQ",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 3,
+   "qualMatchesPlayed": 5,
+   "rank": 23,
+   "rp": 2.2,
+   "tb1": 71.4,
+   "tb2": 2.2,
+   "ties": 0,
+   "wins": 2
+  },
+  "teamNumber": 5663,
+  "updatedAt": "2026-11-15T20:33:11.505Z"
+ },
+ {
+  "createdAt": "2026-11-02T20:54:02.375Z",
+  "eventCode": "USMICOQ",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 1,
+   "qualMatchesPlayed": 5,
+   "rank": 4,
+   "rp": 3.4,
+   "tb1": 57.4,
+   "tb2": 1.6,
+   "ties": 0,
+   "wins": 4
+  },
+  "teamNumber": 5663,
+  "updatedAt": "2026-11-07T20:47:45.997Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 1,
+   "qualMatchesPlayed": 5,
+   "rank": 2,
+   "rp": 3.6,
+   "tb1": 86.8,
+   "tb2": 2.8,
+   "ties": 0,
+   "wins": 4
+  },
+  "teamNumber": 5663,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-24T02:25:45.698Z",
+  "eventCode": "USMINWCMP",
+  "isRemote": false,
+  "season": 2026,
+  "stats": null,
+  "teamNumber": 5663,
+  "updatedAt": "2026-11-24T02:25:45.698Z"
+ }
+]

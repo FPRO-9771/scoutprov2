@@ -1,0 +1,382 @@
+[
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 1,
+   "qualMatchesPlayed": 5,
+   "rank": 2,
+   "rp": 3.6,
+   "tb1": 86.8,
+   "tb2": 2.8,
+   "ties": 0,
+   "wins": 4
+  },
+  "teamNumber": 5663,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 2,
+   "qualMatchesPlayed": 5,
+   "rank": 8,
+   "rp": 2.4,
+   "tb1": 61.8,
+   "tb2": 1.8,
+   "ties": 0,
+   "wins": 3
+  },
+  "teamNumber": 9087,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 1,
+   "qualMatchesPlayed": 5,
+   "rank": 5,
+   "rp": 3.2,
+   "tb1": 63,
+   "tb2": 1.8,
+   "ties": 0,
+   "wins": 4
+  },
+  "teamNumber": 10024,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 2,
+   "qualMatchesPlayed": 5,
+   "rank": 7,
+   "rp": 2.8,
+   "tb1": 62.2,
+   "tb2": 1.6,
+   "ties": 0,
+   "wins": 3
+  },
+  "teamNumber": 10062,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 2,
+   "qualMatchesPlayed": 5,
+   "rank": 9,
+   "rp": 2.4,
+   "tb1": 54.4,
+   "tb2": 1.6,
+   "ties": 0,
+   "wins": 3
+  },
+  "teamNumber": 10723,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 4,
+   "qualMatchesPlayed": 5,
+   "rank": 18,
+   "rp": 1.4,
+   "tb1": 48.8,
+   "tb2": 1.2,
+   "ties": 0,
+   "wins": 1
+  },
+  "teamNumber": 12075,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 4,
+   "qualMatchesPlayed": 5,
+   "rank": 16,
+   "rp": 1.6,
+   "tb1": 54.2,
+   "tb2": 1.4,
+   "ties": 0,
+   "wins": 1
+  },
+  "teamNumber": 13284,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 4,
+   "qualMatchesPlayed": 5,
+   "rank": 17,
+   "rp": 1.6,
+   "tb1": 52.6,
+   "tb2": 1.4,
+   "ties": 0,
+   "wins": 1
+  },
+  "teamNumber": 13533,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 5,
+   "qualMatchesPlayed": 5,
+   "rank": 19,
+   "rp": 0.8,
+   "tb1": 44,
+   "tb2": 0.8,
+   "ties": 0,
+   "wins": 0
+  },
+  "teamNumber": 13570,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 2,
+   "qualMatchesPlayed": 5,
+   "rank": 10,
+   "rp": 2.2,
+   "tb1": 53.8,
+   "tb2": 1.6,
+   "ties": 0,
+   "wins": 3
+  },
+  "teamNumber": 13598,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 0,
+   "qualMatchesPlayed": 5,
+   "rank": 1,
+   "rp": 4.4,
+   "tb1": 93.6,
+   "tb2": 3.2,
+   "ties": 0,
+   "wins": 5
+  },
+  "teamNumber": 15357,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 3,
+   "qualMatchesPlayed": 5,
+   "rank": 14,
+   "rp": 1.8,
+   "tb1": 54.8,
+   "tb2": 1.6,
+   "ties": 0,
+   "wins": 2
+  },
+  "teamNumber": 16032,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 3,
+   "qualMatchesPlayed": 5,
+   "rank": 13,
+   "rp": 1.8,
+   "tb1": 55.8,
+   "tb2": 1.8,
+   "ties": 0,
+   "wins": 2
+  },
+  "teamNumber": 17286,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 3,
+   "qualMatchesPlayed": 5,
+   "rank": 12,
+   "rp": 2,
+   "tb1": 36.2,
+   "tb2": 0.6,
+   "ties": 0,
+   "wins": 2
+  },
+  "teamNumber": 17770,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 5,
+   "qualMatchesPlayed": 5,
+   "rank": 20,
+   "rp": 0.6,
+   "tb1": 43.8,
+   "tb2": 1,
+   "ties": 0,
+   "wins": 0
+  },
+  "teamNumber": 19679,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 3,
+   "qualMatchesPlayed": 5,
+   "rank": 11,
+   "rp": 2,
+   "tb1": 60.4,
+   "tb2": 1.6,
+   "ties": 0,
+   "wins": 2
+  },
+  "teamNumber": 23588,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 2,
+   "qualMatchesPlayed": 5,
+   "rank": 15,
+   "rp": 1.8,
+   "tb1": 41.6,
+   "tb2": 1.4,
+   "ties": 0,
+   "wins": 3
+  },
+  "teamNumber": 28221,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-20T21:03:13.619Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 1,
+   "qualMatchesPlayed": 5,
+   "rank": 4,
+   "rp": 3.4,
+   "tb1": 62.8,
+   "tb2": 1.6,
+   "ties": 0,
+   "wins": 4
+  },
+  "teamNumber": 30552,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 1,
+   "qualMatchesPlayed": 5,
+   "rank": 3,
+   "rp": 3.4,
+   "tb1": 83.4,
+   "tb2": 2.8,
+   "ties": 0,
+   "wins": 4
+  },
+  "teamNumber": 38259,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ },
+ {
+  "createdAt": "2026-11-15T10:33:53.207Z",
+  "eventCode": "USMIHOQ2",
+  "isRemote": false,
+  "season": 2026,
+  "stats": {
+   "dqs": 0,
+   "losses": 2,
+   "qualMatchesPlayed": 5,
+   "rank": 6,
+   "rp": 2.8,
+   "tb1": 65.2,
+   "tb2": 2,
+   "ties": 0,
+   "wins": 3
+  },
+  "teamNumber": 39016,
+  "updatedAt": "2026-11-21T20:26:07.680Z"
+ }
+]

@@ -189,7 +189,7 @@ def test_frc_provider_is_tba_and_cached(app):
     CacheService.clear()
 
 
-def test_league_without_a_provider(app):
+def test_league_without_a_provider(app, no_ftc_provider):
     provider = get_provider('ftc')
     assert isinstance(provider, NullProvider)
     assert not provider.available
