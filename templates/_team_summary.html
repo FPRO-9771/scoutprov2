@@ -59,7 +59,7 @@
         {% endfor %}
     </div>
     {% endif %}
-    <small class="text-muted d-block mb-2">Based on {{ stats.count }} scouting report{{ 's' if stats.count != 1 else '' }}</small>
+    <small class="text-muted d-block mb-2">Based on {{ stats.count }} match{{ 'es' if stats.count != 1 else '' }}{% if stats.reports != stats.count %} ({{ stats.reports }} scouting reports){% endif %}</small>
     {% endif %}
 
     {% if avgs %}

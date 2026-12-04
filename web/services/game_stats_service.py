@@ -2,13 +2,14 @@ from collections import defaultdict
 
 from flask import g
 
+from web.games.fields import combine, fields_in_tabs
 from web.models.match import Match
 from web.models.outcome import Outcome
 from web.services.analytics_service import AnalyticsService
 
 STRONG_QUANTILE = 0.75  # highlight the top quarter of teams in each metric
 MIN_TEAMS_TO_RANK = 4
-UNRELIABLE_SHARE = 0.25  # warn when this share of a team's reports list a problem
+UNRELIABLE_SHARE = 0.25  # warn when a team had a problem in this share of its scouted matches
 
 
 class GameStatsService:
@@ -30,17 +31,23 @@ class GameStatsService:
             for number in (match.red_teams or []) + (match.blue_teams or []):
                 scheduled[number] += 1
 
-        rows_by_team = defaultdict(list)
+        # Every scout's report, grouped by robot and match
+        reports = defaultdict(lambda: defaultdict(list))
         outcomes = Outcome.query.filter(Outcome.match_id.in_([m.id for m in matches])).all()
         for outcome in outcomes:
-            rows_by_team[outcome.team_id].append(outcome.scouting_data or {})
+            reports[outcome.team_id][outcome.match_id].append(outcome.scouting_data or {})
 
+        # One row per match: scouts who watched the same robot are combined first
+        fields = fields_in_tabs(definition.MATCH_TABS)
         numbers = {t.id: t.number for t in event.teams}
-        teams = {
-            team_id: GameStatsService._team_stats(
-                rows_by_team.get(team_id, []), definition, scheduled[numbers.get(team_id)])
-            for team_id in set(numbers) | set(rows_by_team)
-        }
+        teams = {}
+        for team_id in set(numbers) | set(reports):
+            by_match = reports.get(team_id, {})
+            rows = [GameStatsService._match_row(by_match[match_id], fields, definition)
+                    for match_id in sorted(by_match)]
+            teams[team_id] = GameStatsService._team_stats(
+                rows, definition, scheduled[numbers.get(team_id)])
+            teams[team_id]['reports'] = sum(len(r) for r in by_match.values())
         best = {
             m['key']: max((t['values'][m['key']] or 0 for t in teams.values()), default=0)
             for m in definition.METRICS
@@ -70,7 +77,21 @@ class GameStatsService:
         return cells
 
     @staticmethod
+    def _match_row(reports, fields, definition):
+        """The scouts' reports of one robot in one match, as one row.
+
+        If they disagree on whether the robot took part (one says no-show, one
+        recorded scores), the majority decides and a tie means it played; only
+        the reports on that side are combined.
+        """
+        played = [r for r in reports if definition.counts_for_stats(r)]
+        if len(played) * 2 >= len(reports):
+            return combine(fields, played)
+        return combine(fields, [r for r in reports if r not in played])
+
+    @staticmethod
     def _team_stats(rows, definition, scheduled_matches):
+        """Stats from one row per scouted match. Problem counts are matches, not reports."""
         played = [r for r in rows if definition.counts_for_stats(r)]
         problems = definition.PROBLEMS
         flags = [
@@ -112,6 +133,7 @@ class GameStatsService:
 
         return {
             'count': team_stats['count'],
+            'reports': team_stats['reports'],
             'groups': [{'title': title, 'bars': [bar(k) for k in keys]}
                        for title, keys in definition.SUMMARY_GROUPS],
             'flags': team_stats['flags'],

@@ -3,7 +3,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from web.auth import login_required
 from web.extensions import db
 from web.games import get_definition
-from web.games.fields import fields_in, parse_form
+from web.games.fields import fields_in, fields_in_tabs, parse_form
 from web.models.event import Event
 from web.models.match import Match
 from web.services.outcome_service import OutcomeService
@@ -144,8 +144,7 @@ def match_save(match_id, team_number):
 
     definition = _match_definition(match)
     if definition:
-        fields = [f for t in definition.MATCH_TABS for f in fields_in(t['sections'])]
-        scouting_data = parse_form(fields, request.form)
+        scouting_data = parse_form(fields_in_tabs(definition.MATCH_TABS), request.form)
         OutcomeService.save_outcome(match_id, team.id, session['user_id'], scouting_data)
         return redirect(url_for('scouting.match_teams', match_id=match_id))
 

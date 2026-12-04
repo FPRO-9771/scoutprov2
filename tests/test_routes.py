@@ -303,7 +303,11 @@ def test_biobuzz_no_show_excluded_from_averages(biobuzz_client, seeded_app):
         scout2 = User(username='scout2')
         db.session.add(scout2)
         db.session.commit()
-        db.session.add(Outcome(match_id=Match.query.first().id, team_id=team.id, user_id=scout2.id,
+        match2 = Match(event_id=Event.query.first().id, number=2,
+                       red_teams=[9771, 1234, 5678], blue_teams=[4321, 8765, 2468])
+        db.session.add(match2)
+        db.session.flush()
+        db.session.add(Outcome(match_id=match2.id, team_id=team.id, user_id=scout2.id,
                                scouting_data={'teleop_cell_made': 0, 'problems': ['no_show']}))
         db.session.commit()
 
@@ -313,4 +317,116 @@ def test_biobuzz_no_show_excluded_from_averages(biobuzz_client, seeded_app):
         stats = GameStatsService.event_stats(event, biobuzz)['teams'][team.id]
     assert stats['count'] == 2
     assert stats['values']['teleop_cells'] == 10.0
+    assert stats['flags'] == [{'label': 'No show', 'count': 1}]
+
+
+# --- Several scouts watching the same robot in the same match ---
+
+def _add_report(app, team_number, username, match_number=1, **data):
+    with app.app_context():
+        user = User.query.filter_by(username=username).first() or User(username=username)
+        db.session.add(user)
+        db.session.flush()
+        team = Team.query.filter_by(number=team_number).first()
+        match = Match.query.filter_by(number=match_number).first()
+        db.session.add(Outcome(match_id=match.id, team_id=team.id, user_id=user.id,
+                               scouting_data=data))
+        db.session.commit()
+
+
+def _team_stats(app, team_number):
+    from web.games import biobuzz
+    from web.services.game_stats_service import GameStatsService
+    from flask import g
+    with app.test_request_context():
+        g.pop('game_stats', None)       # the per-request cache outlives a request in tests
+        team = Team.query.filter_by(number=team_number).first()
+        return GameStatsService.event_stats(Event.query.first(), biobuzz)['teams'][team.id]
+
+
+def test_combine_reports_of_one_match():
+    from web.games import biobuzz
+    from web.games.fields import combine, fields_in_tabs
+    fields = fields_in_tabs(biobuzz.MATCH_TABS)
+
+    one = {'teleop_cell_made': 9, 'notes': 'kept as is'}
+    assert combine(fields, [one]) is one
+
+    row = combine(fields, [
+        {'teleop_cell_made': 10, 'teleop_park': True, 'auton_leave': True, 'auton_start': 'near',
+         'teleop_driving': 4, 'teleop_defense': 0, 'problems': ['tipped'], 'notes': 'a'},
+        {'teleop_cell_made': 12, 'teleop_park': False, 'auton_leave': True, 'auton_start': 'far',
+         'teleop_driving': 5, 'teleop_defense': 0, 'problems': [], 'notes': 'b'},
+        {'teleop_cell_made': 11, 'teleop_park': False, 'auton_leave': None, 'auton_start': 'far',
+         'teleop_driving': None, 'teleop_defense': 2, 'problems': ['penalties']},
+    ])
+    assert row['teleop_cell_made'] == 11                  # counters: average
+    assert row['teleop_park'] is False                    # yes/no: majority
+    assert row['auton_leave'] is True                     # blanks don't vote
+    assert row['auton_start'] == 'far'                    # choice: most common
+    assert row['teleop_driving'] == 4.5                   # rating: average of those given
+    assert row['teleop_defense'] == 0                     # one of three saw defense: not enough
+    assert row['problems'] == ['tipped', 'penalties']     # any scout, in the form's order
+    assert row['auton_park'] is None                      # nobody answered
+    assert 'notes' not in row
+
+
+def test_biobuzz_stats_count_matches_not_reports(biobuzz_client, seeded_app):
+    """Three scouts on one match must not outweigh one scout on another, and a
+    breakdown three scouts all saw is still one breakdown."""
+    with seeded_app.app_context():
+        event = Event.query.first()
+        for number in (2, 3, 4):
+            db.session.add(Match(event_id=event.id, number=number,
+                                 red_teams=[9771, 1234, 5678], blue_teams=[4321, 8765, 2468]))
+        db.session.commit()
+
+    for scout in ('a', 'b', 'c'):
+        _add_report(seeded_app, 1234, scout, match_number=1, teleop_cell_made=2,
+                    teleop_cell_missed=2, problems=['died'])
+    _add_report(seeded_app, 1234, 'a', match_number=2, teleop_cell_made=10, teleop_cell_missed=0)
+    for match_number in (3, 4):
+        _add_report(seeded_app, 1234, 'a', match_number=match_number, teleop_cell_made=6,
+                    teleop_cell_missed=0)
+
+    stats = _team_stats(seeded_app, 1234)
+    assert (stats['count'], stats['reports']) == (4, 6)
+    assert stats['values']['teleop_cells'] == 6.0         # (2 + 10 + 6 + 6) / 4, not 26 / 6
+    assert stats['values']['teleop_accuracy'] == 92       # 24 made of 26 attempts
+    assert stats['flags'] == [{'label': 'Stopped working', 'count': 1}]
+    assert stats['unreliable']                            # 1 of 4 matches
+
+    page = biobuzz_client.get('/teams/1234').data.decode()
+    assert 'Stopped working &times;1' in page
+    assert 'Based on 4 matches (6 scouting reports)' in page
+    assert 'table-sticky-first' in page
+    assert 'table-sticky-first' in biobuzz_client.get('/analytics/').data.decode()
+
+
+def test_biobuzz_one_problem_in_five_matches_is_not_flagged(biobuzz_client, seeded_app):
+    with seeded_app.app_context():
+        event = Event.query.first()
+        for number in (2, 3, 4, 5):
+            db.session.add(Match(event_id=event.id, number=number,
+                                 red_teams=[9771, 1234, 5678], blue_teams=[4321, 8765, 2468]))
+        db.session.commit()
+    for scout in ('a', 'b', 'c'):                         # 3 of 7 reports, but 1 of 5 matches
+        _add_report(seeded_app, 1234, scout, match_number=1, problems=['tipped'])
+    for match_number in (2, 3, 4, 5):
+        _add_report(seeded_app, 1234, 'a', match_number=match_number, teleop_cell_made=5)
+    assert not _team_stats(seeded_app, 1234)['unreliable']
+
+
+def test_biobuzz_scouts_disagree_about_a_no_show(biobuzz_client, seeded_app):
+    """One scout says no-show, another recorded scores: a tie means the robot played."""
+    _add_report(seeded_app, 1234, 'a', teleop_cell_made=8)
+    _add_report(seeded_app, 1234, 'b', teleop_cell_made=0, problems=['no_show'])
+    stats = _team_stats(seeded_app, 1234)
+    assert (stats['count'], stats['reports']) == (1, 2)
+    assert stats['values']['teleop_cells'] == 8.0
+    assert stats['flags'] == []
+
+    _add_report(seeded_app, 1234, 'c', problems=['no_show'])      # now two of three say no-show
+    stats = _team_stats(seeded_app, 1234)
+    assert stats['values']['teleop_cells'] is None
     assert stats['flags'] == [{'label': 'No show', 'count': 1}]

@@ -584,6 +584,20 @@ body {
     border-radius: 0.5rem;
 }
 
+/* Wide tables keep their first column (team / match number) in view while
+   the rest scrolls sideways on a phone */
+.table-sticky-first th:first-child,
+.table-sticky-first td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--bs-card-bg, #fff);
+    box-shadow: inset -1px 0 0 var(--bs-border-color);
+}
+.table-sticky-first thead.table-light th:first-child {
+    background-color: var(--bs-table-bg);
+}
+
 /* ─── Progress indicator for scouting ─── */
 .scout-status {
     width: 10px;

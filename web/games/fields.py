@@ -103,6 +103,44 @@ def fields_in(sections):
     return [f for s in sections for f in s['fields']]
 
 
+def fields_in_tabs(tabs):
+    return [f for t in tabs for f in fields_in(t['sections'])]
+
+
+def combine(fields, rows):
+    """One row standing for several scouts' reports of the same robot in the
+    same match, so a match watched by three scouts counts once, not three times.
+
+    Counters are averaged; yes/no and single choices go with the majority;
+    ratings are averaged over the scouts who gave one; a multi option (e.g. a
+    problem) counts if any scout ticked it. Notes are left out.
+    """
+    if len(rows) == 1:
+        return rows[0]
+    return {f['key']: _combine_field(f, [r.get(f['key']) for r in rows])
+            for f in fields if f['type'] != 'text'}
+
+
+def _combine_field(field, values):
+    kind = field['type']
+    if kind == 'multi':
+        ticked = {v for value in values for v in value or []}
+        return [o['value'] for o in field['options'] if o['value'] in ticked]
+
+    answered = [v for v in values if v is not None]
+    if not answered:
+        return None
+    if kind == 'counter':
+        return sum(answered) / len(answered)
+    if kind in ('rating', 'defense'):
+        # 0 means "didn't" (e.g. no defense): it wins unless at least half the scouts saw some
+        given = [v for v in answered if v]
+        return sum(given) / len(given) if len(given) * 2 >= len(answered) else 0
+    if kind == 'yesno':
+        return sum(answered) * 2 >= len(answered)      # a tie counts as yes
+    return max(answered, key=answered.count)            # choice: most common, first on a tie
+
+
 def _visible(field, data):
     cond = field['show_if']
     return not cond or data.get(cond['key']) in cond['values']
