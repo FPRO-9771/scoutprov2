@@ -1,6 +1,9 @@
+from web.games import get_definition
+from web.games.fields import badges
 from web.models.robot import Robot
 from web.services.analytics_service import AnalyticsService
 from web.services.cache_service import CacheService
+from web.services.game_stats_service import GameStatsService
 from web.services.tba_service import TBAService
 
 
@@ -29,11 +32,16 @@ class TeamSummaryService:
         if not event:
             return summary
 
-        summary['averages'] = AnalyticsService.get_team_match_summary(team.id, event.id)
-
         robot = Robot.query.filter_by(team_id=team.id, game_id=event.game_id).first()
         if robot and robot.scouting_data:
             summary['robot'] = robot.scouting_data
+
+        definition = get_definition(event.game)
+        if definition:
+            summary['stats'] = GameStatsService.team_summary(team, event, definition)
+            summary['robot_badges'] = badges(definition.ROBOT_SECTIONS, summary['robot'] or {})
+        else:
+            summary['averages'] = AnalyticsService.get_team_match_summary(team.id, event.id)
 
         return summary
 

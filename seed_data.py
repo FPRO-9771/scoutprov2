@@ -6,7 +6,7 @@ from web.extensions import db
 from web.models.game import Game
 from web.models.team import Team
 
-GAMES = ['Reefscape', 'Rebuilt']
+GAMES = ['Reefscape', 'Rebuilt', 'BioBuzz']
 
 # One markdown file per game, named after the game (e.g. biobuzz.md)
 SCORING_GUIDES_DIR = Path(__file__).parent / 'scoring_guides'
