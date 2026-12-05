@@ -27,7 +27,7 @@
         {% endif %}
     </div>
     <div class="card-body">
-        {{ team_summary(team, summaries.get(team.id, {}), lazy_remote=True, compact=True) }}
+        {{ team_summary(team, summaries.get(team.id, {}), compact=True) }}
     </div>
 </div>
 {% endmacro %}
@@ -48,5 +48,5 @@
 {% endblock %}
 
 {% block scripts %}
-{% if provider.available %}<script defer src="{{ static_url('js/prep.js') }}"></script>{% endif %}
+{% if provider.available %}<script defer src="{{ static_url('js/remote-summary.js') }}"></script>{% endif %}
 {% endblock %}

@@ -12,32 +12,13 @@
     </div>
 {% endmacro %}
 
-{% macro team_summary(team, summary, lazy_remote=False, compact=False) %}
+{# Rank, past events and videos come from the league's data provider. They are
+   left as empty slots here and filled in by static/js/remote-summary.js, so a
+   slow provider never holds the page up. #}
+{% macro team_summary(team, summary, compact=False) %}
     {% set robot = summary.robot %}
-    {% set rank = summary.rank %}
-    {% set past = summary.past_events %}
-    {% set videos = summary.videos %}
 
-    {% if lazy_remote %}
     <div data-remote-rank="{{ team.id }}"></div>
-    {% elif rank or past %}
-    <table class="table table-sm prep-ranks-table mb-2">
-        <tbody>
-            {% if rank %}
-            <tr>
-                <td class="text-muted">Current</td>
-                <td class="fw-bold text-end">#{{ rank }}</td>
-            </tr>
-            {% endif %}
-            {% for evt in past %}
-            <tr>
-                <td class="text-muted text-truncate">{{ evt.name }}</td>
-                <td class="fw-bold text-end">#{{ evt.rank }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
 
     {% set stats = summary.stats %}
     {% if stats %}
@@ -84,33 +65,17 @@
 
     <div class="mb-1">
         <div class="d-flex gap-2">
-            {% if lazy_remote and provider.supports_videos %}
-            <span data-remote-videos-btn="{{ team.id }}" hidden></span>
-            {% elif videos %}
-            <button class="btn btn-sm btn-outline-primary flex-grow-1" type="button" data-toggle="#videos-{{ team.id }}">
-                {{ icon('play-circle') }} Videos
-            </button>
-            {% endif %}
+            {% if provider.supports_videos %}<span data-remote-videos-btn="{{ team.id }}" hidden></span>{% endif %}
             {% if provider.available %}
             <a href="{{ provider.team_url(team.number) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary flex-grow-1">
                 {{ icon('box-arrow-up-right') }} {{ provider.short_name }}
             </a>
             {% endif %}
         </div>
-        {% if lazy_remote and provider.supports_videos %}
-        <div data-remote-videos-collapse="{{ team.id }}"></div>
-        {% elif videos %}
-        <div class="mt-2" id="videos-{{ team.id }}" hidden>
-            {% for v in videos %}
-            <a href="{{ v.url }}" target="_blank" rel="noopener" class="d-block small mb-1">
-                {{ icon('box-arrow-up-right') }} {{ v.label }}
-            </a>
-            {% endfor %}
-        </div>
-        {% endif %}
+        {% if provider.supports_videos %}<div data-remote-videos-collapse="{{ team.id }}"></div>{% endif %}
     </div>
 
-    {% if not stats and not robot and not rank and not past %}
+    {% if not stats and not robot %}
     <small class="text-muted">No data available yet</small>
     {% endif %}
 {% endmacro %}

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_priority.html" import next_match_banner %}
+{% from "components/waiting.html" import freshness %}
 {% block title %}Home — ScoutPro{% endblock %}
 
 {% block content %}
@@ -9,6 +10,7 @@
 
 {{ next_match_banner(next_match) }}
 {{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon_name='binoculars') }}
+{{ freshness('Match schedule', schedule) }}
 
 {% if leaderboard %}
 <div class="card mb-4">

@@ -8,15 +8,9 @@ from web.services.game_stats_service import GameStatsService
 
 
 class TeamSummaryService:
-    """Gathers all data needed to render a team summary card."""
-
-    @staticmethod
-    def build(team, event):
-        summary = TeamSummaryService.build_local(team, event)
-        summary.update(TeamSummaryService.build_remote(
-            event.league, team.number, event.external_key
-        ))
-        return summary
+    """Gathers the data for a team summary card, in two halves: `build_local`
+    (our database, rendered with the page) and `build_remote` (the league's data
+    provider, fetched by the page afterwards so it never holds the page up)."""
 
     @staticmethod
     def build_local(team, event):
@@ -36,9 +30,6 @@ class TeamSummaryService:
                 'stats': GameStatsService.team_summary(team, event, definition),
                 'robot': robot_data.get(team.id),
                 'robot_badges': badges(definition.ROBOT_SECTIONS, robot_data.get(team.id) or {}),
-                'rank': None,
-                'past_events': [],
-                'videos': [],
             }
             for team in teams
         }

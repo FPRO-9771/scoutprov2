@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import Blueprint, jsonify, render_template, request, redirect, url_for, session, flash
 
 from web.auth import login_required
 from web.extensions import db
@@ -46,7 +46,7 @@ def detail(number):
     team = get_team_or_404(number)
     event = db.session.get(Event, session['event_id'])
 
-    summary = TeamSummaryService.build(team, event)
+    summary = TeamSummaryService.build_local(team, event)
     outcomes = AnalyticsService.get_team_outcomes(team.id, event.id)
     user_ids = {o.user_id for o in outcomes}
     users = User.query.filter(User.id.in_(user_ids)).all() if user_ids else []
@@ -56,3 +56,13 @@ def detail(number):
                            team=team, summary=summary,
                            outcomes=outcomes, scouts=scouts,
                            history_columns=get_definition(event.game).HISTORY_COLUMNS)
+
+
+@teams_bp.route('/<int:number>/remote')
+@login_required
+def detail_remote(number):
+    """Rank, past events and videos from the league's data provider, loaded by
+    the page after it has rendered (static/js/remote-summary.js)."""
+    team = get_team_or_404(number)
+    event = db.session.get(Event, session['event_id'])
+    return jsonify({team.id: TeamSummaryService.build_remote(event.league, team.number, event.external_key)})

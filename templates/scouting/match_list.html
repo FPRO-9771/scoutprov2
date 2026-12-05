@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "_priority.html" import match_priority_class, next_match_banner %}
+{% from "components/waiting.html" import freshness %}
 {% block title %}Scout a Match — ScoutPro{% endblock %}
 
 {% block content %}
@@ -8,6 +9,7 @@
                subtitle=matches|length ~ ' matches at ' ~ session.get('event_name')) }}
 
 {{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon_name='binoculars') }}
+{{ freshness('Match schedule', schedule) }}
 
 <div class="match-grid">
     {% for match in matches %}

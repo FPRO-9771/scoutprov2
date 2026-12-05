@@ -13,7 +13,7 @@ import requests
 from web.leagues import FTC
 from web.providers.base import (
     FINAL, PLAYOFF, QUAL,
-    ExtEvent, ExtMatch, ExtTeam, ExtTeamEventStatus, MatchDataProvider,
+    ExtEvent, ExtMatch, ExtTeam, ExtTeamEventStatus, MatchDataProvider, note_failure,
 )
 
 logger = logging.getLogger(__name__)
@@ -118,7 +118,7 @@ class FTCScoutAdapter(MatchDataProvider):
         """REST GET. None on any failure (an unknown event is a 404)."""
         for attempt in (1, 2):
             if time.monotonic() < cls._paused_until:
-                return None
+                break
             try:
                 resp = requests.get(REST_URL + endpoint, timeout=TIMEOUT)
                 resp.raise_for_status()
@@ -130,13 +130,17 @@ class FTCScoutAdapter(MatchDataProvider):
                 logger.warning(f'FTCScout request failed (attempt {attempt}): {endpoint} — {e}')
             except (requests.RequestException, ValueError) as e:
                 logger.warning(f'FTCScout request failed: {endpoint} — {e}')
+                if getattr(getattr(e, 'response', None), 'status_code', None) == 404:
+                    return None                         # FTCScout has no such thing
                 break
+        note_failure()
         return None
 
     @classmethod
     def _graphql(cls, query, variables):
         """GraphQL query. Returns the `data` object, or None on any failure."""
         if time.monotonic() < cls._paused_until:
+            note_failure()
             return None
         try:
             resp = requests.post(GRAPHQL_URL, json={'query': query, 'variables': variables},
@@ -147,6 +151,7 @@ class FTCScoutAdapter(MatchDataProvider):
             cls._stalled('GraphQL', e)
         except (requests.RequestException, ValueError) as e:
             logger.warning(f'FTCScout GraphQL request failed — {e}')
+        note_failure()
         return None
 
     def _participations(self, event_key):

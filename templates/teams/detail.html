@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "_team_summary.html" import team_summary with context %}
+{% from "components/waiting.html" import status_note %}
 {% block title %}Team {{ team.number }} — ScoutPro{% endblock %}
 
 {% block content %}
@@ -8,6 +9,12 @@
 
 <div class="card mb-3">
     <div class="card-body">
+        {% if provider.available %}
+        {% set extras = 'rankings' ~ (' and videos' if provider.supports_videos else '') %}
+        {{ status_note('remote-status', 'Loading ' ~ extras ~ ' from ' ~ provider.display_name ~ '…',
+                       "Couldn't load " ~ extras ~ ' from ' ~ provider.display_name ~ '. Everything else on this page is up to date.',
+                       url_for('teams.detail_remote', number=team.number)) }}
+        {% endif %}
         {{ team_summary(team, summary) }}
         {% if not summary.robot %}
         <a href="{{ url_for('scouting.robot_input', team_number=team.number) }}" class="btn btn-sm btn-outline-primary mt-2">
@@ -53,4 +60,8 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+{% if provider.available %}<script defer src="{{ static_url('js/remote-summary.js') }}"></script>{% endif %}
 {% endblock %}

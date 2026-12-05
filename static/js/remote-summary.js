@@ -1,6 +1,7 @@
-// Match prep: rankings, past events and videos come from the league's data
-// source, which can be slow. The page renders without them and this fills
-// them in. Reads its URL from <div id="remote-status" data-url="...">.
+// Match prep and team pages: rankings, past events and videos come from the
+// league's data source, which can be slow. The page renders without them and
+// this fills them in. Reads its URL from <div id="remote-status" data-url="...">
+// (the status_note macro) and fills the slots the team_summary macro leaves.
 (() => {
     const status = document.getElementById('remote-status');
     if (!status) return;

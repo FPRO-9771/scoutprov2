@@ -1,5 +1,5 @@
-// Shared behaviour for every page. Page-specific scripts (scout-fields.js,
-// prep.js) add to the ScoutPro object defined here.
+// Shared behaviour for every page. outbox.js and the page-specific scripts
+// (scout-fields.js, remote-summary.js) build on the ScoutPro object defined here.
 const ScoutPro = {};
 
 // --- Waiting ---------------------------------------------------------------
@@ -140,6 +140,23 @@ document.querySelectorAll('.next-match-time[data-unix]').forEach(el => {
         el.textContent = time;
     }
 });
+
+// <p class="freshness" data-updated-unix="..." data-text="Match schedule updated {when}">
+(() => {
+    const labels = document.querySelectorAll('.freshness[data-updated-unix]');
+    function refresh() {
+        labels.forEach(el => {
+            const then = parseInt(el.dataset.updatedUnix, 10) * 1000;
+            const minutes = Math.floor((Date.now() - then) / 60000);
+            let when = `at ${new Date(then).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+            if (minutes < 1) when = 'just now';
+            else if (minutes < 60) when = `${minutes} min ago`;
+            el.textContent = el.dataset.text.replace('{when}', when);
+        });
+    }
+    refresh();
+    if (labels.length) setInterval(refresh, 30000);
+})();
 
 // --- "Show all" buttons ----------------------------------------------------
 // <button data-show-more="#table" data-more="Show all (9)" data-less="Show top 5">

@@ -70,5 +70,7 @@ pytest
 - Never hard-code a team number; use `current_team()`
 - Outside `web/providers/`, nothing knows which API is in use: services call `get_provider(league)`
   and work with the canonical shapes in `web/providers/base.py` (`ExtEvent`, `ExtMatch`, ...)
+- Pages never wait on a provider: the cache answers from its last copy and refreshes in the background, and anything
+  provider-only on a page (rank, videos) is loaded after it renders. Adapters call `note_failure()` when a request fails
 - Tests never hit the network: use the `fake_provider` fixture, or `tests/tba_fixtures.py` to replay
   the recorded TBA payloads in `tests/fixtures/tba/` (`tests/ftcscout_fixtures.py` does the same for FTCScout)

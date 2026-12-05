@@ -10,10 +10,12 @@ from flask import current_app
 from web.leagues import FRC
 from web.providers.base import (
     FINAL, PLAYOFF, QUAL,
-    ExtEvent, ExtMatch, ExtTeam, ExtTeamEventStatus, ExtVideo, MatchDataProvider,
+    ExtEvent, ExtMatch, ExtTeam, ExtTeamEventStatus, ExtVideo, MatchDataProvider, note_failure,
 )
 
 logger = logging.getLogger(__name__)
+
+TIMEOUT = (3, 6)    # seconds to connect, seconds to wait for the response
 
 LEVELS = {'qm': QUAL, 'ef': PLAYOFF, 'qf': PLAYOFF, 'sf': PLAYOFF, 'f': FINAL}
 LEVEL_ORDER = {'qm': 0, 'ef': 1, 'qf': 2, 'sf': 3, 'f': 4}
@@ -92,13 +94,15 @@ class TBAAdapter(MatchDataProvider):
 
         url = f'{self.BASE_URL}{endpoint}'
         try:
-            resp = requests.get(url, headers={'X-TBA-Auth-Key': api_key}, timeout=10)
+            resp = requests.get(url, headers={'X-TBA-Auth-Key': api_key}, timeout=TIMEOUT)
             if resp.status_code == 304:
                 return None
             resp.raise_for_status()
             return resp.json()
         except requests.RequestException as e:
             logger.warning(f'TBA request failed: {endpoint} — {e}')
+            if getattr(e.response, 'status_code', None) != 404:     # 404: TBA has no such thing
+                note_failure()
             return None
 
     # --- Raw TBA JSON -> canonical shapes ---

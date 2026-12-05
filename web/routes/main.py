@@ -31,7 +31,8 @@ def home():
     next_match = PriorityService.get_next_match(event, team_number)
     next_scouting_match = PriorityService.get_next_scouting_match(event, team_number)
     return render_template('home.html', leaderboard=leaderboard, game=event.game,
-                           next_match=next_match, next_scouting_match=next_scouting_match)
+                           next_match=next_match, next_scouting_match=next_scouting_match,
+                           schedule=PriorityService.schedule_freshness(event))
 
 
 @main_bp.route('/offline')

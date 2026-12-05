@@ -80,6 +80,7 @@ def match_list():
                            matches=matches,
                            priority_teams=priority_teams,
                            next_scouting_match=next_scouting_match,
+                           schedule=PriorityService.schedule_freshness(event),
                            show_completed=show_completed, hidden_count=hidden_count)
 
 

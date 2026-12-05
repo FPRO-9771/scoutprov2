@@ -132,3 +132,18 @@
 {% macro toast() %}
 <div class="toast-note" id="toast" role="status" hidden data-saved="Saved ✓"></div>
 {% endmacro %}
+
+{# How current a block of outside data is, e.g. the match schedule. `status` is
+   {fetched_at, failing, source} (PriorityService.schedule_freshness). app.js
+   turns {when} into "just now", "3 min ago" or a time of day. #}
+{% macro freshness(what, status) %}
+{% if status %}
+<p class="freshness {{ 'freshness-old' if status.failing }}"
+   {% if status.fetched_at %}data-updated-unix="{{ status.fetched_at|int }}"{% endif %}
+   data-text="{% if not status.failing %}{{ what }} updated {when}{% elif status.fetched_at %}{{ what }} last updated {when} — can't reach {{ status.source }} right now{% endif %}">
+    {%- if status.failing and not status.fetched_at -%}
+    Can't reach {{ status.source }} right now, so match times may be missing.
+    {%- endif -%}
+</p>
+{% endif %}
+{% endmacro %}

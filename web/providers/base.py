@@ -1,8 +1,35 @@
 """Canonical shapes for external match data, and the interface every data
 source implements. Outside `web/providers/`, nothing knows which API is in use."""
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import date
+
+# --- Telling "the source has nothing" apart from "couldn't reach the source" ---
+# Adapters return an empty value either way, so callers never need try/except.
+# The cache needs to know the difference: an adapter calls note_failure() when
+# a request fails, and whoever cares wraps the call in watch_failures().
+_failures = ContextVar('provider_failures', default=None)
+
+
+def note_failure():
+    seen = _failures.get()
+    if seen is not None:
+        seen.append(True)
+
+
+@contextmanager
+def watch_failures():
+    """`with watch_failures() as failures:` — `failures` is non-empty afterwards
+    if any provider request inside the block failed."""
+    seen = []
+    token = _failures.set(seen)
+    try:
+        yield seen
+    finally:
+        _failures.reset(token)
+
 
 QUAL = 'qual'
 PLAYOFF = 'playoff'

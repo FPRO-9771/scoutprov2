@@ -32,7 +32,7 @@ class FakeResponse:
 
     def raise_for_status(self):
         if self.status_code >= 400:
-            raise requests.HTTPError(f'{self.status_code} (no fixture)')
+            raise requests.HTTPError(f'{self.status_code} (no fixture)', response=self)
 
     def json(self):
         return copy.deepcopy(self.payload)

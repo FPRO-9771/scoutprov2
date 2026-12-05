@@ -61,7 +61,7 @@ have to ask "is it broken?".
 | 1 | Retire the legacy path | A | M | Done |
 | 2 | The frame: assets, shell, components, loading states | A, B, C | M | Done |
 | 3 | Save queue and offline | B, C | L | 3a done · 3b to design |
-| 4 | Server runtime and freshness | B, C | S–M | — |
+| 4 | Server runtime and freshness | B, C | S–M | Done |
 
 ### Phase 1 — Retire the legacy path (done)
 
@@ -185,17 +185,26 @@ page per match and robot:
 
 This changes how scouts pick a robot, so agree the design before building it.
 
-### Phase 4 — Server runtime and freshness
+### Phase 4 — Server runtime and freshness (done)
 
-1. External data never blocks a page: serve the last copy, refresh in the
-   background, short timeouts (3s). Threaded gunicorn workers.
-2. Every block of external or computed data carries an "as of" time, shown with
-   the shared freshness label.
-3. Analytics and match prep: render the frame at once, lazy-load heavy tables.
-4. Check the Heroku dyno type doesn't sleep on event days.
+1. **Outside data never holds a page up** (`web/providers/cached.py`). The first
+   read of anything fetches it; after that a read answers at once from the last
+   copy and, if that copy is out of date, a fresh one is fetched on a background
+   thread for the next read. Timeouts are 3s to connect, 6s to answer.
+2. **A source that can't be reached doesn't wipe what we had.** Adapters call
+   `note_failure()` when a request fails, so the cache can tell "nothing there"
+   from "couldn't ask". The last good copy stays, marked as failing, and the
+   fetch is retried after 30 seconds.
+3. **Freshness label.** Home and the match list say "Match schedule updated
+   3 min ago", or "last updated 10:42 — can't reach FTCScout right now"
+   (`freshness` in `components/waiting.html`).
+4. **Team page** loads rank, past events and videos after it renders, the same
+   way match prep does (`static/js/remote-summary.js`, `/teams/<n>/remote`).
+5. **Server.** `Procfile` runs gunicorn with threaded workers, so one slow
+   request doesn't stop the others.
 
-**Done when:** with the external API unreachable, every page still loads in normal
-time and says how old its schedule data is.
+**Not done:** lazy-loading the analytics table (it is 6.6 KB compressed now, so
+not worth it) and checking the Heroku dyno type (see Open items).
 
 ## UX language
 
@@ -211,7 +220,8 @@ One vocabulary, used everywhere. Short, friendly, no jargon ("signal", not
 | Still unsent after 10s | "1 report is waiting for signal. It will send by itself — just keep ScoutPro open." |
 | Refused by the server | "Couldn't send: Team 123 in match 4. Nothing you did wrong — please show this to a mentor." |
 | No signal, no saved copy | Sweating robot: "No signal right now. Nothing is broken, and anything you saved is safe on this phone." |
-| Fresh data | "Updated just now" / "Updated 3 min ago" |
+| Fresh data | "Match schedule updated just now" / "… 3 min ago" (small, under the banners) |
+| Source unreachable | "Match schedule last updated 10:42 — can't reach FTCScout right now" |
 | Saved copy | "Showing a saved copy from 10:42 — the signal is slow right now." + Try again |
 
 Colours: green = safe/sent, amber = waiting/old, red only for something the

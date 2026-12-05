@@ -91,6 +91,20 @@ class PriorityService:
         return {m.key for m in PriorityService._ext_matches(event) if m.completed} - {None}
 
     @staticmethod
+    def schedule_freshness(event):
+        """How current the event's schedule from the data provider is:
+        {'fetched_at': unix time or None, 'failing': bool, 'source': name}, or
+        None when the event has no provider data to speak of."""
+        if not event or not event.external_key:
+            return None
+        provider = get_provider(event.league)
+        if not provider.available:
+            return None
+        provider.get_event_matches(event.external_key)      # make sure it has been read
+        return {**provider.freshness('get_event_matches', event.external_key),
+                'source': provider.display_name}
+
+    @staticmethod
     def _first_uncompleted(event, matches):
         """Return the first uncompleted match from the list, with predicted_time, or None."""
         completed = PriorityService.get_completed_match_keys(event)
