@@ -6,7 +6,9 @@
 {% block content %}
 {{ page_header('Team ' ~ team.number, back=url_for('scouting.robot_list'), subtitle=team.name) }}
 
-<form action="{{ url_for('scouting.robot_save', team_number=team.number) }}" method="post">
+<form action="{{ url_for('scouting.robot_save', team_number=team.number) }}" method="post"
+      data-outbox="Team {{ team.number }}'s robot"
+      data-next="{{ url_for('scouting.robot_list') }}">
     {{ render_sections(sections, data) }}
     {{ save_button('Save Scouting Data', 'Team ' ~ team.number) }}
 </form>

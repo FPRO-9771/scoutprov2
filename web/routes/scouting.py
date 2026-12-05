@@ -1,6 +1,6 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session
+from flask import Blueprint, jsonify, render_template, request, redirect, url_for, session
 
-from web.auth import login_required
+from web.auth import from_outbox, login_required
 from web.extensions import db
 from web.games import get_definition
 from web.games.fields import fields_in, fields_in_tabs, parse_form
@@ -51,7 +51,7 @@ def robot_save(team_number):
 
     sections = get_definition(event.game).ROBOT_SECTIONS
     RobotService.save_robot(team.id, event.game_id, parse_form(fields_in(sections), request.form))
-    return redirect(url_for('scouting.robot_list'))
+    return _saved(url_for('scouting.robot_list'))
 
 
 # --- Match Scouting ---
@@ -121,4 +121,9 @@ def match_save(match_id, team_number):
     tabs = get_definition(match.event.game).MATCH_TABS
     scouting_data = parse_form(fields_in_tabs(tabs), request.form)
     OutcomeService.save_outcome(match_id, team.id, session['user_id'], scouting_data)
-    return redirect(url_for('scouting.match_teams', match_id=match_id))
+    return _saved(url_for('scouting.match_teams', match_id=match_id))
+
+
+def _saved(next_url):
+    """A report sent from the phone's outbox just needs to hear it arrived."""
+    return jsonify(ok=True) if from_outbox() else redirect(next_url)

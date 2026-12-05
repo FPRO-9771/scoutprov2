@@ -70,7 +70,7 @@ document.addEventListener('click', event => {
 // Forms: show progress, and ignore a second tap on the button
 document.addEventListener('submit', event => {
     const form = event.target;
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || form.dataset.outbox) return;     // outbox.js handles those
     if (form.dataset.submitting) {
         event.preventDefault();
         return;
@@ -182,3 +182,47 @@ document.querySelectorAll('th.sortable').forEach(th => {
             .forEach(row => tbody.appendChild(row));
     });
 });
+
+// --- Toast -----------------------------------------------------------------
+// ScoutPro.toast('saved') shows the message in <div id="toast" data-saved="...">.
+// ScoutPro.toastOnNextPage('saved') shows it after the page that's about to load.
+ScoutPro.toast = key => {
+    const el = document.getElementById('toast');
+    el.textContent = el.dataset[key];
+    el.hidden = false;
+    el.addEventListener('animationend', () => { el.hidden = true; }, { once: true });
+};
+
+ScoutPro.toastOnNextPage = key => sessionStorage.setItem('scoutpro.toast', key);
+
+window.addEventListener('pageshow', () => {
+    const key = sessionStorage.getItem('scoutpro.toast');
+    if (!key) return;
+    sessionStorage.removeItem('scoutpro.toast');
+    ScoutPro.toast(key);
+});
+
+// --- Slow or missing signal ------------------------------------------------
+// The service worker (templates/sw.js) keeps static files and visited pages on
+// the phone. When it had to show a saved copy, it marks <body data-saved-at>.
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+}
+
+(() => {
+    const savedAt = parseInt(document.body.dataset.savedAt, 10);
+    if (!savedAt) return;
+    const note = document.getElementById('saved-copy');
+    const time = new Date(savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    note.querySelector('[data-saved-copy-text]').textContent = note.dataset.text.replace('{time}', time);
+    note.hidden = false;
+})();
+
+// The offline page keeps trying until the signal is back
+(() => {
+    const offline = document.getElementById('offline');
+    if (!offline) return;
+    const retry = () => window.location.reload();
+    window.addEventListener('online', retry);
+    setInterval(retry, parseInt(offline.dataset.retrySeconds, 10) * 1000);
+})();

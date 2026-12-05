@@ -60,7 +60,7 @@ have to ask "is it broken?".
 |---|-------|------|------|--------|
 | 1 | Retire the legacy path | A | M | Done |
 | 2 | The frame: assets, shell, components, loading states | A, B, C | M | Done |
-| 3 | Save queue and offline | B, C | L | Next |
+| 3 | Save queue and offline | B, C | L | 3a done · 3b to design |
 | 4 | Server runtime and freshness | B, C | S–M | — |
 
 ### Phase 1 — Retire the legacy path (done)
@@ -141,24 +141,49 @@ before an event.
 
 ### Phase 3 — Save queue and offline
 
-1. **Outbox.** Every scouting form saves to the phone first (IndexedDB), shows
-   "Saved on this phone", then sends in the background with retry. Saves are
-   already upserts on match + team + scout, so a retry can't duplicate.
-   The server accepts JSON on the existing save routes.
-2. **Queue UI.** A status pill in the header on every page: nothing when all
-   sent; "2 reports waiting to send" when not. Tap it for the list, each with
-   its state, and a "Send now" button. Never lose an item silently: a report
-   the server rejects stays in the list with the reason.
-3. **Service worker.** Static shell: cache first. Pages: network with a short
-   timeout, falling back to the saved copy with a "saved copy" banner.
-4. **Event pack.** One small JSON per event (matches, teams, form definition
-   version) fetched on event select and refreshed in the background, so match
-   list → teams → form works with no signal at all.
-5. **Drafts.** A half-filled form survives a reload or an accidental back.
+**3a (done): never lose a report, and keep working on a weak signal.**
 
-**Done when:** with the network off after one load, a scout can pick any match,
-fill the form, tap Save and see it queued; turning the network on sends it
-without a tap; killing and reopening the browser keeps the queue.
+1. **Outbox** (`static/js/outbox.js`). Tapping Save keeps the report on the phone
+   (localStorage), shows "Saved ✓" and moves on. It is sent in the background and
+   retried on page open, when the signal returns, when the phone is unlocked back
+   onto the page, and every 15 seconds. The save routes answer these with a
+   status code instead of a redirect (`X-Outbox` header). Saves are upserts on
+   match + team + scout, so a retry can't duplicate.
+2. **Quiet by default.** No counter. A scout sees a line only when a report is
+   still unsent after 10 seconds ("1 report is waiting for signal. It will send
+   by itself — just keep ScoutPro open."), when they need to sign in again, or
+   when another scout's reports are on the phone. A report the server refuses
+   (e.g. a deleted match) stays on the phone with "show this to a mentor".
+3. **Drafts** (`scout-fields.js`). The form is copied to the phone on every tap,
+   so a reload or a wrong Back doesn't lose the counting. A report still in the
+   outbox reopens in the form as it was saved.
+4. **Service worker** (`templates/sw.js`, served at `/sw.js`). Static files are
+   kept on the phone. Pages come from the network; if that takes over 3 seconds
+   and the phone has a saved copy, the copy is shown with "Showing a saved copy
+   from 10:42" while the fresh one downloads for next time. With no copy and no
+   signal, `/offline` (sweating robot, retries by itself). Signing in or out, or
+   changing team or event, clears the saved pages.
+
+Checked in desktop Chrome by stopping the server mid-scouting: the save went
+through to a saved copy of the next page, the waiting line appeared, and the
+report arrived by itself once the server was back.
+
+**What a phone cannot do:** send while locked or while ScoutPro isn't on screen
+(iPhones have no background sending at all). The scout's only job is to have
+ScoutPro open at some point with signal. Analytics → Scouting Gaps shows a
+mentor which robots haven't arrived on the server.
+
+**3b (not started): scout any match with no signal at all.** Today a page works
+offline only if this phone has opened it before. A scout who opens the form
+while they have signal is covered; one who has none when picking the next match
+is not. Getting there means the match picker and form no longer needing one
+page per match and robot:
+
+- the match list carries each match's teams, so choosing a robot needs no request
+- one scouting form per game that the phone already has, filled in from its address
+- an existing report loads into the form in the background when there is signal
+
+This changes how scouts pick a robot, so agree the design before building it.
 
 ### Phase 4 — Server runtime and freshness
 
@@ -182,13 +207,12 @@ One vocabulary, used everywhere. Short, friendly, no jargon ("signal", not
 | Loading, < 4s | Progress bar only |
 | Loading, 4–12s | Sweating robot + "Loading… " and a robotics pun about the slow signal |
 | Loading, > 12s | "Not broken, just slow, like an old tank drive." (the ending varies) + Try again |
-| Saved, not sent | "Saved on this phone ✓ — will send when there's signal" |
-| Sending | "Sending…" |
-| Sent | "Sent ✓" (fades) |
-| Queue not empty | Header pill: "2 waiting to send" |
+| Saved | "Saved ✓" (fades). Sending is silent |
+| Still unsent after 10s | "1 report is waiting for signal. It will send by itself — just keep ScoutPro open." |
+| Refused by the server | "Couldn't send: Team 123 in match 4. Nothing you did wrong — please show this to a mentor." |
+| No signal, no saved copy | Sweating robot: "No signal right now. Nothing is broken, and anything you saved is safe on this phone." |
 | Fresh data | "Updated just now" / "Updated 3 min ago" |
-| Saved copy | "Showing a saved copy from 10:42 — no signal right now" |
-| Rejected by server | "Couldn't send this one" + plain reason + what to do |
+| Saved copy | "Showing a saved copy from 10:42 — the signal is slow right now." + Try again |
 
 Colours: green = safe/sent, amber = waiting/old, red only for something the
 scout must act on.

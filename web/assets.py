@@ -28,6 +28,20 @@ def static_url(filename):
     return url_for('static', filename=filename, v=_fingerprint(filename))
 
 
+# Everything a page needs to work with no signal; the service worker keeps a copy
+OFFLINE_FILES = ['css/app.css', 'js/app.js', 'js/outbox.js', 'js/scout-fields.js', 'js/prep.js',
+                 'icons.svg', 'fonts/gpro-brand.woff2']
+
+
+def offline_assets():
+    return [static_url(filename) for filename in OFFLINE_FILES]
+
+
+def offline_version():
+    """Changes whenever any of those files does, so phones fetch the new set."""
+    return hashlib.sha1(''.join(_fingerprint(f) for f in OFFLINE_FILES).encode()).hexdigest()[:10]
+
+
 def icon(name, classes=''):
     """Inline reference to one icon in static/icons.svg (see tools/build_icons.py)."""
     return Markup(

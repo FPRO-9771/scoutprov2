@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "components/waiting.html" import sweating_robot %}
+{% block title %}No signal — ScoutPro{% endblock %}
+
+{# Shown by the service worker (templates/sw.js) when a page can't be reached and
+   this phone has no saved copy of it. Kept on the phone, so it must not show
+   anything about one scout or one event. #}
+{% block identity %}{% endblock %}
+{% block nav_actions %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="empty-state empty-state-tall" id="offline" data-retry-seconds="8">
+    {{ sweating_robot() }}
+    <h5 class="mt-3">No signal right now</h5>
+    <p>Nothing is broken, and anything you saved is safe on this phone.
+        This page will open by itself as soon as the signal is back.</p>
+    <a href="" class="btn btn-primary">Try again</a>
+</div>
+{% endblock %}

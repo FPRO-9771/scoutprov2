@@ -1,4 +1,4 @@
-{% from "components/waiting.html" import boot_splash, busy_indicator %}
+{% from "components/waiting.html" import boot_splash, busy_indicator, outbox_notes, saved_copy_note, toast %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,9 +25,12 @@
         @media (prefers-reduced-motion: reduce) { .robot-body, .robot-sweat { animation: none; opacity: 1; } }
     </style>
     <script defer src="{{ static_url('js/app.js') }}"></script>
+    <script defer src="{{ static_url('js/outbox.js') }}"></script>
     {% block scripts %}{% endblock %}
 </head>
-<body data-icons="{{ static_url('icons.svg') }}">
+<body data-icons="{{ static_url('icons.svg') }}"
+      {% block identity %}data-user-id="{{ session.get('user_id', '') }}" data-user-name="{{ session.get('username', '') }}"
+      data-event-id="{{ session.get('event_id', '') }}"{% endblock %}>
     {{ boot_splash() }}
     {# In the body on purpose: the splash above paints while this downloads. #}
     <link href="{{ static_url('css/app.css') }}" rel="stylesheet">
@@ -38,6 +41,7 @@
                 <a class="brand-logo" href="{{ url_for('main.home') }}">ScoutPro</a>
 
                 <div class="d-flex align-items-center ms-auto gap-2">
+                    {% block nav_actions %}
                     {% if session.get('user_id') %}
                         {% if current_team %}
                         <a href="{{ url_for('main.switch_team') }}" class="badge bg-light text-decoration-none" title="Switch team">
@@ -55,12 +59,15 @@
                         <a href="{{ url_for('main.logout') }}" class="btn btn-sm btn-outline-light"
                            title="Sign out" aria-label="Sign out">{{ icon('box-arrow-right') }}</a>
                     {% endif %}
+                    {% endblock %}
                 </div>
             </div>
         </nav>
 
         <main class="py-4">
             <div class="container">
+                {{ saved_copy_note() }}
+                {{ outbox_notes() }}
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% for category, message in messages %}
                         <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible">
@@ -76,16 +83,19 @@
 
         <footer class="footer">
             <div class="container">
+                {% block footer %}
                 {% if current_team %}
                 <span class="brand-logo brand-logo-footer">{{ current_team.name }}</span>
                 &middot; {{ current_league.name }} Team {{ current_team.number }}
                 {% else %}
                 <span class="brand-logo brand-logo-footer">FPRO</span>
                 {% endif %}
+                {% endblock %}
             </div>
         </footer>
     </div>
 
     {{ busy_indicator() }}
+    {{ toast() }}
 </body>
 </html>

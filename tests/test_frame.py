@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from web.models import Event, User
+from web.extensions import db
+from web.models import Event, Match, Outcome, User
 
 ROOT = Path(__file__).parent.parent
 TEMPLATES = sorted((ROOT / 'templates').rglob('*.html'))
@@ -112,3 +113,93 @@ def test_session_survives_a_browser_restart(client, seeded_app):
     assert resp.headers['Location'] == '/home'
     cookie = next(h for h in resp.headers.getlist('Set-Cookie') if h.startswith('session='))
     assert 'Expires=' in cookie
+
+
+# --- Saving with a weak signal (static/js/outbox.js sends reports in the background) ---
+
+OUTBOX = {'X-Outbox': '1'}
+
+
+def _match_id(app):
+    with app.app_context():
+        return Match.query.first().id
+
+
+def test_report_from_the_outbox_is_saved_and_acknowledged(authed_client, seeded_app):
+    url = f'/scout/match/{_match_id(seeded_app)}/team/1234'
+    resp = authed_client.post(url, data='teleop_balls=4&teleop_defense=0', headers=OUTBOX,
+                              content_type='application/x-www-form-urlencoded')
+    assert (resp.status_code, resp.get_json()) == (200, {'ok': True})
+    with seeded_app.app_context():
+        assert Outcome.query.one().scouting_data['teleop_balls'] == 4
+
+
+def test_sending_a_report_twice_keeps_one(authed_client, seeded_app):
+    url = f'/scout/match/{_match_id(seeded_app)}/team/1234'
+    for fuel in ('2', '5'):
+        authed_client.post(url, data={'teleop_balls': fuel}, headers=OUTBOX)
+    with seeded_app.app_context():
+        assert Outcome.query.one().scouting_data['teleop_balls'] == 5
+
+
+def test_robot_report_from_the_outbox(authed_client):
+    resp = authed_client.post('/scout/robot/1234', data={'drive_system': 'swerve'}, headers=OUTBOX)
+    assert resp.get_json() == {'ok': True}
+
+
+def test_form_post_without_the_outbox_still_redirects(authed_client, seeded_app):
+    match_id = _match_id(seeded_app)
+    resp = authed_client.post(f'/scout/match/{match_id}/team/1234', data={'teleop_balls': '3'})
+    assert resp.status_code == 302 and resp.headers['Location'] == f'/scout/match/{match_id}'
+
+
+def test_outbox_is_told_when_signed_out_instead_of_redirected(client, seeded_app):
+    resp = client.post(f'/scout/match/{_match_id(seeded_app)}/team/1234', data={}, headers=OUTBOX)
+    assert resp.status_code == 401
+    with seeded_app.app_context():
+        assert Outcome.query.count() == 0
+
+
+def test_outbox_is_told_when_no_event_is_picked(authed_client, seeded_app):
+    with authed_client.session_transaction() as sess:
+        sess.pop('event_id')
+    resp = authed_client.post(f'/scout/match/{_match_id(seeded_app)}/team/1234', data={}, headers=OUTBOX)
+    assert resp.status_code == 401
+
+
+def test_outbox_report_for_a_missing_match_is_refused(authed_client):
+    assert authed_client.post('/scout/match/9999/team/1234', data={}, headers=OUTBOX).status_code == 404
+
+
+def test_scouting_forms_use_the_outbox(authed_client, seeded_app):
+    match_id = _match_id(seeded_app)
+    match_form = authed_client.get(f'/scout/match/{match_id}/team/1234').get_data(as_text=True)
+    assert 'data-outbox="Team 1234 in match 1"' in match_form
+    assert f'data-next="/scout/match/{match_id}"' in match_form
+    robot_form = authed_client.get('/scout/robot/1234').get_data(as_text=True)
+    assert 'data-outbox=' in robot_form and 'data-next="/scout/robots"' in robot_form
+
+
+# --- Service worker and offline page ---
+
+def test_service_worker_is_served_fresh_from_the_top_level(authed_client):
+    resp = authed_client.get('/sw.js')
+    assert resp.status_code == 200
+    assert resp.headers['Content-Type'].startswith('text/javascript')
+    assert resp.headers['Cache-Control'] == 'no-cache'
+    script = resp.get_data(as_text=True)
+    for name in ('css/app.css', 'js/app.js', 'js/outbox.js', 'js/scout-fields.js', 'icons.svg'):
+        assert re.search(rf'/static/{re.escape(name)}\?v=\w+', script), name
+
+
+def test_service_worker_changes_when_an_asset_does(app, client, monkeypatch):
+    from web import assets
+    before = client.get('/sw.js').get_data(as_text=True)
+    monkeypatch.setattr(assets, '_fingerprint', lambda filename: 'changed')
+    assert client.get('/sw.js').get_data(as_text=True) != before
+
+
+def test_offline_page_needs_no_login_and_names_nobody(authed_client):
+    page = authed_client.get('/offline').get_data(as_text=True)
+    assert 'No signal right now' in page and 'anything you saved is safe' in page
+    assert 'testscout' not in page and 'data-user-id' not in page

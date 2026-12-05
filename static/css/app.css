@@ -1369,6 +1369,28 @@ tr[data-href] {
     margin-top: 0.5rem;
 }
 
+/* ─── Toast: a confirmation that fades by itself ─── */
+.toast-note {
+    position: fixed;
+    top: 4.25rem;
+    left: 50%;
+    z-index: 2000;
+    transform: translateX(-50%);
+    padding: 0.5rem 1.25rem;
+    border-radius: 2rem;
+    background: var(--success);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    animation: toast 2.6s ease-in-out forwards;
+}
+
+@keyframes toast {
+    0% { opacity: 0; transform: translate(-50%, -0.5rem); }
+    12%, 80% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, 0); }
+}
+
 /* ═══ 8. Reveal ═══ */
 /* ─── Keep last: the stylesheet has arrived, so swap the splash for the page ─── */
 .boot {

@@ -261,7 +261,7 @@ def _scout_biobuzz_match(client, app, team_number, **data):
     return match_id
 
 
-def test_biobuzz_stats_pages(biobuzz_client, seeded_app):
+def test_biobuzz_stats_pages(biobuzz_client, seeded_app, fake_provider):
     biobuzz_client.post('/scout/robot/1234', data={
         'drivetrain': 'swerve', 'launch_type': 'flywheel', 'launch_range': 'mid',
         'hive_guard': 'no', 'notes': 'Fast cycles',

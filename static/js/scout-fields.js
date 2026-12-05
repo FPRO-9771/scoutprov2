@@ -35,3 +35,39 @@ document.querySelectorAll('.next-tab-btn').forEach(btn => {
         window.scrollTo({top: 0});
     });
 });
+
+// --- Don't lose work in progress -------------------------------------------
+// The form is copied to this phone on every tap, so a reload, a wrong Back or a
+// closed tab doesn't cost two minutes of counting. If this robot's report is
+// still in the outbox (saved, not yet sent), the form opens showing that.
+(() => {
+    const form = document.querySelector('form[data-outbox]');
+    if (!form) return;
+    const draftKey = `scoutpro.draft:${window.location.pathname}`;
+
+    function fill(values) {
+        form.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
+            input.checked = values.getAll(input.name).includes(input.value);
+        });
+        form.querySelectorAll('.scout-counter').forEach(counter => {
+            const input = counter.querySelector('input');
+            if (!values.has(input.name)) return;
+            input.value = values.get(input.name);
+            counter.querySelector('.counter-value').textContent = input.value;
+        });
+        form.querySelectorAll('textarea').forEach(area => {
+            if (values.has(area.name)) area.value = values.get(area.name);
+        });
+        refreshConditionalFields();
+    }
+
+    const waiting = ScoutPro.outbox.waitingFor(window.location.pathname);
+    const draft = localStorage.getItem(draftKey);
+    if (draft || waiting) fill(new URLSearchParams(draft || waiting.body));
+
+    const keep = () => localStorage.setItem(draftKey, new URLSearchParams(new FormData(form)).toString());
+    form.addEventListener('change', keep);
+    form.addEventListener('click', event => { if (event.target.closest('.counter-btn')) keep(); });
+    form.addEventListener('input', keep);
+    form.addEventListener('outbox:saved', () => localStorage.removeItem(draftKey));
+})();

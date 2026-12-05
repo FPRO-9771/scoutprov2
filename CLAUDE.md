@@ -57,6 +57,10 @@ pytest
   New game = new definition module registered in `web/games/__init__.py`; new metric = one line in its `METRICS`
 - UI: build pages from what `/styleguide` shows (`page_header`, `empty_state`, `icon('name')`, the classes in `app.css`).
   No inline scripts or styles, no assets from other sites, `static_url()` for every static file (`tests/test_frame.py` enforces it)
+- Scouting forms save through the outbox (`static/js/outbox.js`): `<form data-outbox="label" data-next="url">`, and the save route
+  returns `_saved(next_url)`. Reports are kept on the phone and re-sent until they arrive, so saves must stay upserts
+- `templates/sw.js` (served at `/sw.js`) keeps static files and visited pages on the phone; list any new shared
+  script in `OFFLINE_FILES` in `web/assets.py`
 - Built for slow venue connections: keep pages small, and anything said while waiting goes in `templates/components/waiting.html`
 - Every page stays within 10 SQL queries however big the event (`tests/test_games.py` enforces it)
 - Login: pick a home team (`Team.is_home`), then a name. Users aren't tied to a team.

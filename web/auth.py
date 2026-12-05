@@ -1,10 +1,22 @@
 from functools import wraps
 
-from flask import session, redirect, url_for
+from flask import jsonify, request, session, redirect, url_for
 
 from web.extensions import db
 from web.models.event import Event
 from web.utils.current_team import current_league, current_team
+
+
+def from_outbox():
+    """True for a scouting report sent in the background by static/js/outbox.js.
+    Those get a status code to act on, never a redirect to a page."""
+    return request.headers.get('X-Outbox') == '1'
+
+
+def _send_to(endpoint):
+    if from_outbox():
+        return jsonify(ok=False, reason='signed-out'), 401
+    return redirect(url_for(endpoint))
 
 
 def team_required(f):
@@ -13,7 +25,7 @@ def team_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         if not session.get('user_id') or not current_team():
-            return redirect(url_for('main.login'))
+            return _send_to('main.login')
         return f(*args, **kwargs)
     return decorated
 
@@ -27,6 +39,6 @@ def login_required(f):
         if not event or event.league != current_league():
             session.pop('event_id', None)
             session.pop('event_name', None)
-            return redirect(url_for('main.select_event'))
+            return _send_to('main.select_event')
         return f(*args, **kwargs)
     return decorated

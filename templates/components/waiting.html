@@ -93,3 +93,42 @@
     <span data-status-text>{{ loading }}</span>
 </div>
 {% endmacro %}
+
+{# ─── Saved scouting reports (static/js/outbox.js) ───
+   A report is saved on the phone the moment the scout taps Save, then sent in
+   the background. These only appear when one hasn't gone through: {n} is how
+   many, {who} lists them, {name} is the scout who saved them. #}
+{% macro outbox_notes() %}
+<div class="alert alert-warning" id="outbox-waiting" role="status" hidden
+     data-one="1 report is waiting for signal. It will send by itself — just keep ScoutPro open."
+     data-many="{n} reports are waiting for signal. They will send by themselves — just keep ScoutPro open."
+     data-signed-out="Sign in again and your {n} saved report(s) will send."
+     data-other-scout="{n} report(s) saved by {name} are still on this phone. They will send when {name} signs in here.">
+    {{ icon('cloud-upload') }}
+    <span data-outbox-text></span>
+</div>
+<div class="alert alert-danger" id="outbox-rejected" role="alert" hidden
+     data-text="Couldn't send: {who}. Nothing you did wrong — please show this to a mentor.">
+    {{ icon('exclamation-triangle-fill') }}
+    <div>
+        <div data-outbox-text></div>
+        <button type="button" class="btn btn-sm btn-outline-danger mt-2" data-outbox-discard>Mentor: discard</button>
+    </div>
+</div>
+{% endmacro %}
+
+{# A page shown from the phone's saved copy because the network was too slow
+   (templates/sw.js). {time} is when the copy was saved. #}
+{% macro saved_copy_note() %}
+<div class="alert alert-warning" id="saved-copy" role="status" hidden
+     data-text="Showing a saved copy from {time} — the signal is slow right now.">
+    {{ icon('cloud-slash') }}
+    <span data-saved-copy-text></span>
+    <a href="" class="ms-auto text-nowrap">Try again</a>
+</div>
+{% endmacro %}
+
+{# A quick confirmation that fades by itself, e.g. "Saved ✓" #}
+{% macro toast() %}
+<div class="toast-note" id="toast" role="status" hidden data-saved="Saved ✓"></div>
+{% endmacro %}

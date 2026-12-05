@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, make_response
 
+from web.assets import offline_assets, offline_version
+
 from web.auth import login_required
 from web.extensions import db
 from web.models.event import Event
@@ -30,6 +32,23 @@ def home():
     next_scouting_match = PriorityService.get_next_scouting_match(event, team_number)
     return render_template('home.html', leaderboard=leaderboard, game=event.game,
                            next_match=next_match, next_scouting_match=next_scouting_match)
+
+
+@main_bp.route('/offline')
+def offline():
+    """What the service worker shows when a page can't be reached and the phone
+    has no saved copy of it."""
+    return render_template('offline.html')
+
+
+@main_bp.route('/sw.js')
+def service_worker():
+    """The service worker (templates/sw.js). Served from the top level so it can
+    look after every page, and never cached so phones pick up a new one."""
+    response = make_response(render_template('sw.js', assets=offline_assets(), version=offline_version()))
+    response.headers['Content-Type'] = 'text/javascript; charset=utf-8'
+    response.headers['Cache-Control'] = 'no-cache'
+    return response
 
 
 @main_bp.route('/styleguide')
