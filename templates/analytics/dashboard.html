@@ -36,7 +36,7 @@
                     {% for team in unscouted_robots %}
                     <div class="list-group-item d-flex justify-content-between align-items-center px-0 border-0">
                         <div>{{ team_label(team) }}</div>
-                        <a href="{{ url_for('scouting.robot_input', team_number=team.number) }}" class="btn btn-sm btn-outline-warning">
+                        <a href="{{ url_for('scouting.robot_form', team=team.number) }}" class="btn btn-sm btn-outline-warning">
                             Scout
                         </a>
                     </div>

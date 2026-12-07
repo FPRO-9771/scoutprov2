@@ -235,9 +235,14 @@ window.addEventListener('pageshow', () => {
 // The service worker (templates/sw.js) keeps static files and visited pages on
 // the phone. When it had to show a saved copy, it marks <body data-saved-at>.
 // <body data-keep-pages> lists the pages it should have ready before the signal
-// goes: the match list and the match form, enough to scout any match.
+// goes: the match and robot lists and their forms, enough to scout anything.
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
+    // The fresh page behind a saved copy has arrived: show it, unless the scout
+    // is in a form (its answers are safe either way, but don't move it under them)
+    navigator.serviceWorker.addEventListener('message', event => {
+        if (event.data && event.data.fresh && !document.querySelector('form[data-outbox]')) window.location.reload();
+    });
     const keep = document.body.dataset.keepPages;
     if (keep) {
         navigator.serviceWorker.ready.then(registration => {

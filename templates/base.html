@@ -31,8 +31,8 @@
 <body data-icons="{{ static_url('icons.svg') }}"
       {% block identity %}data-user-id="{{ session.get('user_id', '') }}" data-user-name="{{ session.get('username', '') }}"
       data-event-id="{{ session.get('event_id', '') }}"
-      {# Pages to have on this phone before the signal goes: enough to scout any match #}
-      {% if session.get('event_id') %}data-keep-pages="{{ url_for('scouting.match_list') }} {{ url_for('scouting.match_form') }}"{% endif %}{% endblock %}>
+      {# Pages to have on this phone before the signal goes: enough to scout any match or robot #}
+      {% if session.get('event_id') %}data-keep-pages="{{ url_for('scouting.match_list') }} {{ url_for('scouting.match_form') }} {{ url_for('scouting.robot_list') }} {{ url_for('scouting.robot_form') }}"{% endif %}{% endblock %}>
     {{ boot_splash() }}
     {# In the body on purpose: the splash above paints while this downloads. #}
     <link href="{{ static_url('css/app.css') }}" rel="stylesheet">

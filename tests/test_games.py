@@ -96,9 +96,8 @@ def test_rebuilt_old_data_in_stats(authed_client, seeded_app):
 
 def test_rebuilt_forms_reload_old_answers(authed_client, seeded_app):
     match_id = _old_rebuilt_data(seeded_app)
-    robot_form = authed_client.get('/scout/robot/1234').get_data(as_text=True)
-    assert 'id="f-ground_intake-yes"\n       value="yes" autocomplete="off" checked' in robot_form
-    assert 'id="f-climb-L2"\n       value="L2" autocomplete="off" checked' in robot_form
+    robot = authed_client.get('/scout/robot/1234/report').get_json()['body']
+    assert 'ground_intake=yes' in robot and 'climb=L2' in robot
     report = authed_client.get(f'/scout/match/{match_id}/team/1234/report').get_json()['body']
     assert 'teleop_balls=4' in report and 'auton_climb=0' in report and 'teleop_climb' not in report
 
@@ -140,7 +139,7 @@ def test_pages_stay_within_the_query_budget(authed_client, seeded_app, fake_prov
         sa_event.listen(db.engine, 'before_cursor_execute', lambda *args: counted.append(1))
 
     pages = ['/home', '/scout/matches', '/scout/match-form', f'/scout/match/{match_id}/team/105/report',
-             '/scout/robots', '/scout/robot/105', '/matches/prep', f'/matches/prep/{match_id}',
+             '/scout/robots', '/scout/robot-form', '/scout/robot/105/report', '/matches/prep', f'/matches/prep/{match_id}',
              '/teams/105', '/analytics/']
     for url in pages:
         counted.clear()

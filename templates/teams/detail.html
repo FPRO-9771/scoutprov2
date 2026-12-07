@@ -17,7 +17,7 @@
         {% endif %}
         {{ team_summary(team, summary) }}
         {% if not summary.robot %}
-        <a href="{{ url_for('scouting.robot_input', team_number=team.number) }}" class="btn btn-sm btn-outline-primary mt-2">
+        <a href="{{ url_for('scouting.robot_form', team=team.number) }}" class="btn btn-sm btn-outline-primary mt-2">
             {{ icon('wrench-adjustable') }} Scout this robot
         </a>
         {% endif %}

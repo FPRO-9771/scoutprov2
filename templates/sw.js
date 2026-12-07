@@ -5,14 +5,15 @@
 //   Pages          asked for from the network first. If that takes longer than
 //                  PATIENCE and the phone has a saved copy, the saved copy is
 //                  shown (marked, so the page can say how old it is) while the
-//                  fresh one finishes downloading for next time.
+//                  fresh one finishes downloading; the page then swaps to it,
+//                  so a list of who is scouted catches up even on a slow signal.
 //   The match form one page for every robot (its address says which), so one
 //                  copy is kept and shown at once; it is refreshed for next time.
 //   No saved copy and no signal: the /offline page.
 //
 // A page can also ask for others to be kept before they are needed
 // (<body data-keep-pages>, sent from static/js/app.js): the match list and the
-// match form, so a scout can pick and scout any match with no signal.
+// forms, so a scout can pick and scout any match or robot with no signal.
 //
 // Saving scouting reports is not done here: see static/js/outbox.js.
 
@@ -29,7 +30,9 @@ const SESSION_PAGES = ['/login', '/logout', '/switch-team', '/events'];
 // Pages that should always be live
 const LIVE_ONLY = ['/admin', '/offline', '/sw.js'];
 // Pages that are the same whatever follows the "?" in their address
-const ANY_ROBOT_PAGES = ['/scout/match-form'];
+const ANY_ROBOT_PAGES = ['/scout/match-form', '/scout/robot-form'];
+// Pages just downloaded behind a saved copy: the next request for one is answered with it
+const justFetched = new Set();
 
 // Goes up when the scout, team or event changes, so a page still downloading
 // for the old one is not kept
@@ -97,6 +100,7 @@ async function page(event, url) {
     const anyRobot = ANY_ROBOT_PAGES.includes(url.pathname);
     const key = anyRobot ? url.pathname : request;
     const saved = await savedPage(key);
+    if (saved && justFetched.delete(request.url)) return saved;
     const fresh = fetchAndSave(request, key);
 
     if (!saved) return fresh.catch(offlinePage);
@@ -107,8 +111,16 @@ async function page(event, url) {
 
     const first = await Promise.race([fresh.catch(() => null), sleep(PATIENCE).then(() => null)]);
     if (first) return first;
-    event.waitUntil(fresh.catch(() => {}));     // let it finish for next time
+    // Let it finish, then tell the page, which swaps the saved copy for it
+    event.waitUntil(fresh.then(response => response.ok && freshIsIn(event)).catch(() => {}));
     return savedCopy(saved);
+}
+
+async function freshIsIn(event) {
+    const client = await self.clients.get(event.resultingClientId);
+    if (!client) return;
+    justFetched.add(event.request.url);
+    client.postMessage({ fresh: true });
 }
 
 async function savedPage(key) {

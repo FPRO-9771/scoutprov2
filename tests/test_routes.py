@@ -205,7 +205,7 @@ def biobuzz_client(authed_client, seeded_app):
 
 
 def test_biobuzz_robot_form_round_trip(biobuzz_client, seeded_app):
-    resp = biobuzz_client.get('/scout/robot/1234')
+    resp = biobuzz_client.get('/scout/robot-form')
     assert resp.status_code == 200
     assert b'Drivetrain' in resp.data
 
@@ -226,8 +226,34 @@ def test_biobuzz_robot_form_round_trip(biobuzz_client, seeded_app):
     assert data['hive_guard'] is None
     assert data['auto_tips'] == 2
 
-    resp = biobuzz_client.get('/scout/robot/1234')
-    assert b'id="f-drivetrain-swerve"\n       value="swerve" autocomplete="off" checked' in resp.data
+    report = parse_qs(biobuzz_client.get('/scout/robot/1234/report').get_json()['body'])
+    assert report['drivetrain'] == ['swerve'] and report['pieces'] == ['pollen', 'nectar']
+    assert report['flower_top'] == ['yes'] and report['garden_push'] == ['no'] and 'hive_guard' not in report
+
+
+def test_robot_save_changes_only_the_fields_the_scout_touched(biobuzz_client, seeded_app):
+    """Several scouts add to one robot's report. A form that opened blank (no
+    signal) or from an old copy must not wipe what the others entered."""
+    def robot():
+        with seeded_app.app_context():
+            return Robot.query.one().scouting_data
+
+    biobuzz_client.post('/scout/robot/1234', data={
+        '_changes_only': '1', '_changed': ['drivetrain', 'pieces', 'flower_top'],
+        'drivetrain': 'swerve', 'pieces': ['pollen', 'nectar'], 'flower_top': 'yes'})
+    assert robot()['drivetrain'] == 'swerve' and robot()['hive_guard'] is None
+
+    # A second scout, whose form shows none of that, adds one answer and clears another
+    biobuzz_client.post('/scout/robot/1234', data={
+        '_changes_only': '1', '_changed': ['hive_guard', 'pieces'], 'hive_guard': 'no', 'capacity': '3'})
+    assert robot()['drivetrain'] == 'swerve' and robot()['flower_top'] is True
+    assert robot()['hive_guard'] is False and robot()['pieces'] == []
+    assert robot()['capacity'] != 3             # in the form, but not touched
+
+    # Saving a form nobody touched changes nothing
+    before = robot()
+    biobuzz_client.post('/scout/robot/1234', data={'_changes_only': '1'})
+    assert robot() == before
 
 
 def test_biobuzz_match_form_round_trip(biobuzz_client, seeded_app):

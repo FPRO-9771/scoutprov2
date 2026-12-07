@@ -59,8 +59,10 @@ pytest
   No inline scripts or styles, no assets from other sites, `static_url()` for every static file (`tests/test_frame.py` enforces it)
 - Scouting forms save through the outbox (`static/js/outbox.js`): `<form data-outbox="label" data-next="url">`, and the save route
   returns `_saved(next_url)`. Reports are kept on the phone and re-sent until they arrive, so saves must stay upserts
-- Scouting a match works with no signal: `/scout/matches` carries every match's teams (`static/js/match-picker.js`)
-  and `/scout/match-form` is one page for every robot, completed from its address. Neither may need a page per match
+- Scouting works with no signal: `/scout/matches` carries every match's teams (`static/js/match-picker.js`), and
+  `/scout/match-form` and `/scout/robot-form` are each one page for every robot, completed from the address.
+  None may need a page per match or team
+- A robot's report is shared between scouts: its form saves only the fields that were touched (`merge_form`)
 - `templates/sw.js` (served at `/sw.js`) keeps static files and visited pages on the phone; list any new shared
   script in `OFFLINE_FILES` in `web/assets.py`
 - Built for slow venue connections: keep pages small, and anything said while waiting goes in `templates/components/waiting.html`

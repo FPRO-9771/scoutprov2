@@ -5,8 +5,8 @@ Branch: `frame-rebuild`. Separate from the multi-league plan in `README.md` (tha
 ## Where this stands (2026-12-06) — start here
 
 **Built, not released.** All phases are on `frame-rebuild`: 1, 2, 3a and 4 are
-committed and `main` is merged in; 3b (2026-12-06) is in the working tree, not
-yet committed. 238 tests passing, no database migrations.
+3b are committed and `main` is merged in; 3c (robot scouting, 2026-12-06) is in
+the working tree. 239 tests passing, no database migrations.
 
 The coach wants this released before the next event (about 2026-12-12), together
 with a fix for FTC live data: see `06-ftc-live-data.md`. Pellston (2026-12-05)
@@ -31,8 +31,8 @@ ran on the old version and confirmed slow loading is the main problem.
 3. **Try it on real phones.** Everything was checked in desktop Chrome only.
    On an iPhone and an Android phone: first-visit splash, the save dialog, saving
    with airplane mode on and off again, the saved-copy banner, `/offline`, and
-   3b: open Home once, go to airplane mode, then pick a match and robot never
-   opened before, scout it, and turn the signal back on.
+   3b and 3c: open Home once, go to airplane mode, then scout a match and a
+   robot never opened before, and turn the signal back on.
 4. **Paths never run in a browser:** the outbox signing back in after a 401; the
    "couldn't send, show a mentor" message; two scouts sharing one phone; the
    admin pages (they render in tests but were not looked at).
@@ -47,10 +47,6 @@ ran on the old version and confirmed slow loading is the main problem.
 
 ### After release
 
-- Robot (pit) scouting still needs one page per team, so it works offline only
-  for teams this phone has opened. Robot reports are shared between scouts, so a
-  form that opens blank offline could overwrite someone else's: the robot list
-  would have to carry each robot's answers first.
 - Drop the unused `Game.score_config` column and its admin field (needs a migration).
 
 Who uses this: kids and non-technical parents, on phones, in the stands, on venue
@@ -254,6 +250,30 @@ and both reports arrived by themselves when the server came back.
 **Limits:** "already scouted" counts and the completed-match list are as old as
 the phone's copy of the match list (the saved-copy banner says how old). Matches
 added to the schedule while a phone has no signal appear when it next gets one.
+
+**3c (done): the same for robot scouting, without overwrites.** A robot's report
+is shared: several scouts add to it. Saving used to replace the whole report
+with whatever the form held, so an old copy of the form, an old draft, or two
+scouts at once could wipe answers.
+
+1. **Only what the scout touched is saved.** The robot form lists the fields it
+   was touched in (`_changed`) and the server changes those and keeps the rest
+   (`merge_form` in `web/games/fields.py`). Two scouts changing the same field
+   still ends with the later one.
+2. **One robot form for every team** (`/scout/robot-form?team=<n>`), kept on the
+   phone with the robot list like the match pages. What is already known about
+   the robot is fetched after the form opens and filled in under whatever the
+   scout has touched. With no signal the form opens blank, which is now safe.
+3. **Lists catch up on a slow signal.** When a saved copy of any page was shown
+   because the fresh one took over 3 seconds, the page swaps to the fresh one
+   when it arrives (not while a scouting form is open). So the dots showing
+   which robots are scouted are current whenever there is any signal at all.
+
+Checked in desktop Chrome: with the server stopped, a never-opened team's form
+opened blank, two fields were changed and saved, and after the server returned
+only those two had changed on a robot with a full report. With the robot list
+slowed to 5 seconds, the saved copy appeared at 3 and was replaced once, with
+the new robot marked scouted.
 
 ### Phase 4 — Server runtime and freshness (done)
 

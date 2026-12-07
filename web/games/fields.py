@@ -70,7 +70,7 @@ def parse_field(field, form):
     kind, key = field['type'], field['key']
     if kind == 'multi':
         allowed = {o['value'] for o in field['options']}
-        return [v for v in form.getlist(key) if v in allowed]
+        return [v for v in form.getlist(key) if v in allowed] if hasattr(form, 'getlist') else []
 
     raw = form.get(key, '')
     if kind == 'choice':
@@ -89,6 +89,19 @@ def parse_field(field, form):
 
 def parse_form(fields, form):
     return {f['key']: parse_field(f, form) for f in fields}
+
+
+def merge_form(fields, form, existing):
+    """A report that several scouts add to (a robot's): keep what is there and
+    change only the fields this scout touched, which the form lists as `_changed`.
+    So a form that opened blank, or from an old copy, can't wipe someone else's
+    answers. A form that doesn't say `_changes_only` replaces the whole report."""
+    if '_changes_only' not in form:
+        return parse_form(fields, form)
+    changed = set(form.getlist('_changed'))
+    data = dict(existing) if existing is not None else parse_form(fields, {})
+    data.update({f['key']: parse_field(f, form) for f in fields if f['key'] in changed})
+    return data
 
 
 def form_values(fields, data):

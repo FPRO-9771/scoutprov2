@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, render_template, request, redirect, url_fo
 from web.auth import from_outbox, login_required
 from web.extensions import db
 from web.games import get_definition
-from web.games.fields import fields_in, fields_in_tabs, form_values, parse_form
+from web.games.fields import fields_in, fields_in_tabs, form_values, merge_form, parse_form
 from web.models.event import Event
 from web.models.match import Match
 from web.services.outcome_service import OutcomeService
@@ -34,15 +34,31 @@ def robot_list():
     return render_template('scouting/robot_list.html', teams=teams, scouted=scouted, sort=sort)
 
 
-@scouting_bp.route('/robot/<int:team_number>')
+@scouting_bp.route('/robot-form')
 @login_required
-def robot_input(team_number):
+def robot_form():
+    """The robot form for the current event's game, for no team in particular:
+    its address says which (?team=<team number>), as with the match form."""
+    event = db.session.get(Event, session['event_id'])
+    return render_template('scouting/robot_input.html', sections=get_definition(event.game).ROBOT_SECTIONS)
+
+
+@scouting_bp.route('/robot/<int:team_number>/report')
+@login_required
+def robot_report(team_number):
+    """What is known about a team's robot so far, as the form would submit it."""
     team = get_team_or_404(team_number)
     event = db.session.get(Event, session['event_id'])
     robot = RobotService.get_robot(team.id, event.game_id)
-    return render_template('scouting/robot_input.html', team=team,
-                           data=robot.scouting_data if robot else {},
-                           sections=get_definition(event.game).ROBOT_SECTIONS)
+    fields = fields_in(get_definition(event.game).ROBOT_SECTIONS)
+    return jsonify(body=urlencode(form_values(fields, robot.scouting_data)) if robot else '')
+
+
+@scouting_bp.route('/robot/<int:team_number>')
+@login_required
+def robot_input(team_number):
+    """An address from before the form was a single page."""
+    return redirect(url_for('scouting.robot_form', team=get_team_or_404(team_number).number))
 
 
 @scouting_bp.route('/robot/<int:team_number>', methods=['POST'])
@@ -51,8 +67,10 @@ def robot_save(team_number):
     team = get_team_or_404(team_number)
     event = db.session.get(Event, session['event_id'])
 
-    sections = get_definition(event.game).ROBOT_SECTIONS
-    RobotService.save_robot(team.id, event.game_id, parse_form(fields_in(sections), request.form))
+    fields = fields_in(get_definition(event.game).ROBOT_SECTIONS)
+    robot = RobotService.get_robot(team.id, event.game_id)
+    data = merge_form(fields, request.form, robot.scouting_data if robot else None)
+    RobotService.save_robot(team.id, event.game_id, data)
     return _saved(url_for('scouting.robot_list'))
 
 

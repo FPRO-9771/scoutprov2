@@ -1,16 +1,22 @@
 {% extends "base.html" %}
 {% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "scouting/_fields.html" import render_sections, save_button %}
-{% block title %}Scout Robot — Team {{ team.number }} — ScoutPro{% endblock %}
+{% block title %}Scout a Robot — ScoutPro{% endblock %}
+
+{# The same page for every team: the address says which (?team=<team number>)
+   and static/js/scout-fields.js completes the {patterns}. Several scouts add to
+   one robot's report, so only the fields this scout touches are saved
+   (data-changes-only; see merge_form in web/games/fields.py). #}
 
 {% block content %}
-{{ page_header('Team ' ~ team.number, back=url_for('scouting.robot_list'), subtitle=team.name) }}
+{{ page_header('Team {team}', back=url_for('scouting.robot_list'), fill=true) }}
 
-<form action="{{ url_for('scouting.robot_save', team_number=team.number) }}" method="post"
-      data-outbox="Team {{ team.number }}'s robot"
+<form method="post" data-address="/scout/robot/{team}" data-changes-only
+      data-outbox="Team {team}'s robot"
       data-next="{{ url_for('scouting.robot_list') }}">
-    {{ render_sections(sections, data) }}
-    {{ save_button('Save Scouting Data', 'Team ' ~ team.number) }}
+    <input type="hidden" name="_changes_only" value="1">
+    {{ render_sections(sections, {}) }}
+    {{ save_button('Save Scouting Data', 'Team {team}', fill=true) }}
 </form>
 {% endblock %}
 

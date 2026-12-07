@@ -41,9 +41,14 @@ document.querySelectorAll('.next-tab-btn').forEach(btn => {
 // closed tab doesn't cost two minutes of counting. If this robot's report is
 // still in the outbox (saved, not yet sent), the form opens showing that.
 //
-// The match form is one page the phone keeps for every robot in every match.
-// Its address says which (?match=<id>&number=<match number>&team=<team number>),
-// and the form's {patterns} are completed from that before anything else.
+// The match form and the robot form are each one page the phone keeps, for
+// every robot. The address says which (?match=<id>&number=<match number>&team=
+// <team number>, or just ?team=), and the form's {patterns} are completed from
+// that before anything else.
+//
+// A form marked data-changes-only (the robot form, which several scouts add to)
+// also sends the names of the fields this scout touched, as _changed, and the
+// server changes only those.
 (() => {
     const form = document.querySelector('form[data-outbox]');
     if (!form) return;
@@ -51,7 +56,9 @@ document.querySelectorAll('.next-tab-btn').forEach(btn => {
     const anyRobot = 'address' in form.dataset;
     if (anyRobot) {
         const asked = Object.fromEntries(new URLSearchParams(window.location.search));
-        if (![asked.match, asked.number, asked.team].every(value => /^\d+$/.test(value))) {
+        const patterns = form.dataset.address + form.dataset.outbox + form.dataset.next;
+        const needed = [...patterns.matchAll(/\{(\w+)\}/g)].map(found => asked[found[1]]);
+        if (!needed.every(value => /^\d+$/.test(value))) {
             window.location.replace(document.querySelector('.back-btn').href);
             return;
         }
@@ -64,43 +71,63 @@ document.querySelectorAll('.next-tab-btn').forEach(btn => {
 
     const address = new URL(form.action).pathname;     // where this report is saved
     const draftKey = `scoutpro.draft:${address}`;
-    let touched = false;
+    const changed = new Set();      // names of the fields this scout has touched
 
-    function fill(values) {
+    function noteChanged(name) {
+        if (!name || name.startsWith('_') || changed.has(name)) return;
+        changed.add(name);
+        if ('changesOnly' in form.dataset) {
+            form.insertAdjacentHTML('beforeend', '<input type="hidden" name="_changed">');
+            form.lastElementChild.value = name;
+        }
+    }
+
+    // Put a report into the form: every field, or only those `wanted` says yes to
+    function fill(values, wanted = () => true) {
         form.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
-            input.checked = values.getAll(input.name).includes(input.value);
+            if (wanted(input.name)) input.checked = values.getAll(input.name).includes(input.value);
         });
         form.querySelectorAll('.scout-counter').forEach(counter => {
             const input = counter.querySelector('input');
-            if (!values.has(input.name)) return;
+            if (!values.has(input.name) || !wanted(input.name)) return;
             input.value = values.get(input.name);
             counter.querySelector('.counter-value').textContent = input.value;
         });
         form.querySelectorAll('textarea').forEach(area => {
-            if (values.has(area.name)) area.value = values.get(area.name);
+            if (values.has(area.name) && wanted(area.name)) area.value = values.get(area.name);
         });
         refreshConditionalFields();
     }
 
+    // First, what this phone has: a draft, or a report saved but not yet sent.
+    // On a changes-only form that is just the fields this scout touched.
+    const changesOnly = 'changesOnly' in form.dataset;
     const waiting = ScoutPro.outbox.waitingFor(address);
     const draft = localStorage.getItem(draftKey);
-    if (draft || waiting) {
-        fill(new URLSearchParams(draft || waiting.body));
-    } else if (anyRobot) {
-        // Nothing on this phone: if the scout reported on this robot before and
-        // there is signal, show that, unless they have already started tapping
+    const mine = draft || waiting ? new URLSearchParams(draft || waiting.body) : null;
+    if (mine && changesOnly) {
+        mine.getAll('_changed').forEach(noteChanged);
+        fill(mine, name => changed.has(name));
+    } else if (mine) {
+        fill(mine);
+    }
+
+    // Then what the server has, under whatever the scout has touched. Asked for
+    // once the form is on screen, so opening it never waits on the signal.
+    if (anyRobot && (changesOnly || !mine)) {
         fetch(`${address}/report`)
             .then(response => response.json())
-            .then(report => { if (report.body && !touched) fill(new URLSearchParams(report.body)); })
+            .then(report => fill(new URLSearchParams(report.body), name => !changed.has(name)))
             .catch(() => {});
     }
 
-    const keep = () => {
-        touched = true;
+    const keep = event => {
+        const counter = event.target.closest('.scout-counter');
+        noteChanged((counter ? counter.querySelector('input') : event.target).name);
         localStorage.setItem(draftKey, new URLSearchParams(new FormData(form)).toString());
     };
     form.addEventListener('change', keep);
-    form.addEventListener('click', event => { if (event.target.closest('.counter-btn')) keep(); });
+    form.addEventListener('click', event => { if (event.target.closest('.counter-btn')) keep(event); });
     form.addEventListener('input', keep);
     form.addEventListener('outbox:saved', () => localStorage.removeItem(draftKey));
 })();

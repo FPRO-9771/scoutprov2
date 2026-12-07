@@ -176,8 +176,10 @@ def test_scouting_forms_use_the_outbox(authed_client, seeded_app):
     match_form = authed_client.get('/scout/match-form').get_data(as_text=True)
     assert 'data-outbox="Team {team} in match {number}"' in match_form
     assert 'data-next="/scout/matches#m{match}"' in match_form
-    robot_form = authed_client.get('/scout/robot/1234').get_data(as_text=True)
-    assert 'data-outbox=' in robot_form and 'data-next="/scout/robots"' in robot_form
+    robot_form = authed_client.get('/scout/robot-form').get_data(as_text=True)
+    assert 'data-outbox="Team {team}\'s robot"' in robot_form and 'data-next="/scout/robots"' in robot_form
+    assert 'data-address="/scout/robot/{team}" data-changes-only' in robot_form
+    assert 'name="_changes_only"' in robot_form and 'name="_changes_only"' not in match_form
 
 
 # --- Scouting any match with no signal: the phone keeps the match list and one form ---
@@ -220,16 +222,18 @@ def test_addresses_from_before_still_lead_somewhere(authed_client, seeded_app):
     assert authed_client.get(f'/scout/match/{match_id}').headers['Location'] == f'/scout/matches#m{match_id}'
     assert (authed_client.get(f'/scout/match/{match_id}/team/1234').headers['Location']
             == f'/scout/match-form?match={match_id}&number=1&team=1234')
+    assert authed_client.get('/scout/robot/1234').headers['Location'] == '/scout/robot-form?team=1234'
 
 
 def test_pages_ask_for_the_scouting_pages_to_be_kept(authed_client):
-    assert 'data-keep-pages="/scout/matches /scout/match-form"' in authed_client.get('/home').get_data(as_text=True)
+    assert ('data-keep-pages="/scout/matches /scout/match-form /scout/robots /scout/robot-form"'
+            in authed_client.get('/home').get_data(as_text=True))
     assert 'data-keep-pages' not in authed_client.get('/offline').get_data(as_text=True)
 
 
 def test_service_worker_keeps_one_copy_of_the_match_form(authed_client):
     worker = authed_client.get('/sw.js').get_data(as_text=True)
-    assert "ANY_ROBOT_PAGES = ['/scout/match-form']" in worker
+    assert "ANY_ROBOT_PAGES = ['/scout/match-form', '/scout/robot-form']" in worker
     assert 'match-picker.js' in worker
 
 

@@ -15,7 +15,7 @@
 
 <div class="list-group">
     {% for team in teams %}
-    <a href="{{ url_for('scouting.robot_input', team_number=team.number) }}"
+    <a href="{{ url_for('scouting.robot_form', team=team.number) }}"
        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
         <div>{{ team_label(team) }}</div>
         <span class="scout-status scout-status-{{ 'done' if scouted.get(team.id) else 'none' }}"></span>
