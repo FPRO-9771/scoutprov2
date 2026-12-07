@@ -19,7 +19,7 @@ ICONS = sorted([
     'chat-left-text', 'check-circle', 'check-lg', 'chevron-right', 'circle-fill',
     'clipboard-data', 'clipboard-x', 'cloud-check', 'cloud-download', 'cloud-slash',
     'cloud-upload', 'controller', 'exclamation-triangle', 'exclamation-triangle-fill',
-    'eye', 'geo-alt', 'geo-alt-fill', 'grid-3x3', 'house', 'info-circle', 'pencil',
+    'eye', 'geo-alt', 'geo-alt-fill', 'grid-3x3', 'house', 'info-circle', 'list', 'pencil',
     'people', 'person', 'person-fill', 'play-circle', 'plus-lg', 'question-circle',
     'robot', 'search', 'stopwatch', 'wrench-adjustable', 'x-lg',
 ])

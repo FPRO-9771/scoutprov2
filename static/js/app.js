@@ -116,6 +116,17 @@ document.addEventListener('click', event => {
     if ('closeDialog' in data) target.closest('dialog').close();
 });
 
+// The header menu (<details class="nav-menu">) closes on a tap anywhere else, on Escape,
+// and when the page is come back to
+(() => {
+    const menu = document.querySelector('.nav-menu');
+    if (!menu) return;
+    const close = () => { menu.open = false; };
+    document.addEventListener('click', event => { if (!menu.contains(event.target)) close(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+    window.addEventListener('pageshow', close);
+})();
+
 // --- Icons and text --------------------------------------------------------
 // Same output as the icon() template helper, for markup built in scripts
 ScoutPro.icon = name =>

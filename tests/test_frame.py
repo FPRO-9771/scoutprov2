@@ -240,6 +240,17 @@ def test_header_badge_and_list_for_reports_not_sent_yet(authed_client):
     assert 'id="outbox-badge"' not in offline and 'id="outbox-dialog"' in offline   # outbox.js needs the dialog
 
 
+def test_header_keeps_who_and_where_and_the_menu_holds_the_rest(authed_client):
+    page = authed_client.get('/home').get_data(as_text=True)
+    header = page[page.index('<nav class="navbar">'):page.index('</nav>')]
+    menu = header[header.index('<details class="nav-menu">'):header.index('</details>')]
+    assert header.index('<details class="nav-menu">') < header.index('class="brand-logo"')
+    for link in ('/switch-team', '/events', '/logout'):
+        assert f'href="{link}"' in menu and f'href="{link}"' not in header.replace(menu, '')
+    assert 'nav-user' in header.replace(menu, '')
+    assert 'nav-menu' not in authed_client.get('/offline').get_data(as_text=True)   # its links need a signal
+
+
 def test_lists_can_mark_robots_whose_reports_are_not_sent_yet(authed_client):
     assert 'data-outbox-mark="/scout/robot/1234" hidden' in authed_client.get('/scout/robots').get_data(as_text=True)
     assert 'data-outbox-mark="" hidden' in authed_client.get('/scout/matches').get_data(as_text=True)

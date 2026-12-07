@@ -164,6 +164,51 @@ button, input, select, textarea {
     white-space: nowrap;
 }
 
+/* The menu left of the logo: <details class="nav-menu">, holding what the header has no room for */
+.nav-menu {
+    position: relative;
+    flex-shrink: 0;
+    margin: -0.3rem 0.35rem -0.3rem -0.5rem;
+}
+.nav-menu > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.6rem;
+    list-style: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.nav-menu > summary::-webkit-details-marker { display: none; }
+.nav-menu[open] > summary { background: rgba(255, 255, 255, 0.15); }
+.nav-menu-items {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 1000;
+    width: max-content;
+    min-width: 13rem;
+    max-width: calc(100vw - 1.5rem);
+    padding: 0.35rem 0;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+.nav-menu-items a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;       /* comfortable to tap */
+    padding: 0.5rem 1rem;
+    color: var(--text);
+    text-decoration: none;
+}
+.nav-menu-items a + a { border-top: 1px solid var(--border); }
+.nav-menu-items .icon { font-size: 1.15rem; color: var(--primary); }
+.nav-menu-items small { display: block; color: var(--muted); }
+
 /* Reports saved on this phone and not sent yet (static/js/outbox.js) */
 .badge.outbox-badge {
     display: inline-flex;

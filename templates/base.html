@@ -40,27 +40,39 @@
     <div class="shell">
         <nav class="navbar">
             <div class="container">
+                {# Everything that isn't worth a place in the header. Closed by a tap elsewhere (static/js/app.js). #}
+                {% block nav_menu %}
+                {% if session.get('user_id') %}
+                <details class="nav-menu">
+                    <summary aria-label="Menu">{{ icon('list') }}</summary>
+                    <div class="nav-menu-items">
+                        {% if current_team %}
+                        <a href="{{ url_for('main.switch_team') }}">
+                            {{ icon('people') }} <span>Switch team <small>{{ current_team.name }}</small></span>
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('main.select_event') }}">
+                            {{ icon('calendar-event') }}
+                            <span>Change event <small>{{ session.get('event_name', '') }}</small></span>
+                        </a>
+                        <a href="{{ url_for('main.logout') }}">{{ icon('box-arrow-right') }} <span>Sign out</span></a>
+                    </div>
+                </details>
+                {% endif %}
+                {% endblock %}
+
                 <a class="brand-logo" href="{{ url_for('main.home') }}">ScoutPro</a>
 
                 <div class="nav-actions d-flex align-items-center ms-auto gap-2">
                     {% block nav_actions %}
                     {% if session.get('user_id') %}
                         {{ outbox_badge() }}
-                        {% if current_team %}
-                        <a href="{{ url_for('main.switch_team') }}" class="badge bg-light text-decoration-none" title="Switch team">
-                            {{ current_team.name }}
-                        </a>
-                        {% endif %}
                         <span class="navbar-text nav-user">{{ icon('person-fill') }} {{ session.get('username', '') }}</span>
                         {% if session.get('event_name') %}
-                            <span class="navbar-text me-2 d-none d-sm-inline">
+                            <span class="navbar-text d-none d-sm-inline">
                                 {{ icon('geo-alt-fill') }} {{ session.get('event_name', '') }}
                             </span>
                         {% endif %}
-                        <a href="{{ url_for('main.select_event') }}" class="btn btn-sm btn-outline-light"
-                           title="Change event" aria-label="Change event">{{ icon('calendar-event') }}</a>
-                        <a href="{{ url_for('main.logout') }}" class="btn btn-sm btn-outline-light"
-                           title="Sign out" aria-label="Sign out">{{ icon('box-arrow-right') }}</a>
                     {% endif %}
                     {% endblock %}
                 </div>
