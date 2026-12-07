@@ -315,7 +315,7 @@ def test_biobuzz_stats_pages(biobuzz_client, seeded_app, fake_provider):
 
     resp = biobuzz_client.get(f'/matches/prep/{match_id}')
     assert resp.status_code == 200
-    assert b'matchup-table' in resp.data and b'Def%' in resp.data
+    assert b'matchup-table' in resp.data and b'Defense' in resp.data
     assert b'12.0' in resp.data
 
 

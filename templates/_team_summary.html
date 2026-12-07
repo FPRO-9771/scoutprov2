@@ -1,36 +1,51 @@
 {# Reusable team summary card body — expects `team` and `summary`.
    Import `with context`: the macros read `provider` (the league's data provider). #}
 
-{% macro bar_metric(label, value, max_val, color, suffix='') %}
-    {% set pct = ((value / max_val) * 100) if value is not none and value > 0 else 0 %}
-    <div class="d-flex align-items-center gap-1 mb-1">
-        <small class="prep-label">{{ label }}</small>
-        <div class="prep-bar flex-grow-1">
-            <div class="prep-bar-fill bg-{{ color }}" style="width: {{ pct }}%"></div>
+{# What the team told us in the pit interview, as one line #}
+{% macro said_line(texts, title=none) %}
+    <small class="summary-said">
+        <span class="fw-bold">{{ title ~ ' — they' if title else 'They' }} say:</span>
+        {% for text in texts %}<span class="text-nowrap">{{ text }}</span>{{ ' ·' if not loop.last }}
+        {% endfor %}
+    </small>
+{% endmacro %}
+
+{# One bar with its title and value, the numbers behind it underneath, then what
+   the team says about it #}
+{% macro summary_bar(item, said) %}
+    <div class="summary-bar">
+        {% set bar = item.bar %}
+        {% if bar %}
+        {% set pct = [bar.value / bar.max * 100, 100] | min if bar.value else 0 %}
+        <div class="summary-bar-head">
+            <span class="fw-bold">{{ item.title }}</span>
+            <span class="fw-bold">{% if bar.value is not none %}{{ bar.value }}{{ bar.suffix }}{% else %}—{% endif %}</span>
         </div>
-        <small class="prep-value">{% if value is not none %}{{ value }}{{ suffix }}{% else %}—{% endif %}</small>
+        <div class="prep-bar"><div class="prep-bar-fill bg-{{ bar.color }}" style="width: {{ pct }}%"></div></div>
+        {% endif %}
+        <small class="summary-bar-details">
+            {% if not bar %}<span class="fw-bold">{{ item.title }}:</span>{% endif %}
+            {% for detail in item.details if detail.value is not none %}
+            <span class="text-nowrap">{{ detail.label }} <b>{{ detail.value }}{{ detail.suffix }}</b></span>{{ ' ·' if not loop.last }}
+            {% endfor %}
+        </small>
+        {% if said %}{{ said_line(said) }}{% endif %}
     </div>
 {% endmacro %}
 
 {# Rank, past events and videos come from the league's data provider. They are
    left as empty slots here and filled in by static/js/remote-summary.js, so a
    slow provider never holds the page up. #}
-{% macro team_summary(team, summary, compact=False) %}
+{% macro team_summary(team, summary) %}
     {% set robot = summary.robot %}
 
     <div data-remote-rank="{{ team.id }}"></div>
 
     {% set stats = summary.stats %}
+    {% set said = dict(summary.said or []) %}
     {% if stats %}
-    <div class="row g-2 mb-2">
-        {% for group in stats.groups %}
-        <div class="{{ 'col-12' if loop.last and loop.length is odd else 'col-6' }}">
-            <div class="fw-bold small border-bottom mb-1">{{ group.title }}</div>
-            {% for bar in group.bars %}
-            {{ bar_metric(bar.label, bar.value, bar.max, bar.color, suffix=bar.suffix) }}
-            {% endfor %}
-        </div>
-        {% endfor %}
+    <div class="mb-2">
+        {% for item in stats.bars %}{{ summary_bar(item, said.pop(item.title, none)) }}{% endfor %}
     </div>
     {% if stats.flags %}
     <div class="mb-2">
@@ -42,23 +57,10 @@
     <small class="text-muted d-block mb-2">Based on {{ stats.count }} match{{ 'es' if stats.count != 1 else '' }}{% if stats.reports != stats.count %} ({{ stats.reports }} scouting reports){% endif %}</small>
     {% endif %}
 
-    {% if summary.robot_badges %}
+    {# Pit answers with no bar to sit under: all of them when no match has been scouted #}
+    {% if said or robot.notes %}
     <div class="mb-2">
-        <small class="text-muted fw-bold d-block">Robot Build:</small>
-        {% macro robot_badge(badge) %}<span class="badge {{ 'bg-light text-muted border' if badge.tone == 'light' else 'bg-' ~ badge.tone }}">{{ badge.text }}</span>{% endmacro %}
-        <div class="mt-1 robot-badges">
-            {% for badge in summary.robot_badges if badge.featured or not compact %}{{ robot_badge(badge) }}{% endfor %}
-            {% if compact %}
-            <button type="button" class="badge bg-light text-primary border" data-toggle="#robot-more-{{ team.id }}">More&hellip;</button>
-            {% endif %}
-        </div>
-        {% if compact %}
-        <div class="mt-1" id="robot-more-{{ team.id }}" hidden>
-            <div class="robot-badges">
-                {% for badge in summary.robot_badges if not badge.featured %}{{ robot_badge(badge) }}{% endfor %}
-            </div>
-        </div>
-        {% endif %}
+        {% for title, texts in said.items() %}{{ said_line(texts, title if title != 'Robot') }}{% endfor %}
         {% if robot.notes %}<small class="d-block mt-1">{{ icon('chat-left-text') }} {{ robot.notes }}</small>{% endif %}
     </div>
     {% endif %}
@@ -80,37 +82,44 @@
     {% endif %}
 {% endmacro %}
 
-{# Every team in the match side by side, with alliance totals #}
+{# A number over its bar, for the matchup below #}
+{% macro matchup_cell(cell, color, strong=false) %}
+    <td>
+        {% if cell.value is not none %}
+        <span class="{{ 'text-success fw-bold' if strong }}">{{ cell.value }}{{ cell.suffix }}</span>
+        <div class="prep-bar"><div class="prep-bar-fill bg-{{ color }}" style="width: {{ [cell.value / cell.max * 100, 100] | min }}%"></div></div>
+        {% endif %}
+    </td>
+{% endmacro %}
+
+{# Every team in the match, one block per alliance: the same measures as the
+   team card's bars, with the alliance's totals compared at the bottom #}
 {% macro matchup_table(matchup) %}
-<div class="card mb-2">
-    <div class="card-body p-0">
-        <table class="table table-sm mb-0 matchup-table">
-            <thead class="table-light">
-                <tr>
-                    <th>Team</th>
-                    {% for heading in matchup.columns %}<th>{{ heading }}</th>{% endfor %}
-                </tr>
-            </thead>
-            {% for alliance in matchup.alliances %}
-            <tbody class="matchup-{{ alliance.color }}">
-                {% for row in alliance.rows %}
-                <tr class="{{ 'matchup-us' if row.team.id == current_team.id }}">
-                    <td class="fw-bold text-nowrap">
-                        <a href="#team-{{ row.team.id }}">{{ row.team.number }}</a>{% if row.unreliable %}{{ icon('exclamation-triangle-fill', 'text-danger ms-1') }}{% endif %}
-                    </td>
-                    {% for cell in row.cells %}
-                    <td class="{{ 'text-success fw-bold' if cell.strong }}">{{ cell.value if cell.value is not none else '—' }}</td>
-                    {% endfor %}
-                </tr>
-                {% endfor %}
-                <tr class="matchup-total">
-                    <td>{{ alliance.name }}</td>
-                    {% for total in alliance.totals %}<td>{{ total if total is not none else '' }}</td>{% endfor %}
-                </tr>
-            </tbody>
+{% for alliance in matchup.alliances %}
+<div class="card mb-2 matchup-{{ alliance.color }}">
+    <table class="table table-sm mb-0 matchup-table">
+        <thead>
+            <tr>
+                <th class="text-{{ alliance.color }}">{{ alliance.name }}</th>
+                {% for heading in matchup.columns %}<th>{{ heading }}</th>{% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in alliance.rows %}
+            <tr class="{{ 'matchup-us' if row.team.id == current_team.id }}">
+                <td class="fw-bold text-nowrap">
+                    <a href="#team-{{ row.team.id }}">{{ row.team.number }}</a>{% if row.unreliable %}{{ icon('exclamation-triangle-fill', 'text-danger ms-1') }}{% endif %}
+                </td>
+                {% for cell in row.cells %}{{ matchup_cell(cell, cell.color, cell.strong) }}{% endfor %}
+            </tr>
             {% endfor %}
-        </table>
-    </div>
+            <tr class="matchup-total">
+                <td>Total</td>
+                {% for total in alliance.totals %}{{ matchup_cell(total, alliance.color) }}{% endfor %}
+            </tr>
+        </tbody>
+    </table>
 </div>
-<small class="text-muted d-block mb-3">Averages per match &middot; <span class="text-success fw-bold">green</span> = top quarter at this event &middot; {{ icon('exclamation-triangle-fill', 'text-danger') }} = problems in 1 of 4 matches or more &middot; tap a team for details</small>
+{% endfor %}
+<small class="text-muted d-block mb-3">Averages per match &middot; a full bar is the best at this event (totals: the stronger alliance) &middot; <span class="text-success fw-bold">green</span> = top quarter at this event &middot; {{ icon('exclamation-triangle-fill', 'text-danger') }} = problems in 1 of 4 matches or more &middot; tap a team for details</small>
 {% endmacro %}

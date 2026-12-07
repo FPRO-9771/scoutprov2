@@ -29,10 +29,20 @@ class TeamSummaryService:
             team.id: {
                 'stats': GameStatsService.team_summary(team, event, definition),
                 'robot': robot_data.get(team.id),
-                'robot_badges': badges(definition.ROBOT_SECTIONS, robot_data.get(team.id) or {}),
+                'said': TeamSummaryService._said(definition, robot_data.get(team.id) or {}),
             }
             for team in teams
         }
+
+    @staticmethod
+    def _said(definition, robot_data):
+        """What the team told us in the pit interview, filed under the summary bar
+        each answer belongs to: [(bar title, [answer, ...])], leftovers under 'Robot'."""
+        answers = {b['key']: b['text'] for b in badges(definition.ROBOT_SECTIONS, robot_data)}
+        lines = [(title, [answers.pop(key) for key in keys if key in answers])
+                 for title, _bar, _details, keys in definition.SUMMARY_BARS]
+        lines.append(('Robot', list(answers.values())))
+        return [(title, texts) for title, texts in lines if texts]
 
     @staticmethod
     def build_remote(league, team_number, event_key):

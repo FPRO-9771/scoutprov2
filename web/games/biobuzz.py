@@ -17,16 +17,16 @@ PROBLEMS = multi('problems', 'Problems',
 ROBOT_SECTIONS = [
     section(
         'Drive',
-        choice('drivetrain', 'Drivetrain', ['Swerve', 'Mecanum', 'Tank', 'Other'], short='', featured=True),
+        choice('drivetrain', 'Drivetrain', ['Swerve', 'Mecanum', 'Tank', 'Other'], short=''),
         rating('drive_speed', 'Speed', low='Slow', high='Very fast', short='Speed'),
     ),
     section(
         'Launching into a CELL',
         choice('launch_type', 'Launcher',
                [('none', "Can't launch"), 'Flywheel', 'Catapult', 'Other'],
-               short='Launcher', featured=True),
+               short='Launcher'),
         choice('launch_range', 'Where can they score from?',
-               ['Close', 'Mid', 'Anywhere'], show_if=CAN_LAUNCH, short='Range', featured=True),
+               ['Close', 'Mid', 'Anywhere'], show_if=CAN_LAUNCH, short='Range'),
         multi('aiming', 'Aiming',
               [('apriltags', 'AprilTags on CELLs'), ('odometry', 'Odometry'),
                ('manual', 'Manual')],
@@ -37,7 +37,7 @@ ROBOT_SECTIONS = [
         multi('pieces', 'Which pieces can they handle?',
               [('pollen', 'POLLEN (small)'), ('nectar', 'NECTAR (big)')], short='Handles'),
         choice('capacity', 'How many can they hold at once?',
-               [(str(n), str(n)) for n in range(5)], short='Holds', featured=True),
+               [(str(n), str(n)) for n in range(5)], short='Holds'),
         multi('pickup_sources', 'Where do they pick up from?',
               [('floor', 'Floor'), ('flower', 'Bottom of FLOWER'),
                ('garden', 'GARDEN'), ('loading_zone', 'LOADING ZONE')],
@@ -48,21 +48,21 @@ ROBOT_SECTIONS = [
         yesno('flower_top', 'Can place into the top of a FLOWER?', short='FLOWER top'),
         yesno('garden_push', 'Can push pieces into the GARDEN?', short='GARDEN push'),
         yesno('hive_guard', 'Has a guard so HIVE pieces don\'t land in the robot?',
-              help='Catching falling pieces is a penalty', short='HIVE guard', featured=True),
+              help='Catching falling pieces is a penalty', short='HIVE guard'),
     ),
     section(
         'Auto',
         multi('auto_start', 'Where can they start?', START_POSITIONS,
-              help='Tap all that apply', short='Auto start'),
-        yesno('auto_preloads', 'Scores preloaded pieces?', short='Auto preloads'),
-        counter('auto_tips', 'TIPs they say they can get', 9, short='Auto TIPs'),
-        yesno('auto_park', 'Parks in the LOADING ZONE?', short='Auto park'),
+              help='Tap all that apply', short='Start'),
+        yesno('auto_preloads', 'Scores preloaded pieces?', short='Preloads'),
+        counter('auto_tips', 'TIPs they say they can get', 9, short='TIPs'),
+        yesno('auto_park', 'Parks in the LOADING ZONE?', short='Park'),
     ),
     section(
         'Strategy',
         choice('role', 'Favorite role',
                ['Tipper', ('flower_closer', 'FLOWER closer'),
-                ('garden_support', 'GARDEN / support'), 'Defense'], short='Role', featured=True),
+                ('garden_support', 'GARDEN / support'), 'Defense'], short='Role'),
         text('notes', 'Notes (optional)'),
     ),
 ]
@@ -129,32 +129,41 @@ def counts_for_stats(row):
 
 METRICS = [
     stats.average('auto_cells', 'Auto CELLs', 'auton_preload_made', 'auton_extra_made',
-                  short='CELLs', color='warning', confidence=True),
-    stats.percent('auto_leave', 'LEAVE', 'auton_leave', short='Leave', color='info'),
-    stats.percent('auto_park', 'Auto park', 'auton_park', short='Park', color='info'),
-    stats.percent('auto_clean', 'Clean auto', 'auton_outcome', equals='clean',
-                  short='Clean', color='info'),
+                  short='CELLs', confidence=True),
+    stats.percent('auto_leave', 'LEAVE', 'auton_leave', short='Leave'),
+    stats.percent('auto_park', 'Auto park', 'auton_park', short='Park'),
+    stats.percent('auto_clean', 'Clean auto', 'auton_outcome', equals='clean', short='Clean'),
+    # From the scoring guide: PARK 5, LEAVE 3, and a 20-point TIP takes about 8 pieces
+    stats.points('auto_points', 'Auto points', {'auto_cells': 2.5, 'auto_park': 5, 'auto_leave': 3},
+                 suffix=' pts', color='info'),
     stats.average('teleop_cells', 'Teleop CELLs', 'teleop_cell_made',
-                  short='CELLs', color='warning', confidence=True),
+                  color='warning', confidence=True),
     stats.accuracy('teleop_accuracy', 'CELL accuracy', 'teleop_cell_made', 'teleop_cell_missed',
-                   short='Acc.', color='warning'),
-    stats.average('flower', 'FLOWER placed', 'teleop_flower_placed', short='Flower', color='info'),
-    stats.average('garden', 'GARDEN pushed', 'teleop_garden_pushed', short='Garden', color='info'),
+                   short='Accuracy'),
+    stats.average('flower', 'FLOWER placed', 'teleop_flower_placed', color='success'),
+    stats.average('garden', 'GARDEN pushed', 'teleop_garden_pushed', short='GARDEN pushed'),
     stats.percent('flower_pull', 'Pulled from FLOWER', 'teleop_flower_pulled',
-                  short='Pulls', color='info'),
-    stats.active_average('driving', 'Driving', 'teleop_driving', 5, short='Drive'),
-    stats.percent('end_park', 'End park', 'teleop_park', short='Park'),
-    stats.frequency('defense_freq', 'Defense played', 'teleop_defense',
-                    short='Def %', color='success'),
+                  short='Pulled from FLOWER'),
+    stats.active_average('driving', 'Driving', 'teleop_driving', 5, suffix='/5'),
+    stats.percent('end_park', 'End park', 'teleop_park'),
+    # Strength averaged over every match, so a robot that rarely defends scores low
+    stats.average('defense', 'Defense', 'teleop_defense', scale=3, suffix='/3',
+                  color='primary', additive=False),
+    stats.frequency('defense_freq', 'Defense played', 'teleop_defense', short='Played'),
     stats.active_average('defense_strength', 'Defense strength', 'teleop_defense', 3,
-                         short='Def str', color='success', confidence=True),
+                         short='Strength when played', suffix='/3', confidence=True),
 ]
 
-# Team card: bar groups, by metric key
-SUMMARY_GROUPS = [
-    ('Auto', ['auto_cells', 'auto_leave', 'auto_park', 'auto_clean']),
-    ('Teleop', ['teleop_cells', 'teleop_accuracy', 'flower', 'garden', 'flower_pull']),
-    ('Overall', ['driving', 'end_park', 'defense_freq', 'defense_strength']),
+# Team card: (title, metric drawn as the bar, metrics listed under it, pit
+# interview answers listed under those). No bar metric = lines of text only.
+SUMMARY_BARS = [
+    ('Auto', 'auto_points', ['auto_cells', 'auto_leave', 'auto_park', 'auto_clean'],
+     ['auto_start', 'auto_preloads', 'auto_tips', 'auto_park']),
+    ('Teleop CELLs', 'teleop_cells', ['teleop_accuracy'],
+     ['launch_type', 'launch_range', 'aiming', 'capacity', 'pieces', 'pickup_sources']),
+    ('FLOWER', 'flower', ['flower_pull', 'garden'], ['flower_top', 'garden_push']),
+    ('Defense', 'defense', ['defense_freq', 'defense_strength'], []),
+    ('Also', None, ['driving', 'end_park'], ['drivetrain', 'drive_speed', 'role', 'hive_guard']),
 ]
 
 # Analytics table: (metric key, column heading)
@@ -163,10 +172,10 @@ DASHBOARD_COLUMNS = [
     ('flower', 'Flwr'), ('garden', 'Gdn'), ('driving', 'Drv'), ('defense_strength', 'Def'),
 ]
 
-# Match prep: side-by-side alliance comparison
+# Match prep: side-by-side alliance comparison, the same four as the team card's bars
 PREP_COLUMNS = [
-    ('auto_cells', 'Auto'), ('teleop_cells', 'Tele'), ('teleop_accuracy', 'Acc%'),
-    ('flower', 'Flwr'), ('garden', 'Gdn'), ('defense_freq', 'Def%'),
+    ('auto_points', 'Auto'), ('teleop_cells', 'CELLs'), ('flower', 'FLOWER'),
+    ('defense', 'Defense'),
 ]
 
 # Team page match history

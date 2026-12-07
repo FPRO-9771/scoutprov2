@@ -27,7 +27,7 @@
         {% endif %}
     </div>
     <div class="card-body">
-        {{ team_summary(team, summaries.get(team.id, {}), compact=True) }}
+        {{ team_summary(team, summaries.get(team.id, {})) }}
     </div>
 </div>
 {% endmacro %}

@@ -17,7 +17,7 @@ by_name = pytest.mark.parametrize('definition', DEFINITIONS, ids=lambda d: d.NAM
 @by_name
 def test_definition_is_complete(definition):
     for part in ('NAME', 'ROBOT_SECTIONS', 'MATCH_TABS', 'PROBLEMS', 'counts_for_stats', 'METRICS',
-                 'SUMMARY_GROUPS', 'DASHBOARD_COLUMNS', 'PREP_COLUMNS', 'HISTORY_COLUMNS'):
+                 'SUMMARY_BARS', 'DASHBOARD_COLUMNS', 'PREP_COLUMNS', 'HISTORY_COLUMNS'):
         assert hasattr(definition, part), f'{definition.NAME} is missing {part}'
 
 
@@ -32,7 +32,7 @@ def test_field_keys_are_unique(definition):
 def test_columns_only_use_known_metrics(definition):
     metric_keys = {m['key'] for m in definition.METRICS}
     assert len(metric_keys) == len(definition.METRICS)
-    used = {key for _title, keys in definition.SUMMARY_GROUPS for key in keys}
+    used = {key for _title, bar, details, _said in definition.SUMMARY_BARS for key in [bar, *details] if key}
     used |= {key for key, _heading in definition.DASHBOARD_COLUMNS + definition.PREP_COLUMNS}
     assert used <= metric_keys
 
@@ -145,3 +145,34 @@ def test_pages_stay_within_the_query_budget(authed_client, seeded_app, fake_prov
         counted.clear()
         assert authed_client.get(url).status_code == 200, url
         assert len(counted) <= MAX_QUERIES, f'{url} ran {len(counted)} queries'
+
+
+# --- Team card bars ---
+
+@by_name
+def test_pit_answers_under_a_bar_are_real_fields_used_once(definition):
+    said = [key for _title, _bar, _details, keys in definition.SUMMARY_BARS for key in keys]
+    assert len(said) == len(set(said))
+    assert set(said) <= {f['key'] for f in fields_in(definition.ROBOT_SECTIONS)}
+
+
+def test_pit_answers_are_filed_under_their_bar(seeded_app):
+    from web.games import biobuzz
+    from web.services.team_summary_service import TeamSummaryService
+    said = dict(TeamSummaryService._said(biobuzz, {
+        'launch_type': 'flywheel', 'capacity': '4', 'flower_top': False, 'drivetrain': 'mecanum'}))
+    assert said == {'Teleop CELLs': ['Launcher: Flywheel', 'Holds: 4'],
+                    'FLOWER': ['No FLOWER top'], 'Also': ['Mecanum']}
+
+def test_points_add_up_counts_and_shares_of_percents():
+    from web.games import stats
+    metric = stats.points('pts', 'Points', {'cells': 2.5, 'park': 5, 'leave': 3})
+    scales = {'cells': None, 'park': 100, 'leave': 100}
+    assert stats.points_from(metric, {'cells': 2.0, 'park': 50, 'leave': 100}, scales) == 10.5
+    assert stats.points_from(metric, {'cells': None, 'park': None, 'leave': None}, scales) is None
+
+
+def test_biobuzz_defense_bar_counts_matches_without_defense():
+    from web.games import biobuzz
+    defense = next(m for m in biobuzz.METRICS if m['key'] == 'defense')
+    assert defense['per_team']([{'teleop_defense': 3}, {'teleop_defense': 0}, {}]) == 1.0

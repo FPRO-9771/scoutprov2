@@ -40,12 +40,13 @@ def confidence(values, scheduled_matches):
 
 
 def _metric(key, label, per_team, short=None, suffix='', scale=None,
-            color='primary', samples=None, confidence=False, additive=False):
+            color='primary', samples=None, confidence=False, additive=False, parts=None):
     """scale=None draws bars relative to the best team at the event; additive
     metrics can be summed across an alliance."""
     return {'key': key, 'label': label, 'short': short or label, 'suffix': suffix,
             'scale': scale, 'color': color, 'per_team': per_team,
-            'samples': samples, 'confidence': confidence, 'additive': additive}
+            'samples': samples, 'confidence': confidence, 'additive': additive,
+            'parts': parts}
 
 
 def average(key, label, *fields, **extra):
@@ -53,7 +54,7 @@ def average(key, label, *fields, **extra):
     def samples(rows):
         return [sum(_num(r, f) or 0 for f in fields) for r in rows]
     return _metric(key, label, lambda rows: _mean(samples(rows)), samples=samples,
-                   additive=True, **extra)
+                   **{'additive': True, **extra})
 
 
 def active_average(key, label, field, scale, **extra):
@@ -85,6 +86,23 @@ def accuracy(key, label, made, missed, **extra):
         hits = sum(_num(r, made) or 0 for r in rows)
         return _percent(hits, hits + sum(_num(r, missed) or 0 for r in rows))
     return _metric(key, label, per_team, suffix='%', scale=100, **extra)
+
+
+def points(key, label, parts, **extra):
+    """Points per match worked out from other metrics: `parts` is {metric key:
+    points each}. A percent counts as that share of its points. List it after
+    the metrics it uses."""
+    return _metric(key, label, lambda rows: None, parts=parts, additive=True, **extra)
+
+
+def points_from(metric, values, scales):
+    """A points metric's value for one team, from its other `values`.
+    `scales` is {metric key: scale}, e.g. 100 for a percent."""
+    parts = metric['parts']
+    if all(values[key] is None for key in parts):
+        return None
+    return round(sum(each * (values[key] or 0) / (scales[key] or 1)
+                     for key, each in parts.items()), 1)
 
 
 # --- Match history cells: label + function(row) -> display value ---

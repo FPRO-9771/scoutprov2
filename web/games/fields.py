@@ -202,6 +202,5 @@ def badges(sections, data):
     for field in fields_in(sections):
         described = describe(field, data.get(field['key'])) if _visible(field, data) else None
         if described:
-            result.append({'text': described[0], 'tone': described[1],
-                           'featured': field.get('featured', False)})
+            result.append({'key': field['key'], 'text': described[0], 'tone': described[1]})
     return result

@@ -13,11 +13,11 @@ PROBLEMS = None  # this game had no "problems" field
 ROBOT_SECTIONS = [
     section(
         'Robot build',
-        choice('drive_system', 'Drive system', ['Tank', 'Swerve'], short='', featured=True),
-        yesno('ground_intake', 'Ground intake?', short='Intake', featured=True),
-        choice('shooter_system', 'Shooter', ['Fixed', 'Turret'], short='', featured=True),
+        choice('drive_system', 'Drive system', ['Tank', 'Swerve'], short=''),
+        yesno('ground_intake', 'Ground intake?', short='Intake'),
+        choice('shooter_system', 'Shooter', ['Fixed', 'Turret'], short=''),
         choice('climb', 'Climb', [('none', 'None'), ('L1', 'L1'), ('L2', 'L2'), ('L3', 'L3')],
-               short='Climb', featured=True),
+               short='Climb'),
     ),
 ]
 
@@ -60,11 +60,12 @@ METRICS = [
                          short='Str.', color='success', confidence=True),
 ]
 
-# Team card: bar groups, by metric key
-SUMMARY_GROUPS = [
-    ('Auton', ['auto_fuel', 'auto_climb']),
-    ('Teleop', ['teleop_fuel', 'teleop_climb']),
-    ('Defense', ['defense_freq', 'defense_strength']),
+# Team card: (title, metric drawn as the bar, metrics listed under it, pit
+# interview answers listed under those)
+SUMMARY_BARS = [
+    ('Auton', 'auto_fuel', ['auto_climb'], []),
+    ('Teleop', 'teleop_fuel', ['teleop_climb'], ['ground_intake', 'shooter_system', 'climb']),
+    ('Defense', 'defense_strength', ['defense_freq'], ['drive_system']),
 ]
 
 # Analytics table: (metric key, column heading)

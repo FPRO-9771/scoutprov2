@@ -48,13 +48,19 @@ class GameStatsService:
             teams[team_id] = GameStatsService._team_stats(
                 rows, definition, scheduled[numbers.get(team_id)])
             teams[team_id]['reports'] = sum(len(r) for r in by_match.values())
+        scales = {m['key']: m['scale'] for m in definition.METRICS}
+        for m in definition.METRICS:
+            if m['parts']:  # points worked out from the metrics before it
+                for team in teams.values():
+                    team['values'][m['key']] = game_stats.points_from(m, team['values'], scales)
         best = {
             m['key']: max((t['values'][m['key']] or 0 for t in teams.values()), default=0)
             for m in definition.METRICS
         }
         strong_at = {m['key']: GameStatsService._strong_threshold(teams, m['key'])
                      for m in definition.METRICS}
-        return {'teams': teams, 'best': best, 'strong_at': strong_at}
+        return {'teams': teams, 'best': best, 'strong_at': strong_at,
+                'metrics': {m['key']: m for m in definition.METRICS}}
 
     @staticmethod
     def _strong_threshold(teams, key):
@@ -69,8 +75,11 @@ class GameStatsService:
         for key, _heading in columns:
             value = team_stats['values'][key] if team_stats else None
             threshold = stats['strong_at'][key]
+            metric = stats['metrics'][key]
             cells.append({
                 'value': value,
+                'suffix': metric['suffix'], 'color': metric['color'],
+                'max': metric['scale'] or stats['best'][key] or 1,  # what fills its bar
                 'confidence': team_stats['confidence'].get(key) if team_stats else None,
                 'strong': bool(value and threshold and value >= threshold),
             })
@@ -114,7 +123,7 @@ class GameStatsService:
     @staticmethod
     def _bar(metric, team, best):
         return {
-            'label': metric['short'], 'title': metric['label'],
+            'label': metric['short'],
             'value': team['values'][metric['key']],
             'max': metric['scale'] or best[metric['key']] or 1,
             'suffix': metric['suffix'], 'color': metric['color'],
@@ -122,12 +131,12 @@ class GameStatsService:
 
     @staticmethod
     def team_summary(team, event, definition):
-        """Bar groups and problem flags for one team card."""
+        """Bars (each with the numbers behind it) and problem flags for one team card."""
         stats = GameStatsService.event_stats(event, definition)
         team_stats = stats['teams'].get(team.id)
         if not team_stats or not team_stats['count']:
             return None
-        metrics = {m['key']: m for m in definition.METRICS}
+        metrics = stats['metrics']
 
         def bar(key):
             return GameStatsService._bar(metrics[key], team_stats, stats['best'])
@@ -135,8 +144,9 @@ class GameStatsService:
         return {
             'count': team_stats['count'],
             'reports': team_stats['reports'],
-            'groups': [{'title': title, 'bars': [bar(k) for k in keys]}
-                       for title, keys in definition.SUMMARY_GROUPS],
+            'bars': [{'title': title, 'bar': bar(key) if key else None,
+                      'details': [bar(k) for k in details]}
+                     for title, key, details, _said in definition.SUMMARY_BARS],
             'flags': team_stats['flags'],
         }
 
@@ -156,7 +166,7 @@ class GameStatsService:
     def matchup(event, definition, red_teams, blue_teams):
         """Side-by-side alliance comparison for match prep, in PREP_COLUMNS order."""
         stats = GameStatsService.event_stats(event, definition)
-        metrics = {m['key']: m for m in definition.METRICS}
+        metrics = stats['metrics']
         columns = definition.PREP_COLUMNS
 
         def alliance(name, color, teams):
@@ -172,11 +182,17 @@ class GameStatsService:
             for index, (key, _heading) in enumerate(columns):
                 values = [v for r in rows if (v := r['cells'][index]['value']) is not None]
                 additive = metrics[key]['additive'] and values
-                totals.append(round(sum(values), 1) if additive else None)
+                totals.append({'value': round(sum(values), 1) if additive else None,
+                               'suffix': metrics[key]['suffix']})
             return {'name': name, 'color': color, 'rows': rows, 'totals': totals}
 
+        alliances = [alliance('Red', 'danger', red_teams), alliance('Blue', 'primary', blue_teams)]
+        for index in range(len(columns)):  # each total's bar is drawn against the bigger one
+            totals = [a['totals'][index] for a in alliances]
+            biggest = max((t['value'] or 0 for t in totals), default=0)
+            for total in totals:
+                total['max'] = biggest or 1
         return {
             'columns': [heading for _key, heading in columns],
-            'alliances': [alliance('Red', 'danger', red_teams),
-                          alliance('Blue', 'primary', blue_teams)],
+            'alliances': alliances,
         }

@@ -1027,21 +1027,6 @@ tr[data-href] {
 }
 
 /* Team summary — horizontal bar metrics */
-.prep-label {
-    font-size: 0.72rem;
-    color: #6c757d;
-    min-width: 42px;
-    flex-shrink: 0;
-}
-
-.prep-value {
-    font-size: 0.72rem;
-    font-weight: 700;
-    min-width: 32px;
-    flex-shrink: 0;
-    text-align: right;
-}
-
 .prep-bar {
     height: 8px;
     background-color: #e9ecef;
@@ -1053,6 +1038,34 @@ tr[data-href] {
     height: 100%;
     border-radius: 4px;
     transition: width 0.25s ease;
+}
+
+/* Team summary: a bar with its title and value above and the numbers behind it below */
+.summary-bar {
+    margin-bottom: 0.6rem;
+    break-inside: avoid;
+}
+
+.summary-bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+}
+
+.summary-bar .prep-bar {
+    height: 12px;
+    border-radius: 6px;
+}
+
+.summary-bar-details {
+    display: block;
+    color: #6c757d;
+    margin-top: 0.15rem;
+}
+
+.summary-said {
+    display: block;
+    margin-top: 0.1rem;
 }
 
 /* Compact ranks table in team summary */
@@ -1298,44 +1311,45 @@ tr[data-href] {
     min-height: 44px;
 }
 
-.robot-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-}
-
-.robot-badges .badge {
-    white-space: normal;
-    text-align: left;
-}
-
-/* ─── Match prep: alliance comparison ─── */
+/* ─── Match prep: alliance comparison, one block per alliance ─── */
 .matchup-table {
     font-size: 0.85rem;
-    text-align: right;
+    table-layout: fixed;  /* so the two blocks' columns line up */
+}
+
+.matchup-table th,
+.matchup-table td {
+    padding: 0.4rem 0.5rem;
+    vertical-align: bottom;
 }
 
 .matchup-table th:first-child,
 .matchup-table td:first-child {
-    text-align: left;
-    padding-left: 0.75rem;
+    width: 24%;
+    padding-left: 0.9rem;
+    vertical-align: middle;
 }
 
-.matchup-table th:last-child,
-.matchup-table td:last-child {
-    padding-right: 0.75rem;
+.matchup-table thead th:first-child {
+    font-size: 0.95rem;
 }
 
 .matchup-table a {
     color: inherit;
 }
 
-.matchup-danger td:first-child { box-shadow: inset 4px 0 0 var(--danger); }
-.matchup-primary td:first-child { box-shadow: inset 4px 0 0 var(--primary); }
+.matchup-table .prep-bar {
+    height: 6px;
+    margin-top: 0.15rem;
+}
+
+.matchup-danger { box-shadow: inset 5px 0 0 var(--danger), var(--shadow); }
+.matchup-primary { box-shadow: inset 5px 0 0 var(--primary), var(--shadow); }
+.matchup-primary { margin-top: 1rem; }
 
 .matchup-total td {
     font-weight: 800;
-    border-bottom-width: 2px;
+    border-bottom: 0;
 }
 
 .matchup-danger .matchup-total td { color: var(--danger); background-color: rgba(var(--danger-rgb), 0.08); }
@@ -1495,4 +1509,14 @@ tr[data-href] {
 
 @keyframes shell-in {
     from { opacity: 0; }
+}
+
+
+/* ─── Print: match prep on paper ─── */
+@media print {
+    .navbar, .footer, .btn, .alert, .status-note, .page-header a { display: none; }
+    body, .card { background: #fff; box-shadow: none; }
+    main { padding: 0; }
+    .card { break-inside: avoid; }
+    .prep-bar, .prep-bar-fill, .matchup-table td { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
