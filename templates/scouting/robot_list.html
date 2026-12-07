@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/ui.html" import page_header, empty_state, team_label %}
+{% from "components/waiting.html" import not_sent_mark %}
 {% block title %}Scout a Robot — ScoutPro{% endblock %}
 
 {% block content %}
@@ -18,7 +19,10 @@
     <a href="{{ url_for('scouting.robot_form', team=team.number) }}"
        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
         <div>{{ team_label(team) }}</div>
-        <span class="scout-status scout-status-{{ 'done' if scouted.get(team.id) else 'none' }}"></span>
+        <span class="d-flex align-items-center gap-2">
+            {{ not_sent_mark(url_for('scouting.robot_save', team_number=team.number)) }}
+            <span class="scout-status scout-status-{{ 'done' if scouted.get(team.id) else 'none' }}"></span>
+        </span>
     </a>
     {% endfor %}
 </div>

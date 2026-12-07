@@ -231,6 +231,20 @@ def test_pages_ask_for_the_scouting_pages_to_be_kept(authed_client):
     assert 'data-keep-pages' not in authed_client.get('/offline').get_data(as_text=True)
 
 
+def test_header_badge_and_list_for_reports_not_sent_yet(authed_client):
+    """A mentor checks a phone by its header: the badge is there only while reports are."""
+    page = authed_client.get('/home').get_data(as_text=True)
+    assert 'id="outbox-badge" hidden' in page and 'data-open-dialog="#outbox-dialog"' in page
+    assert 'id="outbox-dialog"' in page and 'data-outbox-send' in page
+    offline = authed_client.get('/offline').get_data(as_text=True)
+    assert 'id="outbox-badge"' not in offline and 'id="outbox-dialog"' in offline   # outbox.js needs the dialog
+
+
+def test_lists_can_mark_robots_whose_reports_are_not_sent_yet(authed_client):
+    assert 'data-outbox-mark="/scout/robot/1234" hidden' in authed_client.get('/scout/robots').get_data(as_text=True)
+    assert 'data-outbox-mark="" hidden' in authed_client.get('/scout/matches').get_data(as_text=True)
+
+
 def test_service_worker_keeps_one_copy_of_the_match_form(authed_client):
     worker = authed_client.get('/sw.js').get_data(as_text=True)
     assert "ANY_ROBOT_PAGES = ['/scout/match-form', '/scout/robot-form']" in worker

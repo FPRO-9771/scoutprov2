@@ -96,12 +96,43 @@
 
 {# ─── Saved scouting reports (static/js/outbox.js) ───
    A report is saved on the phone the moment the scout taps Save, then sent in
-   the background. These only appear when one hasn't gone through: {n} is how
-   many, {who} lists them, {name} is the scout who saved them. #}
+   the background. While any are still on the phone, the header shows a badge
+   with how many; tapping it lists them. No badge means everything has been
+   sent, which is what a mentor checks before a phone leaves the venue. #}
+{% macro outbox_badge() %}
+<button type="button" class="badge outbox-badge" id="outbox-badge" hidden
+        data-open-dialog="#outbox-dialog" aria-label="Reports not sent yet">
+    <span class="spinner"></span><span data-outbox-count></span>
+</button>
+{% endmacro %}
+
+{# "Not sent yet" on a robot in a list. `address` is where its report is saved;
+   leave it out when a script fills it in (data-outbox-mark). #}
+{% macro not_sent_mark(address='') %}
+<span class="badge bg-warning text-dark" data-outbox-mark="{{ address }}" hidden>Not sent yet</span>
+{% endmacro %}
+
+{# The list behind the badge, and the lines for when someone has to act: {n} is
+   how many, {who} lists them, {name} is the scout who saved them. #}
 {% macro outbox_notes() %}
+<dialog class="dialog" id="outbox-dialog"
+        data-one="1 report on this phone" data-many="{n} reports on this phone"
+        data-mine="{time}" data-other-scout="{time} · {name}" data-rejected="{time} · show a mentor">
+    <h5 data-outbox-title></h5>
+    <p class="text-muted small">Not sent yet. They send by themselves while ScoutPro is open and there is signal.</p>
+    <div class="list-group mb-3" data-outbox-list></div>
+    <template id="outbox-row">
+        <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <span class="fw-bold" data-fill="{label}"></span>
+            <span class="text-muted small text-nowrap" data-fill="{note}"></span>
+        </div>
+    </template>
+    <div class="d-flex gap-2 justify-content-center">
+        <button type="button" class="btn btn-outline-secondary" data-close-dialog>Close</button>
+        <button type="button" class="btn btn-primary" data-outbox-send>Send now</button>
+    </div>
+</dialog>
 <div class="alert alert-warning" id="outbox-waiting" role="status" hidden
-     data-one="1 report is waiting for signal. It will send by itself — just keep ScoutPro open."
-     data-many="{n} reports are waiting for signal. They will send by themselves — just keep ScoutPro open."
      data-signed-out="Sign in again and your {n} saved report(s) will send."
      data-other-scout="{n} report(s) saved by {name} are still on this phone. They will send when {name} signs in here.">
     {{ icon('cloud-upload') }}

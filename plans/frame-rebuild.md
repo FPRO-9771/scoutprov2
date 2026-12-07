@@ -5,8 +5,8 @@ Branch: `frame-rebuild`. Separate from the multi-league plan in `README.md` (tha
 ## Where this stands (2026-12-06) — start here
 
 **Built, not released.** All phases are on `frame-rebuild`: 1, 2, 3a and 4 are
-3b are committed and `main` is merged in; 3c (robot scouting, 2026-12-06) is in
-the working tree. 239 tests passing, no database migrations.
+3b and 3c are committed, and `main` has been fast-forwarded to it locally (not
+pushed). The header badge for unsent reports (2026-12-06) is in the working tree. 239 tests passing, no database migrations.
 
 The coach wants this released before the next event (about 2026-12-12), together
 with a fix for FTC live data: see `06-ftc-live-data.md`. Pellston (2026-12-05)
@@ -196,11 +196,13 @@ before an event.
    onto the page, and every 15 seconds. The save routes answer these with a
    status code instead of a redirect (`X-Outbox` header). Saves are upserts on
    match + team + scout, so a retry can't duplicate.
-2. **Quiet by default.** No counter. A scout sees a line only when a report is
-   still unsent after 10 seconds ("1 report is waiting for signal. It will send
-   by itself — just keep ScoutPro open."), when they need to sign in again, or
-   when another scout's reports are on the phone. A report the server refuses
-   (e.g. a deleted match) stays on the phone with "show this to a mentor".
+2. **A badge in the header while anything is unsent.** A spinner and a count,
+   next to the team name; no badge means everything on this phone has been sent,
+   which is what a mentor checks before a phone leaves. Tapping it lists the
+   reports and offers Send now. Robots whose reports are still on the phone are
+   marked "Not sent yet" in the robot list and a match's teams. A full line
+   appears only when someone must act: sign in again, another scout's reports
+   are on the phone, or the server refused one ("show this to a mentor").
 3. **Drafts** (`scout-fields.js`). The form is copied to the phone on every tap,
    so a reload or a wrong Back doesn't lose the counting. A report still in the
    outbox reopens in the form as it was saved.
@@ -308,7 +310,7 @@ One vocabulary, used everywhere. Short, friendly, no jargon ("signal", not
 | Loading, 4–12s | Sweating robot + "Loading… " and a robotics pun about the slow signal |
 | Loading, > 12s | "Not broken, just slow, like an old tank drive." (the ending varies) + Try again |
 | Saved | "Saved ✓" (fades). Sending is silent |
-| Still unsent after 10s | "1 report is waiting for signal. It will send by itself — just keep ScoutPro open." |
+| Not sent yet | Header badge: spinner and how many. Tap: the list, "They send by themselves while ScoutPro is open and there is signal." |
 | Refused by the server | "Couldn't send: Team 123 in match 4. Nothing you did wrong — please show this to a mentor." |
 | No signal, no saved copy | Sweating robot: "No signal right now. Nothing is broken, and anything you saved is safe on this phone." |
 | Fresh data | "Match schedule updated just now" / "… 3 min ago" (small, under the banners) |

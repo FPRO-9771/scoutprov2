@@ -8,16 +8,21 @@
 // Sending the same report twice is harmless: the server keeps one report per
 // scout, robot and match, and the later one replaces the earlier.
 //
+// While any report is still on the phone the header shows a badge with how many
+// (no badge = everything sent); tapping it lists them. A robot whose report is
+// waiting is marked in the lists: <span data-outbox-mark="/address/it/saves/to">.
+//
 // Reports live in localStorage under 'scoutpro.outbox' as a list of:
 //   { url, body, label, userId, userName, eventId, savedAt, rejected }
 ScoutPro.outbox = (() => {
     const STORE = 'scoutpro.outbox';
-    const WAIT_BEFORE_MENTIONING = 10000;   // ms: don't bother the scout with normal sends
     const RETRY_EVERY = 15000;
     const SEND_TIMEOUT = 20000;
     const HEAD_START = 1500;                // ms a save gets to arrive before moving on
 
     const me = document.body.dataset.userId;        // empty when signed out and on the offline page
+    const badge = document.getElementById('outbox-badge');      // not on the offline page
+    const dialog = document.getElementById('outbox-dialog');
     const waitingNote = document.getElementById('outbox-waiting');
     const rejectedNote = document.getElementById('outbox-rejected');
     let sending = false;
@@ -108,21 +113,45 @@ ScoutPro.outbox = (() => {
         note.hidden = false;
     }
 
+    // "Not sent yet" on the robots in a list whose reports are still here
+    function mark(root = document) {
+        root.querySelectorAll('[data-outbox-mark]').forEach(el => { el.hidden = !waitingFor(el.dataset.outboxMark); });
+    }
+
+    function list(reports) {
+        const rowTemplate = document.getElementById('outbox-row');
+        dialog.querySelector('[data-outbox-title]').textContent = reports.length === 1
+            ? dialog.dataset.one : dialog.dataset.many.replace('{n}', reports.length);
+        dialog.querySelector('[data-outbox-list]').replaceChildren(...reports.map(report => {
+            const row = rowTemplate.content.firstElementChild.cloneNode(true);
+            const time = new Date(report.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            let note = dialog.dataset.mine;
+            if (report.rejected) note = dialog.dataset.rejected;
+            else if (report.userId !== me) note = dialog.dataset.otherScout;
+            ScoutPro.fill(row, { label: report.label, note: ScoutPro.fillText(note, { time, name: report.userName }) });
+            return row;
+        }));
+    }
+
     function render() {
         const reports = read();
         const rejected = reports.filter(r => r.rejected);
         const waiting = reports.filter(r => !r.rejected);
         const mine = waiting.filter(r => r.userId === me);
         const others = waiting.filter(r => r.userId !== me);
-        const overdue = mine.filter(r => Date.now() - r.savedAt > WAIT_BEFORE_MENTIONING);
 
+        if (badge) {
+            badge.hidden = !reports.length;
+            badge.querySelector('[data-outbox-count]').textContent = reports.length;
+            if (reports.length) list(reports);
+            else if (dialog.open) dialog.close();
+        }
+        mark();
+
+        // Lines only for when someone has to do something
         waitingNote.hidden = true;
         if (signedOut && mine.length) {
             show(waitingNote, waitingNote.dataset.signedOut.replace('{n}', mine.length));
-        } else if (overdue.length) {
-            show(waitingNote, mine.length === 1
-                ? waitingNote.dataset.one
-                : waitingNote.dataset.many.replace('{n}', mine.length));
         } else if (others.length && me) {
             show(waitingNote, waitingNote.dataset.otherScout
                 .replace('{n}', others.length).replaceAll('{name}', others[0].userName));
@@ -158,6 +187,8 @@ ScoutPro.outbox = (() => {
         window.location.href = form.dataset.next;
     });
 
+    dialog.querySelector('[data-outbox-send]').addEventListener('click', flush);
+
     rejectedNote.querySelector('[data-outbox-discard]').addEventListener('click', () => {
         write(read().filter(r => !r.rejected));
         render();
@@ -168,8 +199,7 @@ ScoutPro.outbox = (() => {
     window.addEventListener('pageshow', flush);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
     setInterval(() => { if (read().length) flush(); else render(); }, RETRY_EVERY);
-    setTimeout(render, WAIT_BEFORE_MENTIONING + 500);
     render();
 
-    return { waitingFor, flush };
+    return { waitingFor, flush, mark };
 })();

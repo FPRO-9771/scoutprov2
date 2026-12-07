@@ -152,6 +152,35 @@ button, input, select, textarea {
     font-size: 0.8rem;
 }
 
+/* The header never wraps or scrolls on a narrow phone: a long name is cut short */
+.navbar .brand-logo { flex-shrink: 0; }
+.nav-actions { min-width: 0; }
+.nav-actions > * { flex-shrink: 0; }
+.nav-actions > .nav-user {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Reports saved on this phone and not sent yet (static/js/outbox.js) */
+.badge.outbox-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3em 0.6em;
+    font-size: 0.8rem;
+    border: 0;
+    cursor: pointer;
+    background: #f5c451;        /* brighter than --warning: it has to show on the purple header */
+    color: var(--primary);
+}
+.outbox-badge .spinner {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
 /* ═══ 4. Components ═══ */
 
 /* ─── Button ───

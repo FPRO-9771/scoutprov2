@@ -22,6 +22,8 @@
         ScoutPro.fill(row, { team, name: names[team], count });
         row.querySelectorAll('[data-role]').forEach(badge => { badge.hidden = badge.dataset.role !== priority[team]; });
         row.querySelector('[data-scouted]').hidden = !count;
+        row.querySelector('[data-outbox-mark]').dataset.outboxMark = `/scout/match/${match.match}/team/${team}`;
+        ScoutPro.outbox.mark(row);
         return row;
     }
 

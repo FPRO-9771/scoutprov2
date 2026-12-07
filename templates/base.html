@@ -1,4 +1,4 @@
-{% from "components/waiting.html" import boot_splash, busy_indicator, outbox_notes, saved_copy_note, toast %}
+{% from "components/waiting.html" import boot_splash, busy_indicator, outbox_badge, outbox_notes, saved_copy_note, toast %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,15 +42,16 @@
             <div class="container">
                 <a class="brand-logo" href="{{ url_for('main.home') }}">ScoutPro</a>
 
-                <div class="d-flex align-items-center ms-auto gap-2">
+                <div class="nav-actions d-flex align-items-center ms-auto gap-2">
                     {% block nav_actions %}
                     {% if session.get('user_id') %}
+                        {{ outbox_badge() }}
                         {% if current_team %}
                         <a href="{{ url_for('main.switch_team') }}" class="badge bg-light text-decoration-none" title="Switch team">
                             {{ current_team.name }}
                         </a>
                         {% endif %}
-                        <span class="navbar-text">{{ icon('person-fill') }} {{ session.get('username', '') }}</span>
+                        <span class="navbar-text nav-user">{{ icon('person-fill') }} {{ session.get('username', '') }}</span>
                         {% if session.get('event_name') %}
                             <span class="navbar-text me-2 d-none d-sm-inline">
                                 {{ icon('geo-alt-fill') }} {{ session.get('event_name', '') }}

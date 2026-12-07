@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "components/ui.html" import page_header, empty_state, team_label %}
 {% from "_priority.html" import match_priority_class, next_match_banner %}
-{% from "components/waiting.html" import freshness %}
+{% from "components/waiting.html" import freshness, not_sent_mark %}
 {% block title %}Scout a Match — ScoutPro{% endblock %}
 
 {# One page for picking a match and then a robot. Every match carries its teams,
@@ -67,7 +67,10 @@
                 <span class="priority-badge priority-badge-opp" title="Future opponent" data-role="O" hidden>O</span>
                 <span class="text-muted ms-2" data-fill="{name}"></span>
             </div>
-            <span class="badge bg-success" data-fill="{count}x" data-scouted hidden></span>
+            <span class="d-flex align-items-center gap-2">
+                {{ not_sent_mark() }}
+                <span class="badge bg-success" data-fill="{count}x" data-scouted hidden></span>
+            </span>
         </a>
     </template>
 </div>
