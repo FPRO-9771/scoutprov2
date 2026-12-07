@@ -2,10 +2,10 @@
 
 **Current work (2026-12-06), both due before the next event (about 2026-12-12):**
 
-1. [Frame rebuild](frame-rebuild.md) — all phases built and merged to `main`
-   (2026-12-07). Its "Where this stands" section has what is left to check.
+1. [Frame rebuild](frame-rebuild.md) — all phases built, merged to `main` and
+   released (2026-12-07). Its "Where this stands" section has what is left to check.
 2. [FTC live data](06-ftc-live-data.md) — match schedule and rankings did not
-   come through at Pellston. Cause found and fix built, on `main` (2026-12-07). Needs the FIRST API token set on the live site.
+   come through at Pellston. Cause found, fix built and released (2026-12-07).
 
 The rest of this file is the earlier multi-league plan, which is done.
 

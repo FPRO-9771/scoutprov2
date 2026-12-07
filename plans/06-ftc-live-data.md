@@ -1,7 +1,9 @@
 # FTC live data (match schedule and rankings)
 
-**Status:** cause found and fix built (2026-12-06), merged to `main` 2026-12-07. To go live it needs `FTC_API_USERNAME` and `FTC_API_TOKEN` set on the
-live site; without them the app behaves as before (FTCScout alone).
+**Status:** released 2026-12-07 (Cloud Run revision `scoutpro-00006-nwt`), with
+`FTC_API_USERNAME` and `FTC_API_TOKEN` set on the live site. Checked in a browser
+against the live Pellston data: ranks show on team pages, and the schedule sync
+attached FIRST's match keys to the 47 hand-entered matches without changing them.
 **Deadline:** before the next event, about 2026-12-12.
 
 ## What happened at Pellston (found 2026-12-06)
@@ -34,8 +36,10 @@ live site; without them the app behaves as before (FTCScout alone).
 
 ## Still open
 
-- Set the token on the live site and release (not during an event).
-- FPROTO is on neither Michigan championship's team list yet (checked 2026-12-06).
+- Next event is Midland, `2026:USMINWCMP` (2026-12-10 to 12). FPROTO was not on
+  its team list on 2026-12-07, though FIRST's advancement list for Pellston has
+  it advancing there (slot 6). Once listed: Admin → Data Sync with that key.
+- A team's rank list shows "#?" for an event that hasn't started.
 - An "updated … ago" label on rankings, like the schedule has.
 - A way to paste in a schedule by hand if no source has it.
 

@@ -4,7 +4,7 @@ Branch: `frame-rebuild`. Separate from the multi-league plan in `README.md` (tha
 
 ## Where this stands (2026-12-06) — start here
 
-**Built, not released.** All phases are on `frame-rebuild`: 1, 2, 3a and 4 are
+**Released 2026-12-07** (Cloud Run revision `scoutpro-00006-nwt`, live database copied first to `backups/` in its bucket; desktop Chrome smoke test only, the phone checks below are still to do). All phases are on `frame-rebuild`: 1, 2, 3a and 4 are
 3b, 3c and the header badge for unsent reports are on `main` (pushed 2026-12-07). 239 tests passing, no database migrations.
 
 The coach wants this released before the next event (about 2026-12-12), together
