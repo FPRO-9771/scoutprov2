@@ -40,10 +40,31 @@ document.querySelectorAll('.next-tab-btn').forEach(btn => {
 // The form is copied to this phone on every tap, so a reload, a wrong Back or a
 // closed tab doesn't cost two minutes of counting. If this robot's report is
 // still in the outbox (saved, not yet sent), the form opens showing that.
+//
+// The match form is one page the phone keeps for every robot in every match.
+// Its address says which (?match=<id>&number=<match number>&team=<team number>),
+// and the form's {patterns} are completed from that before anything else.
 (() => {
     const form = document.querySelector('form[data-outbox]');
     if (!form) return;
-    const draftKey = `scoutpro.draft:${window.location.pathname}`;
+
+    const anyRobot = 'address' in form.dataset;
+    if (anyRobot) {
+        const asked = Object.fromEntries(new URLSearchParams(window.location.search));
+        if (![asked.match, asked.number, asked.team].every(value => /^\d+$/.test(value))) {
+            window.location.replace(document.querySelector('.back-btn').href);
+            return;
+        }
+        form.action = ScoutPro.fillText(form.dataset.address, asked);
+        form.dataset.outbox = ScoutPro.fillText(form.dataset.outbox, asked);
+        form.dataset.next = ScoutPro.fillText(form.dataset.next, asked);
+        document.querySelector('.back-btn').href = form.dataset.next;
+        ScoutPro.fill(document, asked);
+    }
+
+    const address = new URL(form.action).pathname;     // where this report is saved
+    const draftKey = `scoutpro.draft:${address}`;
+    let touched = false;
 
     function fill(values) {
         form.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
@@ -61,11 +82,23 @@ document.querySelectorAll('.next-tab-btn').forEach(btn => {
         refreshConditionalFields();
     }
 
-    const waiting = ScoutPro.outbox.waitingFor(window.location.pathname);
+    const waiting = ScoutPro.outbox.waitingFor(address);
     const draft = localStorage.getItem(draftKey);
-    if (draft || waiting) fill(new URLSearchParams(draft || waiting.body));
+    if (draft || waiting) {
+        fill(new URLSearchParams(draft || waiting.body));
+    } else if (anyRobot) {
+        // Nothing on this phone: if the scout reported on this robot before and
+        // there is signal, show that, unless they have already started tapping
+        fetch(`${address}/report`)
+            .then(response => response.json())
+            .then(report => { if (report.body && !touched) fill(new URLSearchParams(report.body)); })
+            .catch(() => {});
+    }
 
-    const keep = () => localStorage.setItem(draftKey, new URLSearchParams(new FormData(form)).toString());
+    const keep = () => {
+        touched = true;
+        localStorage.setItem(draftKey, new URLSearchParams(new FormData(form)).toString());
+    };
     form.addEventListener('change', keep);
     form.addEventListener('click', event => { if (event.target.closest('.counter-btn')) keep(); });
     form.addEventListener('input', keep);

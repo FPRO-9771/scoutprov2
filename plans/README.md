@@ -2,8 +2,9 @@
 
 **Current work (2026-12-06), both due before the next event (about 2026-12-12):**
 
-1. [Frame rebuild](frame-rebuild.md) — built on the `frame-rebuild` branch, not
-   yet merged or released. Its "Where this stands" section has the release steps.
+1. [Frame rebuild](frame-rebuild.md) — all phases built on the `frame-rebuild`
+   branch (`main` merged in), not yet released. Its "Where this stands" section
+   has the release steps.
 2. [FTC live data](06-ftc-live-data.md) — match schedule and rankings did not
    come through at Pellston. Not started.
 

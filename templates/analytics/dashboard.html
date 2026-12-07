@@ -60,7 +60,7 @@
                     </div>
                     <div class="d-flex flex-wrap gap-1">
                         {% for team in item.unscouted_teams %}
-                        <a href="{{ url_for('scouting.match_input', match_id=item.match.id, team_number=team.number) }}"
+                        <a href="{{ url_for('scouting.match_form', match=item.match.id, number=item.match.number, team=team.number) }}"
                            class="btn btn-sm btn-outline-secondary">
                             {{ team.number }}
                         </a>

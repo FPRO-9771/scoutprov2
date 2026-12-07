@@ -1,3 +1,5 @@
+from urllib.parse import parse_qs
+
 import pytest
 
 from web.extensions import db
@@ -232,7 +234,7 @@ def test_biobuzz_match_form_round_trip(biobuzz_client, seeded_app):
     with seeded_app.app_context():
         match_id = Match.query.first().id
     url = f'/scout/match/{match_id}/team/1234'
-    resp = biobuzz_client.get(url)
+    resp = biobuzz_client.get('/scout/match-form')
     assert resp.status_code == 200
     assert b'CELL launches' in resp.data
 
@@ -251,7 +253,10 @@ def test_biobuzz_match_form_round_trip(biobuzz_client, seeded_app):
     assert data['teleop_driving'] is None  # out of range
     assert data['teleop_flower_placed'] == 0
     assert data['problems'] == ['tipped']
-    assert biobuzz_client.get(url).status_code == 200
+    # ...and the form gets it back as it would submit it
+    report = parse_qs(biobuzz_client.get(f'{url}/report').get_json()['body'])
+    assert report['auton_leave'] == ['yes'] and report['teleop_cell_made'] == ['12']
+    assert report['problems'] == ['tipped'] and 'teleop_driving' not in report
 
 
 def _scout_biobuzz_match(client, app, team_number, **data):

@@ -1,13 +1,20 @@
 {# Shared page furniture. Pages use these instead of writing their own markup. #}
 
-{% macro page_header(title, back=None, subtitle=None) %}
+{# fill=true: the title and subtitle are patterns like 'Match {number}' that a
+   script completes with ScoutPro.fill(), on pages the phone keeps for any match. #}
+{% macro page_header(title, back=None, subtitle=None, fill=false) %}
 <div class="page-header">
     {% if back %}
     <a href="{{ back }}" class="back-btn btn" aria-label="Back">{{ icon('arrow-left') }}</a>
     {% endif %}
     <div>
+        {% if fill %}
+        <h2 data-fill="{{ title }}"></h2>
+        <small class="text-muted" data-fill="{{ subtitle or '' }}"></small>
+        {% else %}
         <h2>{{ title }}</h2>
         {% if subtitle %}<small class="text-muted">{{ subtitle }}</small>{% endif %}
+        {% endif %}
     </div>
 </div>
 {% endmacro %}

@@ -1,5 +1,5 @@
 // Shared behaviour for every page. outbox.js and the page-specific scripts
-// (scout-fields.js, remote-summary.js) build on the ScoutPro object defined here.
+// (scout-fields.js, match-picker.js, remote-summary.js) build on the ScoutPro object defined here.
 const ScoutPro = {};
 
 // --- Waiting ---------------------------------------------------------------
@@ -63,6 +63,8 @@ document.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
     if (link.target === '_blank' || link.hasAttribute('download')) return;
     if (link.origin !== window.location.origin) return;
+    // Another place on this page (e.g. the match list showing one match): nothing loads
+    if (link.hash && link.pathname === window.location.pathname && link.search === window.location.search) return;
     if (link.getAttribute('href').startsWith('#')) return;
     ScoutPro.busy.start('load', link.href);
 });
@@ -123,6 +125,16 @@ ScoutPro.escapeHtml = value => {
     const div = document.createElement('div');
     div.textContent = value == null ? '' : String(value);
     return div.innerHTML;
+};
+
+// Pages the phone keeps for any match are written with patterns like
+// data-fill="Match {number}"; fill() completes them once the script knows which.
+ScoutPro.fillText = (pattern, values) => pattern.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
+
+ScoutPro.fill = (root, values) => {
+    root.querySelectorAll('[data-fill]').forEach(el => {
+        el.textContent = ScoutPro.fillText(el.dataset.fill, values);
+    });
 };
 
 // --- Times -----------------------------------------------------------------
@@ -222,8 +234,16 @@ window.addEventListener('pageshow', () => {
 // --- Slow or missing signal ------------------------------------------------
 // The service worker (templates/sw.js) keeps static files and visited pages on
 // the phone. When it had to show a saved copy, it marks <body data-saved-at>.
+// <body data-keep-pages> lists the pages it should have ready before the signal
+// goes: the match list and the match form, enough to scout any match.
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
+    const keep = document.body.dataset.keepPages;
+    if (keep) {
+        navigator.serviceWorker.ready.then(registration => {
+            registration.active.postMessage({ keep: keep.split(' ') });
+        });
+    }
 }
 
 (() => {

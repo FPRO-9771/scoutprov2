@@ -37,14 +37,22 @@ class OutcomeService:
         ).first()
 
     @staticmethod
-    def get_match_scout_counts(match_id):
+    def get_event_scout_counts(event_id):
+        """How many scouts have reported on each robot in each match of an event:
+        {match_id: {team_number: count}}, in one query."""
+        from web.models.team import Team
         rows = (
-            db.session.query(Outcome.team_id, func.count(Outcome.id))
-            .filter(Outcome.match_id == match_id)
-            .group_by(Outcome.team_id)
+            db.session.query(Outcome.match_id, Team.number, func.count(Outcome.id))
+            .join(Match, Match.id == Outcome.match_id)
+            .join(Team, Team.id == Outcome.team_id)
+            .filter(Match.event_id == event_id)
+            .group_by(Outcome.match_id, Team.number)
             .all()
         )
-        return {team_id: count for team_id, count in rows}
+        counts = {}
+        for match_id, team_number, count in rows:
+            counts.setdefault(match_id, {})[team_number] = count
+        return counts
 
     @staticmethod
     def get_event_scout_leaderboard(event_id):

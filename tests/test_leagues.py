@@ -156,7 +156,7 @@ def test_other_league_match_is_404(ftc_client, two_leagues):
 
 
 def test_match_teams_resolve_in_league(ftc_client, two_leagues):
-    resp = ftc_client.get(f"/scout/match/{two_leagues['ftc_match']}")
+    resp = ftc_client.get('/scout/matches')
     assert resp.status_code == 200
     assert b'FTC Bot' in resp.data
     assert b'FRC Bot' not in resp.data

@@ -91,6 +91,22 @@ def parse_form(fields, form):
     return {f['key']: parse_field(f, form) for f in fields}
 
 
+def form_values(fields, data):
+    """A stored report as the (name, value) pairs its form would submit: the
+    reverse of parse_form, so a script can put an earlier report back into a form."""
+    pairs = []
+    for field in fields:
+        key, value = field['key'], data.get(field['key'])
+        if field['type'] == 'multi':
+            pairs += [(key, v) for v in value or []]
+        elif field['type'] == 'yesno':
+            if value is not None:
+                pairs.append((key, 'yes' if value else 'no'))
+        elif value is not None:
+            pairs.append((key, str(value)))
+    return pairs
+
+
 def section(title, *fields):
     return {'title': title, 'fields': list(fields)}
 

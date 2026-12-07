@@ -6,7 +6,13 @@
 //                  PATIENCE and the phone has a saved copy, the saved copy is
 //                  shown (marked, so the page can say how old it is) while the
 //                  fresh one finishes downloading for next time.
+//   The match form one page for every robot (its address says which), so one
+//                  copy is kept and shown at once; it is refreshed for next time.
 //   No saved copy and no signal: the /offline page.
+//
+// A page can also ask for others to be kept before they are needed
+// (<body data-keep-pages>, sent from static/js/app.js): the match list and the
+// match form, so a scout can pick and scout any match with no signal.
 //
 // Saving scouting reports is not done here: see static/js/outbox.js.
 
@@ -15,12 +21,19 @@ const STATIC_CACHE = 'static-{{ version }}';
 const PAGE_CACHE = 'pages';
 const OFFLINE_PAGE = '/offline';
 const PATIENCE = 3000;      // ms to wait for the network before showing a saved copy
+const KEEP_FRESH = 5 * 60 * 1000;   // ms before a page kept ahead of time is fetched again
 
 // Pages that change who or where the scout is: never saved, and they make every
 // saved page out of date
 const SESSION_PAGES = ['/login', '/logout', '/switch-team', '/events'];
 // Pages that should always be live
 const LIVE_ONLY = ['/admin', '/offline', '/sw.js'];
+// Pages that are the same whatever follows the "?" in their address
+const ANY_ROBOT_PAGES = ['/scout/match-form'];
+
+// Goes up when the scout, team or event changes, so a page still downloading
+// for the old one is not kept
+let sessionChanges = 0;
 
 const startsWithAny = (path, prefixes) => prefixes.some(p => path === p || path.startsWith(p + '/'));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -55,6 +68,10 @@ self.addEventListener('fetch', event => {
     }
 });
 
+self.addEventListener('message', event => {
+    if (event.data && event.data.keep) event.waitUntil(keepPages(event.data.keep));
+});
+
 async function staticFile(request) {
     const cached = await caches.match(request);
     if (cached) return cached;
@@ -69,6 +86,7 @@ async function staticFile(request) {
 async function page(event, url) {
     const request = event.request;
     if (startsWithAny(url.pathname, SESSION_PAGES)) {
+        sessionChanges += 1;
         await caches.delete(PAGE_CACHE);
         return fetch(request).catch(offlinePage);
     }
@@ -76,22 +94,46 @@ async function page(event, url) {
         return fetch(request).catch(offlinePage);
     }
 
-    const cache = await caches.open(PAGE_CACHE);
-    const saved = await cache.match(request);
-    const fresh = fetch(request).then(async response => {
-        // A redirect means this wasn't the page asked for (e.g. sent to sign in)
-        if (response.ok && !response.redirected) {
-            await cache.put(request, await stamped(response.clone()));
-        }
-        return response;
-    });
+    const anyRobot = ANY_ROBOT_PAGES.includes(url.pathname);
+    const key = anyRobot ? url.pathname : request;
+    const saved = await savedPage(key);
+    const fresh = fetchAndSave(request, key);
 
     if (!saved) return fresh.catch(offlinePage);
+    if (anyRobot) {
+        event.waitUntil(fresh.catch(() => {}));
+        return saved;
+    }
 
     const first = await Promise.race([fresh.catch(() => null), sleep(PATIENCE).then(() => null)]);
     if (first) return first;
     event.waitUntil(fresh.catch(() => {}));     // let it finish for next time
     return savedCopy(saved);
+}
+
+async function savedPage(key) {
+    const cache = await caches.open(PAGE_CACHE);
+    return cache.match(key, { ignoreVary: true });
+}
+
+async function fetchAndSave(request, key) {
+    const session = sessionChanges;
+    const response = await fetch(request);
+    // A redirect means this wasn't the page asked for (e.g. sent to sign in)
+    if (response.ok && !response.redirected && session === sessionChanges) {
+        const cache = await caches.open(PAGE_CACHE);
+        await cache.put(key, await stamped(response.clone()));
+    }
+    return response;
+}
+
+// Have these pages on the phone before they are needed
+async function keepPages(paths) {
+    for (const path of paths) {
+        const saved = await savedPage(path);
+        if (saved && Date.now() - Number(saved.headers.get('X-Saved-At')) < KEEP_FRESH) continue;
+        await fetchAndSave(new Request(path, { credentials: 'same-origin' }), path).catch(() => {});
+    }
 }
 
 // Remember when a page was saved, so a saved copy can say how old it is

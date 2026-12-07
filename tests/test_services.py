@@ -82,10 +82,10 @@ def test_save_outcome_upsert(ctx):
     assert Outcome.query.count() == 1
 
 
-def test_match_scout_counts(ctx):
+def test_event_scout_counts(ctx):
     OutcomeService.save_outcome(ctx['match'].id, ctx['team'].id, ctx['user'].id, {'auton_balls': 3})
-    counts = OutcomeService.get_match_scout_counts(ctx['match'].id)
-    assert counts[ctx['team'].id] == 1
+    counts = OutcomeService.get_event_scout_counts(ctx['event'].id)
+    assert counts == {ctx['match'].id: {ctx['team'].number: 1}}
 
 
 # --- Analytics Service ---

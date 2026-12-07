@@ -26,7 +26,7 @@
             {{ icon(icon_name) }}
             <span class="next-match-label-text">{{ label }}</span>
         </div>
-        <a href="{{ url_for('scouting.match_teams', match_id=next_match.match.id) }}"
+        <a href="{{ url_for('scouting.match_list', _anchor='m' ~ next_match.match.id) }}"
            class="next-match-link">
             <span class="next-match-number">
                 Qual {{ next_match.match.number }}

@@ -150,7 +150,7 @@ def test_robot_report_from_the_outbox(authed_client):
 def test_form_post_without_the_outbox_still_redirects(authed_client, seeded_app):
     match_id = _match_id(seeded_app)
     resp = authed_client.post(f'/scout/match/{match_id}/team/1234', data={'teleop_balls': '3'})
-    assert resp.status_code == 302 and resp.headers['Location'] == f'/scout/match/{match_id}'
+    assert resp.status_code == 302 and resp.headers['Location'] == f'/scout/matches#m{match_id}'
 
 
 def test_outbox_is_told_when_signed_out_instead_of_redirected(client, seeded_app):
@@ -173,11 +173,64 @@ def test_outbox_report_for_a_missing_match_is_refused(authed_client):
 
 def test_scouting_forms_use_the_outbox(authed_client, seeded_app):
     match_id = _match_id(seeded_app)
-    match_form = authed_client.get(f'/scout/match/{match_id}/team/1234').get_data(as_text=True)
-    assert 'data-outbox="Team 1234 in match 1"' in match_form
-    assert f'data-next="/scout/match/{match_id}"' in match_form
+    match_form = authed_client.get('/scout/match-form').get_data(as_text=True)
+    assert 'data-outbox="Team {team} in match {number}"' in match_form
+    assert 'data-next="/scout/matches#m{match}"' in match_form
     robot_form = authed_client.get('/scout/robot/1234').get_data(as_text=True)
     assert 'data-outbox=' in robot_form and 'data-next="/scout/robots"' in robot_form
+
+
+# --- Scouting any match with no signal: the phone keeps the match list and one form ---
+
+def test_match_list_carries_every_match_and_its_teams(authed_client, seeded_app):
+    """Picking a match and a robot must need no further request."""
+    page = authed_client.get('/scout/matches').get_data(as_text=True)
+    match_id = _match_id(seeded_app)
+    assert f'href="#m{match_id}" data-match="{match_id}" data-number="1"' in page
+    assert 'data-red="9771,1234,5678"' in page
+    assert 'data-blue=""' in page               # teams we have no record of can't be scouted
+    assert '"1234": "TestBot"' in page
+    assert 'data-form="/scout/match-form"' in page
+
+
+def test_match_list_shows_who_is_already_scouted(authed_client, seeded_app):
+    match_id = _match_id(seeded_app)
+    authed_client.post(f'/scout/match/{match_id}/team/1234', data={'teleop_balls': '3'}, headers=OUTBOX)
+    assert """data-counts='{"1234": 1}'""" in authed_client.get('/scout/matches').get_data(as_text=True)
+
+
+def test_match_form_names_no_robot_and_saves_where_it_says(authed_client, seeded_app):
+    """One form for every robot: the phone fills in which from the page's address."""
+    match_id = _match_id(seeded_app)
+    page = authed_client.get(f'/scout/match-form?match={match_id}&number=1&team=1234').get_data(as_text=True)
+    assert 'Team 1234' not in page and 'data-fill="Team {team}"' in page
+
+    address = re.search(r'data-address="([^"]*)"', page).group(1)
+    url = address.replace('{match}', str(match_id)).replace('{team}', '1234')
+    assert authed_client.post(url, data={'teleop_balls': '3'}, headers=OUTBOX).get_json() == {'ok': True}
+    assert 'teleop_balls=3' in authed_client.get(f'{url}/report').get_json()['body']
+
+
+def test_no_earlier_report_is_an_empty_answer(authed_client, seeded_app):
+    assert authed_client.get(f'/scout/match/{_match_id(seeded_app)}/team/1234/report').get_json() == {'body': ''}
+
+
+def test_addresses_from_before_still_lead_somewhere(authed_client, seeded_app):
+    match_id = _match_id(seeded_app)
+    assert authed_client.get(f'/scout/match/{match_id}').headers['Location'] == f'/scout/matches#m{match_id}'
+    assert (authed_client.get(f'/scout/match/{match_id}/team/1234').headers['Location']
+            == f'/scout/match-form?match={match_id}&number=1&team=1234')
+
+
+def test_pages_ask_for_the_scouting_pages_to_be_kept(authed_client):
+    assert 'data-keep-pages="/scout/matches /scout/match-form"' in authed_client.get('/home').get_data(as_text=True)
+    assert 'data-keep-pages' not in authed_client.get('/offline').get_data(as_text=True)
+
+
+def test_service_worker_keeps_one_copy_of_the_match_form(authed_client):
+    worker = authed_client.get('/sw.js').get_data(as_text=True)
+    assert "ANY_ROBOT_PAGES = ['/scout/match-form']" in worker
+    assert 'match-picker.js' in worker
 
 
 # --- Service worker and offline page ---

@@ -1,9 +1,11 @@
+from urllib.parse import urlencode
+
 from flask import Blueprint, jsonify, render_template, request, redirect, url_for, session
 
 from web.auth import from_outbox, login_required
 from web.extensions import db
 from web.games import get_definition
-from web.games.fields import fields_in, fields_in_tabs, parse_form
+from web.games.fields import fields_in, fields_in_tabs, form_values, parse_form
 from web.models.event import Event
 from web.models.match import Match
 from web.services.outcome_service import OutcomeService
@@ -59,46 +61,54 @@ def robot_save(team_number):
 @scouting_bp.route('/matches')
 @login_required
 def match_list():
-    event_id = session['event_id']
-    event = db.session.get(Event, event_id)
+    """Every match with its teams, so picking a match and a robot needs no
+    further request (static/js/match-picker.js): the phone keeps this page and
+    the match form, and can scout any match with no signal."""
+    event = db.session.get(Event, session['event_id'])
     team_number = get_current_team_number()
-    show_completed = request.args.get('show_completed') == '1'
 
-    all_matches = Match.query.filter_by(event_id=event_id).order_by(Match.number).all()
-    priority_teams = PriorityService.get_priority_teams(event, team_number)
+    matches = Match.query.filter_by(event_id=event.id).order_by(Match.number).all()
+    numbers = sorted({n for m in matches for n in (m.red_teams or []) + (m.blue_teams or [])})
+    team_names = {t.number: t.name or '' for t in TeamService.get_by_numbers(current_league(), numbers)}
     completed_keys = PriorityService.get_completed_match_keys(event)
-    next_scouting_match = PriorityService.get_next_scouting_match(event, team_number)
-
-    if show_completed:
-        matches = all_matches
-    else:
-        matches = [m for m in all_matches if not m.external_key or m.external_key not in completed_keys]
-
-    hidden_count = len(all_matches) - len(matches)
 
     return render_template('scouting/match_list.html',
-                           matches=matches,
-                           priority_teams=priority_teams,
-                           next_scouting_match=next_scouting_match,
-                           schedule=PriorityService.schedule_freshness(event),
-                           show_completed=show_completed, hidden_count=hidden_count)
+                           matches=matches, team_names=team_names,
+                           played={m.id for m in matches if m.external_key in completed_keys},
+                           scout_counts=OutcomeService.get_event_scout_counts(event.id),
+                           priority_teams=PriorityService.get_priority_teams(event, team_number),
+                           next_scouting_match=PriorityService.get_next_scouting_match(event, team_number),
+                           schedule=PriorityService.schedule_freshness(event))
 
 
+@scouting_bp.route('/match-form')
+@login_required
+def match_form():
+    """The match form for the current event's game, for no robot in particular:
+    its address says which (?match=<id>&number=<match number>&team=<team number>)
+    and static/js/scout-fields.js fills in the rest. One page covers every robot
+    in every match, so the phone only has to have loaded it once."""
+    event = db.session.get(Event, session['event_id'])
+    return render_template('scouting/match_input.html', tabs=get_definition(event.game).MATCH_TABS)
+
+
+@scouting_bp.route('/match/<int:match_id>/team/<int:team_number>/report')
+@login_required
+def match_report(match_id, team_number):
+    """This scout's earlier report on a robot, as the form would submit it
+    (empty if there is none). The form asks for it after it has opened."""
+    match = get_match_or_404(match_id)
+    team = get_team_or_404(team_number)
+    outcome = OutcomeService.get_outcome(match_id, team.id, session['user_id'])
+    fields = fields_in_tabs(get_definition(match.event.game).MATCH_TABS)
+    return jsonify(body=urlencode(form_values(fields, outcome.scouting_data)) if outcome else '')
+
+
+# Addresses from before the picker and form were single pages
 @scouting_bp.route('/match/<int:match_id>')
 @login_required
 def match_teams(match_id):
-    match = get_match_or_404(match_id)
-
-    league = current_league()
-    red_teams = TeamService.get_by_numbers(league, match.red_teams or [])
-    blue_teams = TeamService.get_by_numbers(league, match.blue_teams or [])
-
-    priority_teams = PriorityService.get_priority_teams(match.event, get_current_team_number())
-
-    scout_counts = OutcomeService.get_match_scout_counts(match_id)
-    return render_template('scouting/match_teams.html',
-                           match=match, red_teams=red_teams, blue_teams=blue_teams,
-                           scout_counts=scout_counts, priority_teams=priority_teams)
+    return redirect(_picker_url(get_match_or_404(match_id)))
 
 
 @scouting_bp.route('/match/<int:match_id>/team/<int:team_number>')
@@ -106,11 +116,7 @@ def match_teams(match_id):
 def match_input(match_id, team_number):
     match = get_match_or_404(match_id)
     team = get_team_or_404(team_number)
-
-    outcome = OutcomeService.get_outcome(match_id, team.id, session['user_id'])
-    return render_template('scouting/match_input.html', match=match, team=team,
-                           data=outcome.scouting_data if outcome else {},
-                           tabs=get_definition(match.event.game).MATCH_TABS)
+    return redirect(url_for('scouting.match_form', match=match.id, number=match.number, team=team.number))
 
 
 @scouting_bp.route('/match/<int:match_id>/team/<int:team_number>', methods=['POST'])
@@ -122,7 +128,12 @@ def match_save(match_id, team_number):
     tabs = get_definition(match.event.game).MATCH_TABS
     scouting_data = parse_form(fields_in_tabs(tabs), request.form)
     OutcomeService.save_outcome(match_id, team.id, session['user_id'], scouting_data)
-    return _saved(url_for('scouting.match_teams', match_id=match_id))
+    return _saved(_picker_url(match))
+
+
+def _picker_url(match):
+    """The match list, opened at one match's teams."""
+    return url_for('scouting.match_list', _anchor=f'm{match.id}')
 
 
 def _saved(next_url):

@@ -4,9 +4,9 @@ Branch: `frame-rebuild`. Separate from the multi-league plan in `README.md` (tha
 
 ## Where this stands (2026-12-06) — start here
 
-**Built, committed, not merged, not released.** Phases 1, 2, 3a and 4 are on
-`frame-rebuild` (4 commits ahead of `main`, 227 tests passing, no database
-migrations). Phase 3b is not started.
+**Built, not released.** All phases are on `frame-rebuild`: 1, 2, 3a and 4 are
+committed and `main` is merged in; 3b (2026-12-06) is in the working tree, not
+yet committed. 238 tests passing, no database migrations.
 
 The coach wants this released before the next event (about 2026-12-12), together
 with a fix for FTC live data: see `06-ftc-live-data.md`. Pellston (2026-12-05)
@@ -14,34 +14,43 @@ ran on the old version and confirmed slow loading is the main problem.
 
 ### To release
 
-1. **Merge `main` into `frame-rebuild`.** `main` has one commit this branch
-   lacks: production moved to Cloud Run with SQLite saved to a Cloud Storage
-   bucket (`web/db_backup.py`). The only conflict is `Procfile`: **keep `main`'s
-   line.** Its single worker is required, because the database is one local
-   file; the two-worker line from phase 4 here is wrong for that setup.
-2. **Check phase 4 against Cloud Run.** Not looked at yet:
-   - the provider cache refreshes on a background thread; find out whether the
-     service gives threads CPU between requests, or the refresh may stall
-   - the cache is per process and empty after every cold start, so the first
-     page after one waits on the provider
-   - `db_backup` copies the database after each request that changed data;
-     confirm that works with the outbox's JSON answers and with compression
+1. ~~Merge `main` into `frame-rebuild`~~ Done: `Procfile` is `main`'s line
+   (one worker, because the database is one local file).
+2. **Check phase 4 against Cloud Run.**
+   - Done, run locally with the Cloud Run start command and a folder standing in
+     for the bucket: `db_backup` saves after an outbox save (JSON answer,
+     compressed pages), a repeated save stays one report, page views save nothing.
+   - **Still to check on the service itself** (its settings were not readable
+     from here): whether CPU is allocated outside requests. If it is not, the
+     provider cache's background refresh only makes progress while some other
+     request is being served, and may be marked "can't reach" when the site is
+     quiet. Instance-based billing (`--no-cpu-throttling`) avoids that.
+   - The cache is per process and empty after a cold start, so the first home
+     page or match list after one waits on the provider (at most ~9s). One
+     always-on instance during event weeks (`--min-instances=1`) avoids it.
 3. **Try it on real phones.** Everything was checked in desktop Chrome only.
    On an iPhone and an Android phone: first-visit splash, the save dialog, saving
-   with airplane mode on and off again, the saved-copy banner, `/offline`.
+   with airplane mode on and off again, the saved-copy banner, `/offline`, and
+   3b: open Home once, go to airplane mode, then pick a match and robot never
+   opened before, scout it, and turn the signal back on.
 4. **Paths never run in a browser:** the outbox signing back in after a 401; the
    "couldn't send, show a mentor" message; two scouts sharing one phone; the
    admin pages (they render in tests but were not looked at).
 5. **On the live data:** Admin → Games must show no red warning (every game's
    name has to match a definition: `BioBuzz`, `Rebuilt`). Old Rebuilt scouting
-   should still show on team pages and analytics.
+   should still show on team pages and analytics. The local dev database fails
+   this: its three FRC events belong to a game named "Reefscape", so every FRC
+   page shows "game not set up" until that game is renamed. Check whether live
+   is the same before releasing.
 6. **Deploy outside an event, with a copy of the live database taken first.**
    Then smoke test: sign in, scout a robot and a match, analytics, match prep.
 
 ### After release
 
-- **Phase 3b** (scout any match with no signal at all): designed in outline
-  below, not built. It changes how scouts pick a robot.
+- Robot (pit) scouting still needs one page per team, so it works offline only
+  for teams this phone has opened. Robot reports are shared between scouts, so a
+  form that opens blank offline could overwrite someone else's: the robot list
+  would have to carry each robot's answers first.
 - Drop the unused `Game.score_config` column and its admin field (needs a migration).
 
 Who uses this: kids and non-technical parents, on phones, in the stands, on venue
@@ -102,7 +111,7 @@ have to ask "is it broken?".
 |---|-------|------|------|--------|
 | 1 | Retire the legacy path | A | M | Done |
 | 2 | The frame: assets, shell, components, loading states | A, B, C | M | Done |
-| 3 | Save queue and offline | B, C | L | 3a done · 3b to design |
+| 3 | Save queue and offline | B, C | L | Done (3b not yet tried on a phone) |
 | 4 | Server runtime and freshness | B, C | S–M | Done |
 
 ### Phase 1 — Retire the legacy path (done)
@@ -215,17 +224,36 @@ report arrived by itself once the server was back.
 ScoutPro open at some point with signal. Analytics → Scouting Gaps shows a
 mentor which robots haven't arrived on the server.
 
-**3b (not started): scout any match with no signal at all.** Today a page works
-offline only if this phone has opened it before. A scout who opens the form
-while they have signal is covered; one who has none when picking the next match
-is not. Getting there means the match picker and form no longer needing one
-page per match and robot:
+**3b (done): scout any match with no signal at all.** Until now a page worked
+offline only if this phone had opened it before, and each match and each robot
+was its own page. Now two pages cover every match, and scouts pick a robot the
+same way as before:
 
-- the match list carries each match's teams, so choosing a robot needs no request
-- one scouting form per game that the phone already has, filled in from its address
-- an existing report loads into the form in the background when there is signal
+1. **The match list carries every match's teams** (`/scout/matches`, 3.9 KB for
+   the demo event). Tapping a match shows its teams without a request:
+   `/scout/matches#m<match id>`, drawn by `static/js/match-picker.js`. "Show
+   completed" is a toggle on the page too.
+2. **One match form for every robot** (`/scout/match-form`, 4.7 KB). Its address
+   says which (`?match=<id>&number=<n>&team=<n>`); `scout-fields.js` completes
+   the title, the save address and the outbox label from it. Saving is unchanged
+   (same save address, same outbox), and returns to the match's teams.
+3. **The phone gets both pages ahead of time.** Every page lists them in
+   `<body data-keep-pages>`; the service worker fetches any it lacks, and again
+   when its copy is over 5 minutes old. The form is shown from the phone's copy
+   at once and refreshed for next time, so opening it never waits on the signal.
+4. **An earlier report** by the same scout is fetched after the form opens
+   (`…/report`) and filled in unless the scout has already started tapping. A
+   draft or an unsent report on the phone comes first.
+5. The old addresses (`/scout/match/<id>`, `/scout/match/<id>/team/<n>`) lead to
+   the new ones.
 
-This changes how scouts pick a robot, so agree the design before building it.
+Checked in desktop Chrome with the server stopped: from a saved match list,
+picked a match and a robot never opened before, scouted and saved two robots,
+and both reports arrived by themselves when the server came back.
+
+**Limits:** "already scouted" counts and the completed-match list are as old as
+the phone's copy of the match list (the saved-copy banner says how old). Matches
+added to the schedule while a phone has no signal appear when it next gets one.
 
 ### Phase 4 — Server runtime and freshness (done)
 
