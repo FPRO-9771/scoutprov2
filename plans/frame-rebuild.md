@@ -296,7 +296,7 @@ the new robot marked scouted.
    worker, eight threads) already gives the threading and must be kept on merge.
 
 **Not done:** lazy-loading the analytics table (it is 6.6 KB compressed now, so
-not worth it) and checking the Heroku dyno type (see Open items).
+not worth it). Checking the Heroku dyno type no longer applies: hosting moved to Cloud Run.
 
 ## UX language
 
@@ -330,7 +330,6 @@ scout must act on.
 
 ## Open items
 
-- Hosting is now Cloud Run (see "To release" at the top); the Heroku notes in
-  `docs/heroku-deploy.md` and `CLAUDE.md` describe the old setup.
+- Hosting is Cloud Run: `docs/deploy.md` describes the setup and how to release.
 - Phone/browser mix among scouts (iOS Safari limits background sync; the outbox
   must also flush on page open and on a timer — planned for, but worth knowing).

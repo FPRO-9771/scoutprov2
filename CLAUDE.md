@@ -5,7 +5,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
 ## Stack
 - Flask + SQLAlchemy + Flask-Migrate
 - No CSS or JS framework: one stylesheet (`static/css/app.css`) and small plain scripts, mobile-first
-- Heroku (PostgreSQL in prod, SQLite in dev)
+- Google Cloud Run, SQLite saved to a Cloud Storage bucket (plain SQLite file in dev). Hosting and releasing: `docs/deploy.md`
 - External event/match data through providers (`web/providers/`): The Blue Alliance for FRC; FIRST's FTC Events API for FTC, with FTCScout behind it
 
 ## Project Structure

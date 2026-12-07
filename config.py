@@ -10,7 +10,7 @@ class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key')
     FLASK_ENV = os.environ.get('FLASK_ENV', 'development')
 
-    # Database — Heroku uses postgres://. Name the driver explicitly: SQLAlchemy 2.1
+    # Database — some hosts hand out postgres://. Name the driver explicitly: SQLAlchemy 2.1
     # defaults postgresql:// to psycopg 3, but we ship psycopg2.
     database_url = os.environ.get('DATABASE_URL', 'sqlite:///scoutpro.db')
     for prefix in ('postgres://', 'postgresql://'):

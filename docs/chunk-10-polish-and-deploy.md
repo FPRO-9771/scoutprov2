@@ -1,5 +1,7 @@
 # Chunk 10: Polish & Deploy
 
+> History: the site has since moved from Heroku to Cloud Run. For hosting and releasing, see `deploy.md`.
+
 ## Goal
 Production readiness — deploy to Heroku, error handling, final mobile UI pass, tests.
 

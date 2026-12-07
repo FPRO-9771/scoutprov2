@@ -79,8 +79,8 @@ Recorded API responses go in `tests/fixtures/` so tests never hit the network.
 
 ## Deploying (once, at the end)
 
-1. `heroku pg:backups:capture`
-2. Deploy the merged branch; `heroku run flask db upgrade`
+1. Copy the live database to `backups/` and deploy the merged branch: see "Releasing" in
+   `docs/deploy.md` (migrations run on startup)
 3. If the phase-1 migration printed "kept game Reefscape", rename it to Rebuilt in Admin → Games
    (or merge it, if both exist — see plan 1).
 4. Smoke test: log in as FPRO → a 2026 event → match prep shows rankings/videos;
