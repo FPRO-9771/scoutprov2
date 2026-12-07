@@ -19,6 +19,10 @@ def create_app(config_class=Config):
     compress.init_app(app)
     assets.init_app(app)
 
+    # Keep a SQLite database across restarts where the disk doesn't last
+    from web import db_backup
+    db_backup.init_app(app, db)
+
     # Import models so Alembic discovers them
     import web.models  # noqa: F401
 

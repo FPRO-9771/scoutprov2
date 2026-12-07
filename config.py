@@ -20,6 +20,10 @@ class Config:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    # Where a SQLite database is kept between restarts on a host with no lasting
+    # disk (see web/db_backup.py). Unset in dev.
+    DB_SAVE_PATH = os.environ.get('DB_SAVE_PATH')
+
     # The Blue Alliance API
     TBA_API_KEY = os.environ.get('TBA_API_KEY')
 

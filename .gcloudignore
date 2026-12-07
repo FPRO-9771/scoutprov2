@@ -1,0 +1,15 @@
+.venv/
+.git/
+.idea/
+.claude/
+__pycache__/
+.pytest_cache/
+tests/
+docs/
+plans/
+instance/
+.env
+*.env
+*.db
+*.sqlite3
+.DS_Store
