@@ -1,4 +1,7 @@
 import logging
+import threading
+
+from sqlalchemy.exc import SQLAlchemyError
 
 from web.extensions import db
 from web.models.event import Event
@@ -98,25 +101,64 @@ class ImportService:
         if not event or not event.external_key:
             return 0
 
-        count = 0
-        for ext in _provider(event.league).get_event_matches(event.external_key):
-            # Only import qualification matches for now
-            if ext.level != QUAL:
-                continue
+        quals = _quals(_provider(event.league).get_event_matches(event.external_key))
+        _save_matches(event, quals)
+        logger.info(f'Imported {len(quals)} matches for {event.name}')
+        return len(quals)
 
-            match = Match.query.filter_by(event_id=event.id, number=ext.number).first()
-            if not match:
-                match = Match(event_id=event.id, number=ext.number)
-                db.session.add(match)
+    @staticmethod
+    def sync_schedule(event):
+        """Bring the event's matches in line with the provider's schedule as the
+        cache has it, so a schedule posted (or changed) mid-event arrives without
+        anyone pressing Sync. Never waits on the provider, and costs nothing
+        while the schedule is unchanged. Returns how many matches it wrote."""
+        if not event or not event.external_key:
+            return 0
+        quals = _quals(get_provider(event.league).get_event_matches(event.external_key))
+        seen = [(m.number, m.red, m.blue) for m in quals]
+        if not quals or _synced.get(event.id) == seen or not _sync_lock.acquire(blocking=False):
+            return 0
+        try:
+            written = _save_matches(event, quals)
+            _synced[event.id] = seen
+        except SQLAlchemyError:
+            db.session.rollback()
+            logger.exception(f'Could not sync the schedule for {event.name}')
+            return 0
+        finally:
+            _sync_lock.release()
+        if written:
+            logger.info(f'Schedule sync: {written} matches added or changed for {event.name}')
+        return written
 
-            match.red_teams = ext.red
-            match.blue_teams = ext.blue
-            match.external_key = ext.key
-            count += 1
 
+_synced = {}                    # event id -> the schedule last written, to spot a change
+_sync_lock = threading.Lock()   # one sync at a time; a page that finds it busy skips its turn
+
+
+def _quals(ext_matches):
+    """Only qualification matches are kept for now."""
+    return [m for m in ext_matches if m.level == QUAL]
+
+
+def _save_matches(event, ext_matches):
+    """Upsert provider matches by match number. Returns how many were added or changed."""
+    existing = {m.number: m for m in Match.query.filter_by(event_id=event.id)}
+    written = 0
+    for ext in ext_matches:
+        match = existing.get(ext.number)
+        if not match:
+            match = Match(event_id=event.id, number=ext.number)
+            db.session.add(match)
+        elif (match.red_teams, match.blue_teams, match.external_key) == (ext.red, ext.blue, ext.key):
+            continue
+        match.red_teams = ext.red
+        match.blue_teams = ext.blue
+        match.external_key = ext.key
+        written += 1
+    if written:
         db.session.commit()
-        logger.info(f'Imported {count} matches for {event.name}')
-        return count
+    return written
 
 
 def _provider(league):

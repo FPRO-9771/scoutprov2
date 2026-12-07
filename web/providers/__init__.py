@@ -9,13 +9,24 @@ specifics stay inside its adapter module.
 from web.leagues import FRC, FTC
 from web.providers.base import NullProvider
 from web.providers.cached import CachedProvider
+from web.providers.fallback import FallbackProvider
+from web.providers.ftcevents import FTCEventsAdapter
 from web.providers.ftcscout import FTCScoutAdapter
 from web.providers.tba import TBAAdapter
+
+
+
+def ftc_source():
+    """FIRST's own API when its token is set, with FTCScout behind it for
+    whatever FIRST can't answer; FTCScout alone otherwise."""
+    first = FTCEventsAdapter()
+    return FallbackProvider(first, FTCScoutAdapter()) if first.configured else FTCScoutAdapter()
+
 
 # The only place a league is tied to a data source
 ADAPTERS = {
     FRC: TBAAdapter,
-    FTC: FTCScoutAdapter,
+    FTC: ftc_source,
 }
 
 

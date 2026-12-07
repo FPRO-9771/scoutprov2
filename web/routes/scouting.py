@@ -8,6 +8,7 @@ from web.games import get_definition
 from web.games.fields import fields_in, fields_in_tabs, form_values, merge_form, parse_form
 from web.models.event import Event
 from web.models.match import Match
+from web.services.import_service import ImportService
 from web.services.outcome_service import OutcomeService
 from web.services.priority_service import PriorityService
 from web.services.robot_service import RobotService
@@ -84,6 +85,7 @@ def match_list():
     the match form, and can scout any match with no signal."""
     event = db.session.get(Event, session['event_id'])
     team_number = get_current_team_number()
+    ImportService.sync_schedule(event)
 
     matches = Match.query.filter_by(event_id=event.id).order_by(Match.number).all()
     numbers = sorted({n for m in matches for n in (m.red_teams or []) + (m.blue_teams or [])})

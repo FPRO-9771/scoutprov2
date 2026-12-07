@@ -1,7 +1,45 @@
 # FTC live data (match schedule and rankings)
 
-**Status:** not started. Reported after the Pellston FTC qualifier (2026-12-05).
+**Status:** cause found and fix built (2026-12-06), merged to `main` 2026-12-07. To go live it needs `FTC_API_USERNAME` and `FTC_API_TOKEN` set on the
+live site; without them the app behaves as before (FTCScout alone).
 **Deadline:** before the next event, about 2026-12-12.
+
+## What happened at Pellston (found 2026-12-06)
+
+- FTCScout, then our only FTC source, was hours behind for events worldwide on
+  2026-12-05: it took in new data in a few bursts (about 14:25, 17:25, 20:00,
+  23:25 and 00:20 UTC) instead of every few minutes. Sampled events from that
+  day ran 1 to 8 hours behind; on 11-14, 11-21 and 12-06 the lag was 3–9 minutes.
+- Every Pellston match on FTCScout was created at 00:22 UTC on 12-06, after the
+  last final. Sync Matches had nothing to import all day, and rankings (which
+  FTCScout derives from matches) had nothing to show.
+- At least one event's complete results were on FIRST's API five hours before
+  FTCScout had them, so the stall was at least partly FTCScout's. Whether FIRST
+  had Pellston live cannot be told after the fact.
+- Our code did what it was written to do. What it lacked: a second source, a
+  schedule sync that doesn't need a button, and fresher rankings.
+
+## What was built
+
+- `web/providers/ftcevents.py`: FIRST's own FTC Events API (what FTCScout reads
+  from). Same `season:CODE` event keys and the same match keys as the FTCScout
+  adapter, so existing events and matches carry over.
+- `web/providers/fallback.py`: FTC reads go to FIRST first and to FTCScout when
+  FIRST has nothing or can't be reached (`ftc_source()` in `web/providers/__init__.py`).
+- `ImportService.sync_schedule`: the home page and the match list bring the
+  schedule in from the cached copy whenever it appears or changes. Sync Matches
+  still works. Matches entered by hand are matched up by number, not duplicated.
+- Rankings count as fresh for 2 minutes instead of 5.
+- Fixtures in `tests/fixtures/ftcevents/` (recorder: `tests/fixtures/record_ftcevents.py`).
+
+## Still open
+
+- Set the token on the live site and release (not during an event).
+- FPROTO is on neither Michigan championship's team list yet (checked 2026-12-06).
+- An "updated … ago" label on rankings, like the schedule has.
+- A way to paste in a schedule by hand if no source has it.
+
+The rest of this file is the brief as first written, before the investigation.
 
 ## What was reported
 

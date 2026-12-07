@@ -1,0 +1,2448 @@
+{
+ "schedule": [
+  {
+   "actualStartTime": "2026-12-05T10:58:53.726",
+   "description": "Qualification 1",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T11:04:08.893",
+   "series": 0,
+   "startTime": "2026-12-05T11:05:00",
+   "teams": [
+    {
+     "displayTeamNumber": "23588",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Junkyard Pups",
+     "teamNumber": 23588
+    },
+    {
+     "displayTeamNumber": "32241",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Nanoherd",
+     "teamNumber": 32241
+    },
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "17352",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "The Robotic Rangers",
+     "teamNumber": 17352
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:04:35.873",
+   "description": "Qualification 2",
+   "matchNumber": 2,
+   "postResultTime": "2026-12-05T11:10:34.652",
+   "series": 0,
+   "startTime": "2026-12-05T11:10:00",
+   "teams": [
+    {
+     "displayTeamNumber": "21622",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "RoboHornets",
+     "teamNumber": 21622
+    },
+    {
+     "displayTeamNumber": "20247",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "BraveBot 47",
+     "teamNumber": 20247
+    },
+    {
+     "displayTeamNumber": "38293",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "AnchorBytes",
+     "teamNumber": 38293
+    },
+    {
+     "displayTeamNumber": "23411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "TC Titans - Artemis",
+     "teamNumber": 23411
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:11:27.676",
+   "description": "Qualification 3",
+   "matchNumber": 3,
+   "postResultTime": "2026-12-05T11:15:42.058",
+   "series": 0,
+   "startTime": "2026-12-05T11:15:00",
+   "teams": [
+    {
+     "displayTeamNumber": "39391",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "FPROTO ",
+     "teamNumber": 39391
+    },
+    {
+     "displayTeamNumber": "31738",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Omnibots",
+     "teamNumber": 31738
+    },
+    {
+     "displayTeamNumber": "27461",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Tahquamenon Marvels",
+     "teamNumber": 27461
+    },
+    {
+     "displayTeamNumber": "28000",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "BraveBot 67",
+     "teamNumber": 28000
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:16:41.961",
+   "description": "Qualification 4",
+   "matchNumber": 4,
+   "postResultTime": "2026-12-05T11:21:44.676",
+   "series": 0,
+   "startTime": "2026-12-05T11:20:00",
+   "teams": [
+    {
+     "displayTeamNumber": "15104",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Static Eagles",
+     "teamNumber": 15104
+    },
+    {
+     "displayTeamNumber": "20246",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Brave Battle Bots",
+     "teamNumber": 20246
+    },
+    {
+     "displayTeamNumber": "34098",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Crash N Burners",
+     "teamNumber": 34098
+    },
+    {
+     "displayTeamNumber": "14791",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Galactic Gears",
+     "teamNumber": 14791
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:22:17.989",
+   "description": "Qualification 5",
+   "matchNumber": 5,
+   "postResultTime": "2026-12-05T11:26:23.279",
+   "series": 0,
+   "startTime": "2026-12-05T11:25:00",
+   "teams": [
+    {
+     "displayTeamNumber": "20159",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": " Holy Gears",
+     "teamNumber": 20159
+    },
+    {
+     "displayTeamNumber": "37680",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "TC Titans - Orion",
+     "teamNumber": 37680
+    },
+    {
+     "displayTeamNumber": "27689",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "AnchorBits",
+     "teamNumber": 27689
+    },
+    {
+     "displayTeamNumber": "10698",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Mad Mechanics ",
+     "teamNumber": 10698
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:27:05.081",
+   "description": "Qualification 6",
+   "matchNumber": 6,
+   "postResultTime": "2026-12-05T11:31:14.667",
+   "series": 0,
+   "startTime": "2026-12-05T11:30:00",
+   "teams": [
+    {
+     "displayTeamNumber": "20248",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": " Jr BraveBots",
+     "teamNumber": 20248
+    },
+    {
+     "displayTeamNumber": "38168",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Holy Gears Next Gen",
+     "teamNumber": 38168
+    },
+    {
+     "displayTeamNumber": "5292",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Red Storm Robotics-White",
+     "teamNumber": 5292
+    },
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:32:25.752",
+   "description": "Qualification 7",
+   "matchNumber": 7,
+   "postResultTime": "2026-12-05T11:36:35.897",
+   "series": 0,
+   "startTime": "2026-12-05T11:35:00",
+   "teams": [
+    {
+     "displayTeamNumber": "15814",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Metal Makers",
+     "teamNumber": 15814
+    },
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    },
+    {
+     "displayTeamNumber": "17401",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Junk Yard Dogs",
+     "teamNumber": 17401
+    },
+    {
+     "displayTeamNumber": "31908",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Titanium Tridents",
+     "teamNumber": 31908
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:37:33.516",
+   "description": "Qualification 8",
+   "matchNumber": 8,
+   "postResultTime": "2026-12-05T11:44:10.331",
+   "series": 0,
+   "startTime": "2026-12-05T11:40:00",
+   "teams": [
+    {
+     "displayTeamNumber": "8621",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Blue",
+     "teamNumber": 8621
+    },
+    {
+     "displayTeamNumber": "5411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Green",
+     "teamNumber": 5411
+    },
+    {
+     "displayTeamNumber": "24654",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "BraveBot Jr",
+     "teamNumber": 24654
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:47:17.648",
+   "description": "Qualification 9",
+   "matchNumber": 9,
+   "postResultTime": "2026-12-05T11:51:34.249",
+   "series": 0,
+   "startTime": "2026-12-05T11:45:00",
+   "teams": [
+    {
+     "displayTeamNumber": "15724",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Darth Innovators ",
+     "teamNumber": 15724
+    },
+    {
+     "displayTeamNumber": "6294",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Atomic Toads",
+     "teamNumber": 6294
+    },
+    {
+     "displayTeamNumber": "13284",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "SnowBots Silver",
+     "teamNumber": 13284
+    },
+    {
+     "displayTeamNumber": "23410",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "TC Titans - Apollo",
+     "teamNumber": 23410
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:51:56.271",
+   "description": "Qualification 10",
+   "matchNumber": 10,
+   "postResultTime": "2026-12-05T11:57:48.785",
+   "series": 0,
+   "startTime": "2026-12-05T11:50:00",
+   "teams": [
+    {
+     "displayTeamNumber": "10474",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Artificial Intellegence",
+     "teamNumber": 10474
+    },
+    {
+     "displayTeamNumber": "15104",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Static Eagles",
+     "teamNumber": 15104
+    },
+    {
+     "displayTeamNumber": "23588",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Junkyard Pups",
+     "teamNumber": 23588
+    },
+    {
+     "displayTeamNumber": "10698",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Mad Mechanics ",
+     "teamNumber": 10698
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T11:59:07.521",
+   "description": "Qualification 11",
+   "matchNumber": 11,
+   "postResultTime": "2026-12-05T12:03:23.082",
+   "series": 0,
+   "startTime": "2026-12-05T11:55:00",
+   "teams": [
+    {
+     "displayTeamNumber": "20159",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": " Holy Gears",
+     "teamNumber": 20159
+    },
+    {
+     "displayTeamNumber": "21622",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "RoboHornets",
+     "teamNumber": 21622
+    },
+    {
+     "displayTeamNumber": "28000",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "BraveBot 67",
+     "teamNumber": 28000
+    },
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T12:04:06.47",
+   "description": "Qualification 12",
+   "matchNumber": 12,
+   "postResultTime": "2026-12-05T12:08:18.242",
+   "series": 0,
+   "startTime": "2026-12-05T12:00:00",
+   "teams": [
+    {
+     "displayTeamNumber": "34098",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Crash N Burners",
+     "teamNumber": 34098
+    },
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "17401",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Junk Yard Dogs",
+     "teamNumber": 17401
+    },
+    {
+     "displayTeamNumber": "38168",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Holy Gears Next Gen",
+     "teamNumber": 38168
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T12:14:03.402",
+   "description": "Qualification 13",
+   "matchNumber": 13,
+   "postResultTime": "2026-12-05T12:18:02.151",
+   "series": 0,
+   "startTime": "2026-12-05T12:05:00",
+   "teams": [
+    {
+     "displayTeamNumber": "24654",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "BraveBot Jr",
+     "teamNumber": 24654
+    },
+    {
+     "displayTeamNumber": "23411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "TC Titans - Artemis",
+     "teamNumber": 23411
+    },
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    },
+    {
+     "displayTeamNumber": "20248",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": " Jr BraveBots",
+     "teamNumber": 20248
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T12:18:24.813",
+   "description": "Qualification 14",
+   "matchNumber": 14,
+   "postResultTime": "2026-12-05T12:22:32.916",
+   "series": 0,
+   "startTime": "2026-12-05T12:10:00",
+   "teams": [
+    {
+     "displayTeamNumber": "5292",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Red Storm Robotics-White",
+     "teamNumber": 5292
+    },
+    {
+     "displayTeamNumber": "13284",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "SnowBots Silver",
+     "teamNumber": 13284
+    },
+    {
+     "displayTeamNumber": "31908",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Titanium Tridents",
+     "teamNumber": 31908
+    },
+    {
+     "displayTeamNumber": "20246",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Brave Battle Bots",
+     "teamNumber": 20246
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T12:24:21.66",
+   "description": "Qualification 15",
+   "matchNumber": 15,
+   "postResultTime": "2026-12-05T12:32:06.663",
+   "series": 0,
+   "startTime": "2026-12-05T12:15:00",
+   "teams": [
+    {
+     "displayTeamNumber": "15814",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Metal Makers",
+     "teamNumber": 15814
+    },
+    {
+     "displayTeamNumber": "32241",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Nanoherd",
+     "teamNumber": 32241
+    },
+    {
+     "displayTeamNumber": "27461",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Tahquamenon Marvels",
+     "teamNumber": 27461
+    },
+    {
+     "displayTeamNumber": "6294",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Atomic Toads",
+     "teamNumber": 6294
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T12:36:12.09",
+   "description": "Qualification 16",
+   "matchNumber": 16,
+   "postResultTime": "2026-12-05T12:40:50.766",
+   "series": 0,
+   "startTime": "2026-12-05T12:20:00",
+   "teams": [
+    {
+     "displayTeamNumber": "39391",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "FPROTO ",
+     "teamNumber": 39391
+    },
+    {
+     "displayTeamNumber": "27689",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "AnchorBits",
+     "teamNumber": 27689
+    },
+    {
+     "displayTeamNumber": "38293",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "AnchorBytes",
+     "teamNumber": 38293
+    },
+    {
+     "displayTeamNumber": "5411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Green",
+     "teamNumber": 5411
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T13:17:16.115",
+   "description": "Qualification 17",
+   "matchNumber": 17,
+   "postResultTime": "2026-12-05T13:21:12.669",
+   "series": 0,
+   "startTime": "2026-12-05T12:25:00",
+   "teams": [
+    {
+     "displayTeamNumber": "15724",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Darth Innovators ",
+     "teamNumber": 15724
+    },
+    {
+     "displayTeamNumber": "31738",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Omnibots",
+     "teamNumber": 31738
+    },
+    {
+     "displayTeamNumber": "37680",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "TC Titans - Orion",
+     "teamNumber": 37680
+    },
+    {
+     "displayTeamNumber": "14791",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Galactic Gears",
+     "teamNumber": 14791
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T13:22:01.606",
+   "description": "Qualification 18",
+   "matchNumber": 18,
+   "postResultTime": "2026-12-05T13:26:01.61",
+   "series": 0,
+   "startTime": "2026-12-05T13:00:00",
+   "teams": [
+    {
+     "displayTeamNumber": "23410",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "TC Titans - Apollo",
+     "teamNumber": 23410
+    },
+    {
+     "displayTeamNumber": "8621",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Blue",
+     "teamNumber": 8621
+    },
+    {
+     "displayTeamNumber": "20247",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "BraveBot 47",
+     "teamNumber": 20247
+    },
+    {
+     "displayTeamNumber": "10474",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Artificial Intellegence",
+     "teamNumber": 10474
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T13:26:47.552",
+   "description": "Qualification 19",
+   "matchNumber": 19,
+   "postResultTime": "2026-12-05T13:32:03.38",
+   "series": 0,
+   "startTime": "2026-12-05T13:04:30",
+   "teams": [
+    {
+     "displayTeamNumber": "17352",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "The Robotic Rangers",
+     "teamNumber": 17352
+    },
+    {
+     "displayTeamNumber": "10698",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Mad Mechanics ",
+     "teamNumber": 10698
+    },
+    {
+     "displayTeamNumber": "28000",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "BraveBot 67",
+     "teamNumber": 28000
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T13:32:59.422",
+   "description": "Qualification 20",
+   "matchNumber": 20,
+   "postResultTime": "2026-12-05T13:38:51.229",
+   "series": 0,
+   "startTime": "2026-12-05T13:09:00",
+   "teams": [
+    {
+     "displayTeamNumber": "21622",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": true,
+     "teamName": "RoboHornets",
+     "teamNumber": 21622
+    },
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    },
+    {
+     "displayTeamNumber": "34098",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": true,
+     "teamName": "Crash N Burners",
+     "teamNumber": 34098
+    },
+    {
+     "displayTeamNumber": "27461",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Tahquamenon Marvels",
+     "teamNumber": 27461
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T13:39:33.749",
+   "description": "Qualification 21",
+   "matchNumber": 21,
+   "postResultTime": "2026-12-05T13:46:26.429",
+   "series": 0,
+   "startTime": "2026-12-05T13:13:30",
+   "teams": [
+    {
+     "displayTeamNumber": "24654",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "BraveBot Jr",
+     "teamNumber": 24654
+    },
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    },
+    {
+     "displayTeamNumber": "39391",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "FPROTO ",
+     "teamNumber": 39391
+    },
+    {
+     "displayTeamNumber": "13284",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": true,
+     "teamName": "SnowBots Silver",
+     "teamNumber": 13284
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T13:47:16.549",
+   "description": "Qualification 22",
+   "matchNumber": 22,
+   "postResultTime": "2026-12-05T13:52:17.341",
+   "series": 0,
+   "startTime": "2026-12-05T13:18:00",
+   "teams": [
+    {
+     "displayTeamNumber": "32241",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Nanoherd",
+     "teamNumber": 32241
+    },
+    {
+     "displayTeamNumber": "23411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "TC Titans - Artemis",
+     "teamNumber": 23411
+    },
+    {
+     "displayTeamNumber": "31908",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Titanium Tridents",
+     "teamNumber": 31908
+    },
+    {
+     "displayTeamNumber": "5411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Green",
+     "teamNumber": 5411
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T13:53:56.235",
+   "description": "Qualification 23",
+   "matchNumber": 23,
+   "postResultTime": "2026-12-05T13:57:47.751",
+   "series": 0,
+   "startTime": "2026-12-05T13:22:30",
+   "teams": [
+    {
+     "displayTeamNumber": "27689",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "AnchorBits",
+     "teamNumber": 27689
+    },
+    {
+     "displayTeamNumber": "38168",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Holy Gears Next Gen",
+     "teamNumber": 38168
+    },
+    {
+     "displayTeamNumber": "15724",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Darth Innovators ",
+     "teamNumber": 15724
+    },
+    {
+     "displayTeamNumber": "8621",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Blue",
+     "teamNumber": 8621
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T13:58:32.824",
+   "description": "Qualification 24",
+   "matchNumber": 24,
+   "postResultTime": "2026-12-05T14:02:48.025",
+   "series": 0,
+   "startTime": "2026-12-05T13:27:00",
+   "teams": [
+    {
+     "displayTeamNumber": "14791",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Galactic Gears",
+     "teamNumber": 14791
+    },
+    {
+     "displayTeamNumber": "17401",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Junk Yard Dogs",
+     "teamNumber": 17401
+    },
+    {
+     "displayTeamNumber": "20248",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": " Jr BraveBots",
+     "teamNumber": 20248
+    },
+    {
+     "displayTeamNumber": "23588",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Junkyard Pups",
+     "teamNumber": 23588
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:05:07.095",
+   "description": "Qualification 25",
+   "matchNumber": 25,
+   "postResultTime": "2026-12-05T14:09:03.504",
+   "series": 0,
+   "startTime": "2026-12-05T13:31:30",
+   "teams": [
+    {
+     "displayTeamNumber": "15104",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Static Eagles",
+     "teamNumber": 15104
+    },
+    {
+     "displayTeamNumber": "23410",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "TC Titans - Apollo",
+     "teamNumber": 23410
+    },
+    {
+     "displayTeamNumber": "31738",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Omnibots",
+     "teamNumber": 31738
+    },
+    {
+     "displayTeamNumber": "17352",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "The Robotic Rangers",
+     "teamNumber": 17352
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:09:19.881",
+   "description": "Qualification 26",
+   "matchNumber": 26,
+   "postResultTime": "2026-12-05T14:13:54.652",
+   "series": 0,
+   "startTime": "2026-12-05T13:36:00",
+   "teams": [
+    {
+     "displayTeamNumber": "20159",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": " Holy Gears",
+     "teamNumber": 20159
+    },
+    {
+     "displayTeamNumber": "10474",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Artificial Intellegence",
+     "teamNumber": 10474
+    },
+    {
+     "displayTeamNumber": "20246",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Brave Battle Bots",
+     "teamNumber": 20246
+    },
+    {
+     "displayTeamNumber": "6294",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Atomic Toads",
+     "teamNumber": 6294
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:14:23.284",
+   "description": "Qualification 27",
+   "matchNumber": 27,
+   "postResultTime": "2026-12-05T14:18:36.52",
+   "series": 0,
+   "startTime": "2026-12-05T13:40:30",
+   "teams": [
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "5292",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Red Storm Robotics-White",
+     "teamNumber": 5292
+    },
+    {
+     "displayTeamNumber": "38293",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "AnchorBytes",
+     "teamNumber": 38293
+    },
+    {
+     "displayTeamNumber": "15814",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Metal Makers",
+     "teamNumber": 15814
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:19:01.979",
+   "description": "Qualification 28",
+   "matchNumber": 28,
+   "postResultTime": "2026-12-05T14:23:34.843",
+   "series": 0,
+   "startTime": "2026-12-05T13:45:00",
+   "teams": [
+    {
+     "displayTeamNumber": "37680",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "TC Titans - Orion",
+     "teamNumber": 37680
+    },
+    {
+     "displayTeamNumber": "38168",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Holy Gears Next Gen",
+     "teamNumber": 38168
+    },
+    {
+     "displayTeamNumber": "20247",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "BraveBot 47",
+     "teamNumber": 20247
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:24:21.17",
+   "description": "Qualification 29",
+   "matchNumber": 29,
+   "postResultTime": "2026-12-05T14:29:22.215",
+   "series": 0,
+   "startTime": "2026-12-05T13:49:30",
+   "teams": [
+    {
+     "displayTeamNumber": "32241",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Nanoherd",
+     "teamNumber": 32241
+    },
+    {
+     "displayTeamNumber": "20248",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": " Jr BraveBots",
+     "teamNumber": 20248
+    },
+    {
+     "displayTeamNumber": "15724",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Darth Innovators ",
+     "teamNumber": 15724
+    },
+    {
+     "displayTeamNumber": "28000",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "BraveBot 67",
+     "teamNumber": 28000
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:41:52.107",
+   "description": "Qualification 30",
+   "matchNumber": 30,
+   "postResultTime": "2026-12-05T14:48:46.2",
+   "series": 0,
+   "startTime": "2026-12-05T13:54:00",
+   "teams": [
+    {
+     "displayTeamNumber": "17352",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "The Robotic Rangers",
+     "teamNumber": 17352
+    },
+    {
+     "displayTeamNumber": "27461",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Tahquamenon Marvels",
+     "teamNumber": 27461
+    },
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    },
+    {
+     "displayTeamNumber": "23411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "TC Titans - Artemis",
+     "teamNumber": 23411
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:37:04.014",
+   "description": "Qualification 31",
+   "matchNumber": 31,
+   "postResultTime": "2026-12-05T14:41:07.323",
+   "series": 0,
+   "startTime": "2026-12-05T13:58:30",
+   "teams": [
+    {
+     "displayTeamNumber": "20246",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Brave Battle Bots",
+     "teamNumber": 20246
+    },
+    {
+     "displayTeamNumber": "23588",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Junkyard Pups",
+     "teamNumber": 23588
+    },
+    {
+     "displayTeamNumber": "21622",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "RoboHornets",
+     "teamNumber": 21622
+    },
+    {
+     "displayTeamNumber": "5411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Green",
+     "teamNumber": 5411
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:55:10.239",
+   "description": "Qualification 32",
+   "matchNumber": 32,
+   "postResultTime": "2026-12-05T15:01:24.565",
+   "series": 0,
+   "startTime": "2026-12-05T14:03:00",
+   "teams": [
+    {
+     "displayTeamNumber": "10698",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Mad Mechanics ",
+     "teamNumber": 10698
+    },
+    {
+     "displayTeamNumber": "31908",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Titanium Tridents",
+     "teamNumber": 31908
+    },
+    {
+     "displayTeamNumber": "14791",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Galactic Gears",
+     "teamNumber": 14791
+    },
+    {
+     "displayTeamNumber": "23410",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "TC Titans - Apollo",
+     "teamNumber": 23410
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T14:50:07.33",
+   "description": "Qualification 33",
+   "matchNumber": 33,
+   "postResultTime": "2026-12-05T14:54:04.561",
+   "series": 0,
+   "startTime": "2026-12-05T14:07:30",
+   "teams": [
+    {
+     "displayTeamNumber": "10474",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Artificial Intellegence",
+     "teamNumber": 10474
+    },
+    {
+     "displayTeamNumber": "15814",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Metal Makers",
+     "teamNumber": 15814
+    },
+    {
+     "displayTeamNumber": "34098",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Crash N Burners",
+     "teamNumber": 34098
+    },
+    {
+     "displayTeamNumber": "27689",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "AnchorBits",
+     "teamNumber": 27689
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:02:36.612",
+   "description": "Qualification 34",
+   "matchNumber": 34,
+   "postResultTime": "2026-12-05T15:11:37.999",
+   "series": 0,
+   "startTime": "2026-12-05T14:12:00",
+   "teams": [
+    {
+     "displayTeamNumber": "31738",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Omnibots",
+     "teamNumber": 31738
+    },
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    },
+    {
+     "displayTeamNumber": "13284",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "SnowBots Silver",
+     "teamNumber": 13284
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:06:49.378",
+   "description": "Qualification 35",
+   "matchNumber": 35,
+   "postResultTime": "2026-12-05T15:12:06.662",
+   "series": 0,
+   "startTime": "2026-12-05T14:16:30",
+   "teams": [
+    {
+     "displayTeamNumber": "5292",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Red Storm Robotics-White",
+     "teamNumber": 5292
+    },
+    {
+     "displayTeamNumber": "15104",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Static Eagles",
+     "teamNumber": 15104
+    },
+    {
+     "displayTeamNumber": "20247",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "BraveBot 47",
+     "teamNumber": 20247
+    },
+    {
+     "displayTeamNumber": "20159",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": " Holy Gears",
+     "teamNumber": 20159
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:13:02.959",
+   "description": "Qualification 36",
+   "matchNumber": 36,
+   "postResultTime": "2026-12-05T15:17:12.126",
+   "series": 0,
+   "startTime": "2026-12-05T14:21:00",
+   "teams": [
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    },
+    {
+     "displayTeamNumber": "8621",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Blue",
+     "teamNumber": 8621
+    },
+    {
+     "displayTeamNumber": "6294",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Atomic Toads",
+     "teamNumber": 6294
+    },
+    {
+     "displayTeamNumber": "39391",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "FPROTO ",
+     "teamNumber": 39391
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:17:45.364",
+   "description": "Qualification 37",
+   "matchNumber": 37,
+   "postResultTime": "2026-12-05T15:21:42.232",
+   "series": 0,
+   "startTime": "2026-12-05T14:25:30",
+   "teams": [
+    {
+     "displayTeamNumber": "37680",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "TC Titans - Orion",
+     "teamNumber": 37680
+    },
+    {
+     "displayTeamNumber": "38293",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "AnchorBytes",
+     "teamNumber": 38293
+    },
+    {
+     "displayTeamNumber": "24654",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "BraveBot Jr",
+     "teamNumber": 24654
+    },
+    {
+     "displayTeamNumber": "17401",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Junk Yard Dogs",
+     "teamNumber": 17401
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:22:08.737",
+   "description": "Qualification 38",
+   "matchNumber": 38,
+   "postResultTime": "2026-12-05T15:26:58.397",
+   "series": 0,
+   "startTime": "2026-12-05T14:30:00",
+   "teams": [
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    },
+    {
+     "displayTeamNumber": "34098",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Crash N Burners",
+     "teamNumber": 34098
+    },
+    {
+     "displayTeamNumber": "10698",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Mad Mechanics ",
+     "teamNumber": 10698
+    },
+    {
+     "displayTeamNumber": "32241",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Nanoherd",
+     "teamNumber": 32241
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:27:20.872",
+   "description": "Qualification 39",
+   "matchNumber": 39,
+   "postResultTime": "2026-12-05T15:32:33.155",
+   "series": 0,
+   "startTime": "2026-12-05T14:34:30",
+   "teams": [
+    {
+     "displayTeamNumber": "38168",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Holy Gears Next Gen",
+     "teamNumber": 38168
+    },
+    {
+     "displayTeamNumber": "14791",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Galactic Gears",
+     "teamNumber": 14791
+    },
+    {
+     "displayTeamNumber": "13284",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "SnowBots Silver",
+     "teamNumber": 13284
+    },
+    {
+     "displayTeamNumber": "15814",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Metal Makers",
+     "teamNumber": 15814
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:32:59.803",
+   "description": "Qualification 40",
+   "matchNumber": 40,
+   "postResultTime": "2026-12-05T15:37:08.833",
+   "series": 0,
+   "startTime": "2026-12-05T14:39:00",
+   "teams": [
+    {
+     "displayTeamNumber": "31738",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Omnibots",
+     "teamNumber": 31738
+    },
+    {
+     "displayTeamNumber": "10474",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Artificial Intellegence",
+     "teamNumber": 10474
+    },
+    {
+     "displayTeamNumber": "21622",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "RoboHornets",
+     "teamNumber": 21622
+    },
+    {
+     "displayTeamNumber": "5292",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Red Storm Robotics-White",
+     "teamNumber": 5292
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:38:53.834",
+   "description": "Qualification 41",
+   "matchNumber": 41,
+   "postResultTime": "2026-12-05T15:43:14.625",
+   "series": 0,
+   "startTime": "2026-12-05T14:43:30",
+   "teams": [
+    {
+     "displayTeamNumber": "20248",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": " Jr BraveBots",
+     "teamNumber": 20248
+    },
+    {
+     "displayTeamNumber": "6294",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Atomic Toads",
+     "teamNumber": 6294
+    },
+    {
+     "displayTeamNumber": "17352",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "The Robotic Rangers",
+     "teamNumber": 17352
+    },
+    {
+     "displayTeamNumber": "31908",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Titanium Tridents",
+     "teamNumber": 31908
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:44:10.903",
+   "description": "Qualification 42",
+   "matchNumber": 42,
+   "postResultTime": "2026-12-05T15:48:22.801",
+   "series": 0,
+   "startTime": "2026-12-05T14:48:00",
+   "teams": [
+    {
+     "displayTeamNumber": "20246",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Brave Battle Bots",
+     "teamNumber": 20246
+    },
+    {
+     "displayTeamNumber": "39391",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "FPROTO ",
+     "teamNumber": 39391
+    },
+    {
+     "displayTeamNumber": "37680",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "TC Titans - Orion",
+     "teamNumber": 37680
+    },
+    {
+     "displayTeamNumber": "23410",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "TC Titans - Apollo",
+     "teamNumber": 23410
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:49:14.981",
+   "description": "Qualification 43",
+   "matchNumber": 43,
+   "postResultTime": "2026-12-05T15:53:44.489",
+   "series": 0,
+   "startTime": "2026-12-05T14:52:30",
+   "teams": [
+    {
+     "displayTeamNumber": "15724",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Darth Innovators ",
+     "teamNumber": 15724
+    },
+    {
+     "displayTeamNumber": "24654",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "BraveBot Jr",
+     "teamNumber": 24654
+    },
+    {
+     "displayTeamNumber": "27461",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Tahquamenon Marvels",
+     "teamNumber": 27461
+    },
+    {
+     "displayTeamNumber": "20159",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": " Holy Gears",
+     "teamNumber": 20159
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:54:42.345",
+   "description": "Qualification 44",
+   "matchNumber": 44,
+   "postResultTime": "2026-12-05T15:58:36.132",
+   "series": 0,
+   "startTime": "2026-12-05T14:57:00",
+   "teams": [
+    {
+     "displayTeamNumber": "38293",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "AnchorBytes",
+     "teamNumber": 38293
+    },
+    {
+     "displayTeamNumber": "23588",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Junkyard Pups",
+     "teamNumber": 23588
+    },
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T15:58:57.115",
+   "description": "Qualification 45",
+   "matchNumber": 45,
+   "postResultTime": "2026-12-05T16:03:06.905",
+   "series": 0,
+   "startTime": "2026-12-05T15:01:30",
+   "teams": [
+    {
+     "displayTeamNumber": "17401",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Junk Yard Dogs",
+     "teamNumber": 17401
+    },
+    {
+     "displayTeamNumber": "28000",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "BraveBot 67",
+     "teamNumber": 28000
+    },
+    {
+     "displayTeamNumber": "5411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Green",
+     "teamNumber": 5411
+    },
+    {
+     "displayTeamNumber": "20247",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "BraveBot 47",
+     "teamNumber": 20247
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T16:03:26.422",
+   "description": "Qualification 46",
+   "matchNumber": 46,
+   "postResultTime": "2026-12-05T16:10:36.482",
+   "series": 0,
+   "startTime": "2026-12-05T15:06:00",
+   "teams": [
+    {
+     "displayTeamNumber": "23411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "TC Titans - Artemis",
+     "teamNumber": 23411
+    },
+    {
+     "displayTeamNumber": "15104",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Static Eagles",
+     "teamNumber": 15104
+    },
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "27689",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "AnchorBits",
+     "teamNumber": 27689
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T16:11:27.99",
+   "description": "Qualification 47",
+   "matchNumber": 47,
+   "postResultTime": "2026-12-05T16:15:16.506",
+   "series": 0,
+   "startTime": "2026-12-05T15:10:30",
+   "teams": [
+    {
+     "displayTeamNumber": "21622",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "RoboHornets",
+     "teamNumber": 21622
+    },
+    {
+     "displayTeamNumber": "13284",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "SnowBots Silver",
+     "teamNumber": 13284
+    },
+    {
+     "displayTeamNumber": "8621",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "G3: Geeks, Gears, & Gadgets Blue",
+     "teamNumber": 8621
+    },
+    {
+     "displayTeamNumber": "34098",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Crash N Burners",
+     "teamNumber": 34098
+    }
+   ],
+   "tournamentLevel": "QUALIFICATION",
+   "videoURL": null
+  }
+ ]
+}

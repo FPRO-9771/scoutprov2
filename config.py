@@ -27,6 +27,11 @@ class Config:
     # The Blue Alliance API
     TBA_API_KEY = os.environ.get('TBA_API_KEY')
 
+    # FIRST's FTC Events API (free: https://ftc-events.firstinspires.org/services/API).
+    # Without these, FTC data comes from FTCScout alone.
+    FTC_API_USERNAME = os.environ.get('FTC_API_USERNAME')
+    FTC_API_TOKEN = os.environ.get('FTC_API_TOKEN')
+
     # Dev-only: treat every match as unplayed so past events render priority UI as if live
     DEV_PRETEND_UNPLAYED = os.environ.get('DEV_PRETEND_UNPLAYED') == '1'
 

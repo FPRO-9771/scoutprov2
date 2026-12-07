@@ -6,7 +6,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
 - Flask + SQLAlchemy + Flask-Migrate
 - No CSS or JS framework: one stylesheet (`static/css/app.css`) and small plain scripts, mobile-first
 - Heroku (PostgreSQL in prod, SQLite in dev)
-- External event/match data through providers (`web/providers/`): The Blue Alliance for FRC, FTCScout for FTC
+- External event/match data through providers (`web/providers/`): The Blue Alliance for FRC; FIRST's FTC Events API for FTC, with FTCScout behind it
 
 ## Project Structure
 - `app.py` — entry point, creates app via factory
@@ -77,4 +77,4 @@ pytest
 - Pages never wait on a provider: the cache answers from its last copy and refreshes in the background, and anything
   provider-only on a page (rank, videos) is loaded after it renders. Adapters call `note_failure()` when a request fails
 - Tests never hit the network: use the `fake_provider` fixture, or `tests/tba_fixtures.py` to replay
-  the recorded TBA payloads in `tests/fixtures/tba/` (`tests/ftcscout_fixtures.py` does the same for FTCScout)
+  the recorded TBA payloads in `tests/fixtures/tba/` (`tests/ftcscout_fixtures.py` and `tests/ftcevents_fixtures.py` do the same for FTCScout and FIRST)

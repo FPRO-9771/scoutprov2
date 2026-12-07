@@ -1,0 +1,39 @@
+{
+ "eventCount": 1,
+ "events": [
+  {
+   "address": "172 N Park St",
+   "city": "Pellston",
+   "code": "USMIPEQ",
+   "coordinates": {
+    "coordinates": [
+     -84.78131,
+     45.55291
+    ],
+    "type": "Point"
+   },
+   "country": "USA",
+   "dateEnd": "2026-12-05T00:00:00",
+   "dateStart": "2026-12-04T00:00:00",
+   "districtCode": "",
+   "divisionCode": null,
+   "eventId": "439a7c9c-42ce-6841-8d40-d149617ab31f",
+   "fieldCount": 2,
+   "hybrid": false,
+   "leagueCode": null,
+   "liveStreamUrl": "https://fimav.us/live/2026/USMIPEQ",
+   "name": "Pellston Qualifier",
+   "published": true,
+   "regionCode": "USMI",
+   "remote": false,
+   "stateprov": "MI",
+   "timezone": "America/New_York",
+   "type": "2",
+   "typeName": "Qualifier",
+   "venue": "Pellston Middle/High School",
+   "volunteerUrl": "https://my.firstinspires.org/Volunteers/Wizard/Search/2?EventId=81836",
+   "webcasts": null,
+   "website": "https://firstinmichigan.us/FTC/events/"
+  }
+ ]
+}

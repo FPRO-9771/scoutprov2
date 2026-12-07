@@ -5,8 +5,7 @@ Branch: `frame-rebuild`. Separate from the multi-league plan in `README.md` (tha
 ## Where this stands (2026-12-06) — start here
 
 **Built, not released.** All phases are on `frame-rebuild`: 1, 2, 3a and 4 are
-3b and 3c are committed, and `main` has been fast-forwarded to it locally (not
-pushed). The header badge for unsent reports (2026-12-06) is in the working tree. 239 tests passing, no database migrations.
+3b, 3c and the header badge for unsent reports are on `main` (pushed 2026-12-07). 239 tests passing, no database migrations.
 
 The coach wants this released before the next event (about 2026-12-12), together
 with a fix for FTC live data: see `06-ftc-live-data.md`. Pellston (2026-12-05)

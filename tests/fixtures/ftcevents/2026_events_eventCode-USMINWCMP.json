@@ -1,0 +1,39 @@
+{
+ "eventCount": 1,
+ "events": [
+  {
+   "address": "4000 Whiting Dr",
+   "city": "Midland",
+   "code": "USMINWCMP",
+   "coordinates": {
+    "coordinates": [
+     -84.27548,
+     43.62969
+    ],
+    "type": "Point"
+   },
+   "country": "USA",
+   "dateEnd": "2026-12-12T00:00:00",
+   "dateStart": "2026-12-10T00:00:00",
+   "districtCode": "",
+   "divisionCode": null,
+   "eventId": "ec7659ca-cb0c-0547-833d-c986d809fe59",
+   "fieldCount": 1,
+   "hybrid": false,
+   "leagueCode": null,
+   "liveStreamUrl": "",
+   "name": "Michigan - FiM Championship NW",
+   "published": false,
+   "regionCode": "USMI",
+   "remote": false,
+   "stateprov": "MI",
+   "timezone": "America/New_York",
+   "type": "4",
+   "typeName": "Championship",
+   "venue": "Northwood University",
+   "volunteerUrl": "https://my.firstinspires.org/Volunteers/Wizard/Search/2?EventId=82175",
+   "webcasts": null,
+   "website": "https://firstinmichigan.us/FTC/events/"
+  }
+ ]
+}

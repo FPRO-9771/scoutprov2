@@ -19,8 +19,8 @@ CACHED_METHODS = {
 }
 
 # Seconds a copy counts as fresh; anything not listed uses CacheService.DEFAULT_TTL.
-# Event matches drive "what's next", so they go stale fastest.
-TTLS = {'get_event_matches': 60}
+# Event matches drive "what's next", so they go stale fastest; rankings move after every match.
+TTLS = {'get_event_matches': 60, 'get_event_rankings': 120}
 RETRY_AFTER_FAILURE = 30
 
 _refreshing = set()     # cache keys with a background fetch under way

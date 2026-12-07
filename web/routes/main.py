@@ -6,6 +6,7 @@ from web.auth import login_required
 from web.extensions import db
 from web.models.event import Event
 from web.models.game import Game
+from web.services.import_service import ImportService
 from web.services.outcome_service import OutcomeService
 from web.services.priority_service import PriorityService
 from web.services.team_service import TeamService
@@ -26,6 +27,7 @@ def index():
 @login_required
 def home():
     event = db.session.get(Event, session['event_id'])
+    ImportService.sync_schedule(event)
     leaderboard = OutcomeService.get_event_scout_leaderboard(session['event_id'])
     team_number = get_current_team_number()
     next_match = PriorityService.get_next_match(event, team_number)

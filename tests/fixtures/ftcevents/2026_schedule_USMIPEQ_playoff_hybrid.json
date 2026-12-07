@@ -1,0 +1,524 @@
+{
+ "schedule": [
+  {
+   "actualStartTime": "2026-12-05T16:55:23.138",
+   "description": "Upper Bracket  Round 1 Match 1",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T16:59:31.062",
+   "series": 1,
+   "startTime": "2026-12-05T16:50:00",
+   "teams": [
+    {
+     "displayTeamNumber": "27689",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "AnchorBits",
+     "teamNumber": 27689
+    },
+    {
+     "displayTeamNumber": "10698",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Mad Mechanics ",
+     "teamNumber": 10698
+    },
+    {
+     "displayTeamNumber": "37680",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "TC Titans - Orion",
+     "teamNumber": 37680
+    },
+    {
+     "displayTeamNumber": "23410",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "TC Titans - Apollo",
+     "teamNumber": 23410
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T17:01:22.721",
+   "description": "Upper Bracket  Round 1 Match 2",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T17:06:57.734",
+   "series": 2,
+   "startTime": "2026-12-05T16:56:00",
+   "teams": [
+    {
+     "displayTeamNumber": "23411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "TC Titans - Artemis",
+     "teamNumber": 23411
+    },
+    {
+     "displayTeamNumber": "39391",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "FPROTO ",
+     "teamNumber": 39391
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    },
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T17:07:36.931",
+   "description": "Upper Bracket  Round 2 Match 3",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T17:12:19.919",
+   "series": 3,
+   "startTime": "2026-12-05T17:02:00",
+   "teams": [
+    {
+     "displayTeamNumber": "15104",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Static Eagles",
+     "teamNumber": 15104
+    },
+    {
+     "displayTeamNumber": "5292",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Red Storm Robotics-White",
+     "teamNumber": 5292
+    },
+    {
+     "displayTeamNumber": "27689",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "AnchorBits",
+     "teamNumber": 27689
+    },
+    {
+     "displayTeamNumber": "10698",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Mad Mechanics ",
+     "teamNumber": 10698
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T17:13:26.705",
+   "description": "Upper Bracket  Round 2 Match 4",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T17:17:36.505",
+   "series": 4,
+   "startTime": "2026-12-05T17:08:00",
+   "teams": [
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    },
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    },
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T17:23:55.957",
+   "description": "Lower Bracket  Round 3 Match 5",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T17:28:03.393",
+   "series": 5,
+   "startTime": "2026-12-05T17:14:00",
+   "teams": [
+    {
+     "displayTeamNumber": "27689",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "AnchorBits",
+     "teamNumber": 27689
+    },
+    {
+     "displayTeamNumber": "10698",
+     "dq": false,
+     "noShow": false,
+     "onField": false,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Mad Mechanics ",
+     "teamNumber": 10698
+    },
+    {
+     "displayTeamNumber": "23411",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "TC Titans - Artemis",
+     "teamNumber": 23411
+    },
+    {
+     "displayTeamNumber": "39391",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "FPROTO ",
+     "teamNumber": 39391
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T17:28:36.344",
+   "description": "Lower Bracket  Round 3 Match 6",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T17:32:58.331",
+   "series": 6,
+   "startTime": "2026-12-05T17:20:00",
+   "teams": [
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "37680",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "TC Titans - Orion",
+     "teamNumber": 37680
+    },
+    {
+     "displayTeamNumber": "23410",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "TC Titans - Apollo",
+     "teamNumber": 23410
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T17:36:08.469",
+   "description": "Upper Bracket  Round 4 Match 7",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T17:41:51.563",
+   "series": 7,
+   "startTime": "2026-12-05T17:26:00",
+   "teams": [
+    {
+     "displayTeamNumber": "15104",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Static Eagles",
+     "teamNumber": 15104
+    },
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    },
+    {
+     "displayTeamNumber": "5292",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Red Storm Robotics-White",
+     "teamNumber": 5292
+    },
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T17:43:04.833",
+   "description": "Lower Bracket  Round 4 Match 8",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T17:50:34.727",
+   "series": 8,
+   "startTime": "2026-12-05T17:32:00",
+   "teams": [
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    },
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "23411",
+     "dq": true,
+     "noShow": true,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "TC Titans - Artemis",
+     "teamNumber": 23411
+    },
+    {
+     "displayTeamNumber": "39391",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "FPROTO ",
+     "teamNumber": 39391
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T18:06:57.904",
+   "description": "Lower Bracket  Round 5 Match 9",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T18:12:32.422",
+   "series": 9,
+   "startTime": "2026-12-05T17:50:00",
+   "teams": [
+    {
+     "displayTeamNumber": "39016",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "Tech BraveBots White",
+     "teamNumber": 39016
+    },
+    {
+     "displayTeamNumber": "13533",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Tech BraveBots Purple",
+     "teamNumber": 13533
+    },
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    },
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  },
+  {
+   "actualStartTime": "2026-12-05T18:24:28.555",
+   "description": "Final Bracket  Round 6 Match 10",
+   "matchNumber": 1,
+   "postResultTime": "2026-12-05T18:30:23.817",
+   "series": 10,
+   "startTime": "2026-12-05T18:08:00",
+   "teams": [
+    {
+     "displayTeamNumber": "15104",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red1",
+     "surrogate": false,
+     "teamName": "Static Eagles",
+     "teamNumber": 15104
+    },
+    {
+     "displayTeamNumber": "5292",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Red2",
+     "surrogate": false,
+     "teamName": "Red Storm Robotics-White",
+     "teamNumber": 5292
+    },
+    {
+     "displayTeamNumber": "19250",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue1",
+     "surrogate": false,
+     "teamName": "Vikingbots",
+     "teamNumber": 19250
+    },
+    {
+     "displayTeamNumber": "10723",
+     "dq": false,
+     "noShow": false,
+     "onField": true,
+     "station": "Blue2",
+     "surrogate": false,
+     "teamName": "SnowBots Blue",
+     "teamNumber": 10723
+    }
+   ],
+   "tournamentLevel": "PLAYOFF",
+   "videoURL": null
+  }
+ ]
+}
