@@ -2,6 +2,48 @@
 
 Branch: `frame-rebuild`. Separate from the multi-league plan in `README.md` (that work is done).
 
+## Where this stands (2026-12-06) — start here
+
+**Built, committed, not merged, not released.** Phases 1, 2, 3a and 4 are on
+`frame-rebuild` (4 commits ahead of `main`, 227 tests passing, no database
+migrations). Phase 3b is not started.
+
+The coach wants this released before the next event (about 2026-12-12), together
+with a fix for FTC live data: see `06-ftc-live-data.md`. Pellston (2026-12-05)
+ran on the old version and confirmed slow loading is the main problem.
+
+### To release
+
+1. **Merge `main` into `frame-rebuild`.** `main` has one commit this branch
+   lacks: production moved to Cloud Run with SQLite saved to a Cloud Storage
+   bucket (`web/db_backup.py`). The only conflict is `Procfile`: **keep `main`'s
+   line.** Its single worker is required, because the database is one local
+   file; the two-worker line from phase 4 here is wrong for that setup.
+2. **Check phase 4 against Cloud Run.** Not looked at yet:
+   - the provider cache refreshes on a background thread; find out whether the
+     service gives threads CPU between requests, or the refresh may stall
+   - the cache is per process and empty after every cold start, so the first
+     page after one waits on the provider
+   - `db_backup` copies the database after each request that changed data;
+     confirm that works with the outbox's JSON answers and with compression
+3. **Try it on real phones.** Everything was checked in desktop Chrome only.
+   On an iPhone and an Android phone: first-visit splash, the save dialog, saving
+   with airplane mode on and off again, the saved-copy banner, `/offline`.
+4. **Paths never run in a browser:** the outbox signing back in after a 401; the
+   "couldn't send, show a mentor" message; two scouts sharing one phone; the
+   admin pages (they render in tests but were not looked at).
+5. **On the live data:** Admin → Games must show no red warning (every game's
+   name has to match a definition: `BioBuzz`, `Rebuilt`). Old Rebuilt scouting
+   should still show on team pages and analytics.
+6. **Deploy outside an event, with a copy of the live database taken first.**
+   Then smoke test: sign in, scout a robot and a match, analytics, match prep.
+
+### After release
+
+- **Phase 3b** (scout any match with no signal at all): designed in outline
+  below, not built. It changes how scouts pick a robot.
+- Drop the unused `Game.score_config` column and its admin field (needs a migration).
+
 Who uses this: kids and non-technical parents, on phones, in the stands, on venue
 wifi or a weak mobile signal. If a page takes 20 seconds and says nothing, they
 decide it's broken and stop scouting.
@@ -200,8 +242,9 @@ This changes how scouts pick a robot, so agree the design before building it.
    (`freshness` in `components/waiting.html`).
 4. **Team page** loads rank, past events and videos after it renders, the same
    way match prep does (`static/js/remote-summary.js`, `/teams/<n>/remote`).
-5. **Server.** `Procfile` runs gunicorn with threaded workers, so one slow
-   request doesn't stop the others.
+5. **Server.** `Procfile` here runs gunicorn with two threaded workers. This was
+   written for Heroku and is superseded: `main`'s Cloud Run `Procfile` (one
+   worker, eight threads) already gives the threading and must be kept on merge.
 
 **Not done:** lazy-loading the analytics table (it is 6.6 KB compressed now, so
 not worth it) and checking the Heroku dyno type (see Open items).
@@ -238,6 +281,7 @@ scout must act on.
 
 ## Open items
 
-- Confirm the Heroku dyno type (Eco sleeps after 30 minutes idle).
+- Hosting is now Cloud Run (see "To release" at the top); the Heroku notes in
+  `docs/heroku-deploy.md` and `CLAUDE.md` describe the old setup.
 - Phone/browser mix among scouts (iOS Safari limits background sync; the outbox
   must also flush on page open and on a timer — planned for, but worth knowing).

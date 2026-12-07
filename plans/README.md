@@ -1,3 +1,14 @@
+# Plans
+
+**Current work (2026-12-06), both due before the next event (about 2026-12-12):**
+
+1. [Frame rebuild](frame-rebuild.md) — built on the `frame-rebuild` branch, not
+   yet merged or released. Its "Where this stands" section has the release steps.
+2. [FTC live data](06-ftc-live-data.md) — match schedule and rankings did not
+   come through at Pellston. Not started.
+
+The rest of this file is the earlier multi-league plan, which is done.
+
 # Multi-League ScoutPro (FRC + FTC)
 
 Goal: one ScoutPro app that serves both **FPRO** (FRC 9771) and **FPROTO** (FTC),

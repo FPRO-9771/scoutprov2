@@ -24,7 +24,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
 - `web/assets.py` — `static_url()` (fingerprinted, cached forever) and `icon()`
 - `tools/build_icons.py` — rebuilds `static/icons.svg` when an icon is added
 - `web/leagues.py` — supported leagues (FRC, FTC) and per-league facts (alliance size)
-- `plans/` — work plans: `README.md` + numbered files for multi-league (done), `frame-rebuild.md` for the current clean/fast/calm rebuild
+- `plans/` — work plans. Start with `plans/README.md`: it names the current work and where each piece stands
 - `web/games/` — one definition module per game (form fields, metrics, column lists); every game has one
 - `seed_data.py` — seeds home teams (FPRO, FPROTO) and games
 
