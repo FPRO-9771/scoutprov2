@@ -1244,6 +1244,24 @@ tr[data-href] {
 .scoring-guide th { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); }
 .scoring-guide > :last-child { margin-bottom: 0; }
 
+/* ─── Instructions: numbered steps, and text to copy ─── */
+.steps { padding-left: 1.25rem; }
+.steps li { margin-bottom: 0.5rem; }
+.steps > :last-child { margin-bottom: 0; }
+
+.copy-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem;
+    margin-top: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+}
+.copy-row > :first-child { overflow-wrap: anywhere; min-width: 0; }
+.copy-row .btn { flex: none; }
+
 /* ─── Game-definition scouting controls ─── */
 .scout-label {
     font-weight: 700;

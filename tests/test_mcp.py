@@ -146,12 +146,31 @@ def test_code_goes_back_to_claude_with_its_state(mcp_app):
     assert params['state'] == ['xyz']
 
 
+def test_code_says_who_issued_it(mcp_app):
+    """ChatGPT keeps one fixed redirect address only for servers that send `iss` (RFC 9207)."""
+    client = mcp_app.test_client()
+    server = client.get('/.well-known/oauth-authorization-server').json
+    assert server['authorization_response_iss_parameter_supported'] is True
+    _, params = _code(client, _register(client).json['client_id'])
+    assert params['iss'] == [server['issuer']]
+
+
+@pytest.mark.parametrize('redirect_uri', [
+    'https://chatgpt.com/connector_platform_oauth_redirect', 'https://chatgpt.com/connector/oauth/abc123'])
+def test_chatgpt_can_register(mcp_app, redirect_uri):
+    client = mcp_app.test_client()
+    resp = _register(client, redirect_uri)
+    assert resp.status_code == 201
+    assert _authorize(client, resp.json['client_id'], redirect_uri).status_code == 302
+
+
 def test_someone_not_on_the_list_is_turned_away(mcp_app):
     client = mcp_app.test_client()
     mcp_app.google_email = 'stranger@example.com'
     back, params = _code(client, _register(client).json['client_id'])
     assert back.status_code == 403
     assert b'stranger@example.com is not on the list' in back.data
+    assert b'href="/connect"' in back.data
     assert 'code' not in params
 
 

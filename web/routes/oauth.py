@@ -49,7 +49,10 @@ def authorization_server():
         grant_types_supported=['authorization_code', 'refresh_token'],
         code_challenge_methods_supported=['S256'],
         token_endpoint_auth_methods_supported=['none'],
-        scopes_supported=[SCOPE],
+        # offline_access: every sign-in gets a refresh token, and clients look for the name
+        scopes_supported=[SCOPE, 'offline_access'],
+        # Codes go back with `iss` (RFC 9207), which lets ChatGPT use one fixed redirect address
+        authorization_response_iss_parameter_supported=True,
     )
 
 
@@ -93,7 +96,7 @@ def authorize():
 def google_callback():
     login = OAuthService.read_login(request.args.get('state'))
     if not login:
-        return _no_access('That sign-in took too long. Go back to Claude and connect again.', 400)
+        return _no_access('That sign-in took too long. Go back to your AI app and connect again.', 400)
     if not request.args.get('code'):
         return _back_to_client(login['redirect_uri'], login['state'], error='access_denied')
 
@@ -101,7 +104,7 @@ def google_callback():
     user = OAuthService.user_for_email(email)
     if not user:
         who = email or 'That Google account'
-        return _no_access(f'{who} is not on the list for ScoutPro. Ask a lead mentor to add you.', 403)
+        return _no_access(f'{who} is not on the list for ScoutPro. Ask a lead mentor to add you.', 403, how_to=True)
     return _back_to_client(login['redirect_uri'], login['state'],
                            code=OAuthService.issue_code(user, login))
 
@@ -135,6 +138,7 @@ def _google_callback_url():
 def _back_to_client(redirect_uri, state, **params):
     if state:
         params['state'] = state
+    params['iss'] = public_url()
     return redirect(redirect_uri + ('&' if '?' in redirect_uri else '?') + urlencode(params))
 
 
@@ -142,5 +146,5 @@ def _refused(e):
     return jsonify(error=e.error, error_description=e.description), 400
 
 
-def _no_access(message, status):
-    return render_template('errors/no_access.html', message=message), status
+def _no_access(message, status, how_to=False):
+    return render_template('errors/no_access.html', message=message, how_to=how_to), status

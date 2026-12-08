@@ -456,3 +456,24 @@ def test_biobuzz_scouts_disagree_about_a_no_show(biobuzz_client, seeded_app):
     stats = _team_stats(seeded_app, 1234)
     assert stats['values']['teleop_cells'] is None
     assert stats['flags'] == [{'label': 'No show', 'count': 1}]
+
+
+# --- Connecting an AI (/connect) ---
+
+def test_connect_page_needs_no_sign_in_and_fills_in_claudes_form(client):
+    page = client.get('/connect', headers={'X-Forwarded-Proto': 'https', 'Host': 'scout.example'}).get_data(as_text=True)
+    assert ('https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=ScoutPro'
+            '&amp;connectorUrl=https%3A%2F%2Fscout.example%2Fmcp') in page
+    assert 'href="https://chatgpt.com/plugins"' in page
+    assert 'data-copy="https://scout.example/mcp"' in page
+    assert 'Send a lead mentor two things' in page
+
+
+def test_connect_page_tells_a_scout_where_they_stand(authed_client, seeded_app):
+    assert '<strong>testscout</strong>' in authed_client.get('/connect').get_data(as_text=True)
+    with seeded_app.app_context():
+        User.query.filter_by(username='testscout').one().email = 'scout@example.com'
+        db.session.commit()
+    page = authed_client.get('/connect').get_data(as_text=True)
+    assert 'testscout is on the list' in page
+    assert 'scout@example.com' not in page          # anyone can pick a name here, so never show the address

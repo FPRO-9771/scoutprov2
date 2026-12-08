@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, make_response
 
 from web.assets import offline_assets, offline_version
@@ -6,6 +8,7 @@ from web.auth import login_required
 from web.extensions import db
 from web.models.event import Event
 from web.models.game import Game
+from web.routes.oauth import public_url
 from web.services.import_service import ImportService
 from web.services.outcome_service import OutcomeService
 from web.services.priority_service import PriorityService
@@ -14,6 +17,12 @@ from web.services.user_service import UserService
 from web.utils.current_team import current_league, current_team, get_current_team_number
 
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+
+# Claude's "Add custom connector" box with the name and address filled in, and where ChatGPT
+# adds one (it takes nothing in the link, so that page has the address to copy)
+CLAUDE_ADD_CONNECTOR_URL = 'https://claude.ai/customize/connectors'
+CHATGPT_PLUGINS_URL = 'https://chatgpt.com/plugins'
+CONNECTOR_NAME = 'ScoutPro'
 
 main_bp = Blueprint('main', __name__)
 
@@ -58,6 +67,19 @@ def service_worker():
 def styleguide():
     """Every shared piece of UI on one page, for whoever is building the next one."""
     return render_template('styleguide.html')
+
+
+@main_bp.route('/connect')
+def connect():
+    """How to add ScoutPro to Claude or ChatGPT (docs/mcp.md). Open to anyone, so the
+    link can be sent to a parent who has never signed in here."""
+    mcp_url = public_url('/mcp')
+    user = UserService.get(session['user_id']) if session.get('user_id') else None
+    return render_template(
+        'connect.html', mcp_url=mcp_url, name=CONNECTOR_NAME, user=user,
+        claude_url=CLAUDE_ADD_CONNECTOR_URL + '?' + urlencode({
+            'modal': 'add-custom-connector', 'connectorName': CONNECTOR_NAME, 'connectorUrl': mcp_url}),
+        chatgpt_url=CHATGPT_PLUGINS_URL)
 
 
 @main_bp.route('/scoring-guide')

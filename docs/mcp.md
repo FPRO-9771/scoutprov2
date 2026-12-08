@@ -1,7 +1,12 @@
-# ScoutPro in Claude (MCP)
+# ScoutPro in Claude and ChatGPT (MCP)
 
-Mentors can add ScoutPro to Claude as a connector and ask about, or add to, the scouting
-data. The connector address is `https://scout.fpro.team/mcp`.
+Mentors, students and parents can add ScoutPro to Claude or ChatGPT as a connector and ask
+about, or add to, the scouting data. The connector address is `https://scout.fpro.team/mcp`.
+
+The instructions to send people are the `/connect` page (`templates/connect.html`), which needs
+no sign-in. Its Claude button opens Claude's "Add custom connector" box with the name and address
+filled in; ChatGPT has no such link, so its button opens the plugins page and the address is there
+to copy. OpenAI offers custom MCP servers on Business, Enterprise and Edu accounts, on the web only.
 
 ## Who can connect
 
@@ -64,8 +69,10 @@ and asks Google who the person is:
    an access token (1 hour) and a refresh token (30 days).
 
 Nothing is stored: client ids, codes and tokens are values signed with `SECRET_KEY`, so
-changing `SECRET_KEY` signs everyone out. Only `claude.ai`, `claude.com` and programs on
-the mentor's own computer (Claude Code) can be sent a code.
+changing `SECRET_KEY` signs everyone out. Only `claude.ai`, `claude.com`, `chatgpt.com` and
+programs on the mentor's own computer (Claude Code) can be sent a code. The code goes back with
+`iss` (RFC 9207), which ChatGPT needs to use its one fixed redirect address. Signing in from
+ChatGPT is built from OpenAI's documentation and has not been tried with a real ChatGPT account.
 
 ## Setting up
 

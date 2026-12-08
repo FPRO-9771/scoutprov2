@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import page_header, empty_state, team_label %}
+{% from "components/ui.html" import page_header, empty_state, team_label, copy_row %}
 {% from "components/waiting.html" import status_note %}
 {% block title %}Style Guide — ScoutPro{% endblock %}
 
@@ -122,6 +122,11 @@
         <tbody><tr><td>9771</td><td>12.5</td></tr><tr><td>1234</td><td>8</td></tr></tbody>
     </table>
 </div>
+{% endcall %}
+
+{% call example('Steps and text to copy', 'class="steps" on an <ol> · {{ copy_row(text) }}, code=false for plain words') %}
+<ol class="steps"><li>Do this first.</li><li>Then paste this:</li></ol>
+{{ copy_row('https://example.com/mcp') }}
 {% endcall %}
 
 {% call example('Empty state', "{{ empty_state('robot', 'No teams found at this event.') }}") %}

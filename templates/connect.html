@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import page_header, copy_row %}
+{% block title %}Connect your AI — ScoutPro{% endblock %}
+
+{# How a student or parent adds ScoutPro to Claude or ChatGPT. Open without signing in.
+   The addresses come from main.connect; what the connector does is in docs/mcp.md. #}
+{% block content %}
+{{ page_header('Connect your AI', back=url_for('main.home'), subtitle='Ask Claude or ChatGPT about our scouting') }}
+
+<p>Add ScoutPro to your AI app and it can read what our scouts have collected: who we play next,
+    how a team has done this season, which robots still need watching. It is optional, and it sees
+    only ScoutPro, nothing else of yours.</p>
+
+<div class="card mb-3">
+    <div class="card-header fw-bold">1. Get on the list</div>
+    <div class="card-body">
+        {% if user and user.email %}
+        <div class="alert alert-success"><span>{{ icon('check-circle') }} {{ user.username }} is on the list.
+            Sign in below with the Google account you gave us.</span></div>
+        {% else %}
+        <p>Send a lead mentor two things:</p>
+        <ol class="steps">
+            <li>Your name in ScoutPro{% if user %}: <strong>{{ user.username }}</strong>{% else %}
+                (the one you pick when you sign in here){% endif %}</li>
+            <li>The email address of your Google account: Gmail, or a school or work account that signs in with Google</li>
+        </ol>
+        <p class="mb-0">Once they have added you, carry on below. Until then the sign-in step will say you are not on the list.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header fw-bold">2. Add ScoutPro to Claude</div>
+    <div class="card-body">
+        <a href="{{ claude_url }}" target="_blank" rel="noopener" class="btn btn-primary w-100 mb-3">
+            {{ icon('box-arrow-up-right') }} Add ScoutPro to Claude
+        </a>
+        <ol class="steps">
+            <li>The button opens Claude with the name and address filled in. Sign in to Claude if it asks, then choose <strong>Add</strong>.</li>
+            <li>When Claude offers to connect, say yes. Google asks who you are: pick the account you gave us.</li>
+            <li>Start a chat and ask something from the list at the bottom of this page.</li>
+        </ol>
+        <p class="form-text">Works on every Claude plan (the free plan allows one added connector). Add it in a browser
+            or the computer app; after that it is in the phone app too. On a Team or Enterprise plan an owner has to add it.</p>
+        <p class="form-text mb-2">Button not working? In Claude open <strong>Customize</strong>, then <strong>Connectors</strong>,
+            then <strong>Add</strong> and <strong>Add custom connector</strong>, and paste this address:</p>
+        {{ copy_row(mcp_url) }}
+        <p class="form-text mt-3 mb-2">In Claude Code, run this and then <code>/mcp</code> to sign in:</p>
+        {{ copy_row('claude mcp add --transport http scoutpro ' ~ mcp_url) }}
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header fw-bold">2. Or add it to ChatGPT</div>
+    <div class="card-body">
+        <div class="alert alert-warning"><span>OpenAI offers this on ChatGPT Business, Enterprise and Edu accounts,
+            in a browser on a computer. A personal account may not show the option.</span></div>
+        <a href="{{ chatgpt_url }}" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 mb-3">
+            {{ icon('box-arrow-up-right') }} Open ChatGPT's plugins page
+        </a>
+        <ol class="steps">
+            <li>Choose the <strong>+</strong> button, then <strong>Add custom MCP server</strong>.</li>
+            <li>Name it <strong>{{ name }}</strong> and paste this address under Connection:
+                {{ copy_row(mcp_url) }}</li>
+            <li>For authentication choose <strong>OAuth</strong>, tick <strong>I understand and want to continue</strong>,
+                then <strong>Create as a plugin</strong>.</li>
+            <li>Install the plugin. Google asks who you are: pick the account you gave us.</li>
+            <li>In a new chat type <strong>@{{ name }}</strong> and ask your question.</li>
+        </ol>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header fw-bold">3. Things to ask</div>
+    <div class="card-body">
+        {% for question in [
+            'Using ScoutPro, when is our next match and who are we playing with and against?',
+            'Using ScoutPro, which teams at our event have the strongest season so far?',
+            'Using ScoutPro, which robots should we scout next, and when can we watch them?',
+        ] %}
+        {{ copy_row(question, code=false) }}
+        {% endfor %}
+        <p class="form-text mt-3 mb-0">Your AI can also save scouting reports under your name, and asks you first.
+            Reports can't be collected again once an event is over, so only let it save what you mean to.</p>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header fw-bold">If it doesn't work</div>
+    <div class="card-body">
+        <p><strong>"… is not on the list for ScoutPro"</strong>: the Google account you picked is not the address we have.
+            Connect again and pick the other account, or send a lead mentor the address it showed.</p>
+        <p class="mb-0"><strong>To stop</strong>: remove ScoutPro from your AI app's connectors. A lead mentor can also take you off the list.</p>
+    </div>
+</div>
+{% endblock %}

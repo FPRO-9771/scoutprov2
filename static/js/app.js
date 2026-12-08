@@ -103,7 +103,7 @@ ScoutPro.showTab = selector => {
 };
 
 document.addEventListener('click', event => {
-    const target = event.target.closest('[data-tab], [data-toggle], [data-dismiss], [data-open-dialog], [data-close-dialog]');
+    const target = event.target.closest('[data-tab], [data-toggle], [data-dismiss], [data-open-dialog], [data-close-dialog], [data-copy]');
     if (!target) return;
     const data = target.dataset;
     if (data.tab) ScoutPro.showTab(data.tab);
@@ -114,6 +114,8 @@ document.addEventListener('click', event => {
     // Confirmation dialogs: <button data-open-dialog="#id"> and <button data-close-dialog>
     if (data.openDialog) document.querySelector(data.openDialog).showModal();
     if ('closeDialog' in data) target.closest('dialog').close();
+    // Copy text for pasting elsewhere: <button data-copy="the text">
+    if (data.copy && navigator.clipboard) navigator.clipboard.writeText(data.copy).then(() => ScoutPro.toast('copied'));
 });
 
 // The header menu (<details class="nav-menu">) closes on a tap anywhere else, on Escape,

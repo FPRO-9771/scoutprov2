@@ -3,7 +3,8 @@
 {% block title %}Can't connect — ScoutPro{% endblock %}
 
 {% block content %}
-{% call error_page('', 'primary', "Can't connect Claude to ScoutPro", message) %}
+{% call error_page('', 'primary', "Can't connect to ScoutPro", message) %}
+{% if how_to %}<a href="{{ url_for('main.connect') }}" class="btn btn-outline-primary">How to get added</a>{% endif %}
 <a href="{{ url_for('main.home') }}" class="btn btn-primary">{{ icon('house') }} Back to Home</a>
 {% endcall %}
 {% endblock %}

@@ -65,6 +65,7 @@
                             {{ icon('calendar-event') }}
                             <span>Change event <small>{{ session.get('event_name', '') }}</small></span>
                         </a>
+                        <a href="{{ url_for('main.connect') }}">{{ icon('chat-left-text') }} <span>Connect your AI</span></a>
                         <a href="{{ url_for('main.logout') }}">{{ icon('box-arrow-right') }} <span>Sign out</span></a>
                     </div>
                 </details>

@@ -1,4 +1,4 @@
-"""ScoutPro as a small OAuth 2.1 server, for Claude connecting to /mcp.
+"""ScoutPro as a small OAuth 2.1 server, for Claude (or ChatGPT) connecting to /mcp.
 
 Claude registers itself, sends the mentor here to sign in, and gets a token it
 sends with every /mcp call. Who the mentor is comes from Google; whether they
@@ -27,9 +27,9 @@ LOGIN_SECONDS = 600                     # from our authorize page to Google and 
 ACCESS_SECONDS = 3600
 REFRESH_SECONDS = 60 * 60 * 24 * 30
 
-# Where a signed-in mentor may be sent back to: Claude's apps, or a program on
-# their own machine (Claude Code). Anywhere else could be a page collecting tokens.
-REDIRECT_HOSTS = {'claude.ai', 'claude.com'}
+# Where a signed-in mentor may be sent back to: Claude's or ChatGPT's apps, or a program
+# on their own machine (Claude Code). Anywhere else could be a page collecting tokens.
+REDIRECT_HOSTS = {'claude.ai', 'claude.com', 'chatgpt.com'}
 LOOPBACK_HOSTS = {'localhost', '127.0.0.1', '::1'}
 
 GOOGLE_AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
@@ -81,7 +81,7 @@ class OAuthService:
         if not redirect_uris or not isinstance(redirect_uris, list) \
                 or not all(isinstance(u, str) and OAuthService.allowed_redirect(u) for u in redirect_uris):
             raise OAuthError('invalid_redirect_uri',
-                             'redirect_uris must be on claude.ai, claude.com or this computer')
+                             'redirect_uris must be on claude.ai, claude.com, chatgpt.com or this computer')
         return _sign('client', {'redirect_uris': redirect_uris, 'name': str(name or '')[:80]})
 
     @staticmethod

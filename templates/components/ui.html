@@ -60,3 +60,11 @@
     </div>
 </form>
 {% endmacro %}
+
+{# Text to paste somewhere else, with a button that copies it (static/js/app.js). code=false for plain words. #}
+{% macro copy_row(text, code=true) %}
+<div class="copy-row">
+    {% if code %}<code>{{ text }}</code>{% else %}<span>{{ text }}</span>{% endif %}
+    <button type="button" class="btn btn-sm btn-outline-primary" data-copy="{{ text }}">Copy</button>
+</div>
+{% endmacro %}
