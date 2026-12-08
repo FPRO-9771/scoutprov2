@@ -78,6 +78,8 @@ pytest
   only through `read_answers`
 - Outside `web/providers/`, nothing knows which API is in use: services call `get_provider(league)`
   and work with the canonical shapes in `web/providers/base.py` (`ExtEvent`, `ExtMatch`, ...)
+- How teams have done this season (rank, record, averages, OPR at each event) comes from `StrengthService`,
+  for pages and Claude's tools alike; a source's game-specific averages arrive labelled in `ExtStanding.extras`
 - Pages never wait on a provider: the cache answers from its last copy and refreshes in the background, and anything
   provider-only on a page (rank, videos) is loaded after it renders. Adapters call `note_failure()` when a request fails
 - Tests never hit the network: use the `fake_provider` fixture, or `tests/tba_fixtures.py` to replay

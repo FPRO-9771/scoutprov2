@@ -8,6 +8,7 @@ from web.providers.base import note_failure, watch_failures
 READS = {
     'get_event', 'get_team_events', 'get_event_teams', 'get_event_matches',
     'get_event_rankings', 'get_team_event_statuses', 'get_team_event_matches',
+    'get_event_standings', 'get_event_ratings',
 }
 
 

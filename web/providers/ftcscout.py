@@ -13,7 +13,8 @@ import requests
 from web.leagues import FTC
 from web.providers.base import (
     FINAL, PLAYOFF, QUAL,
-    ExtEvent, ExtMatch, ExtTeam, ExtTeamEventStatus, MatchDataProvider, note_failure,
+    ExtEvent, ExtMatch, ExtRating, ExtStanding, ExtTeam, ExtTeamEventStatus, MatchDataProvider,
+    note_failure,
 )
 
 logger = logging.getLogger(__name__)
@@ -32,6 +33,12 @@ query ($season: Int!, $code: String!) {
   eventByCode(season: $season, code: $code) { teams { team { number name } } }
 }
 """
+
+# A season's own averages worth showing beside a team's record: label -> field of
+# the stats' `avg` group. Labelled as FIRST's rankings page labels them.
+SEASON_AVERAGES = {
+    2026: {'Avg Tips': 'tips', 'Avg Auto': 'autoPoints'},
+}
 
 LEVELS = {'Quals': QUAL, 'Finals': FINAL}           # anything else is a playoff
 LEVEL_PREFIX = {'Semis': 'SF', 'Finals': 'Final', 'DoubleElim': 'Playoff'}
@@ -87,6 +94,29 @@ class FTCScoutAdapter(MatchDataProvider):
             number: stats['rank']
             for number, stats in self._participations(event_key).items()
             if stats.get('rank')
+        }
+
+    def get_event_standings(self, event_key):
+        labels = SEASON_AVERAGES.get((self._split(event_key) or (None,))[0], {})
+        standings = {}
+        for number, stats in self._participations(event_key).items():
+            if not stats.get('rank'):
+                continue
+            avg = stats.get('avg') or {}
+            standings[number] = ExtStanding(
+                rank=stats['rank'], wins=stats.get('wins'), losses=stats.get('losses'),
+                ties=stats.get('ties'), played=stats.get('qualMatchesPlayed'),
+                ranking_points=stats.get('rp'), avg_score=avg.get('totalPointsNp'),
+                extras={label: avg[key] for label, key in labels.items() if avg.get(key) is not None},
+            )
+        return standings
+
+    def get_event_ratings(self, event_key):
+        return {
+            number: ExtRating(total=opr.get('totalPointsNp'), auto=opr.get('autoPoints'),
+                              teleop=opr.get('dcPoints'))
+            for number, stats in self._participations(event_key).items()
+            if (opr := stats.get('opr'))
         }
 
     def get_team_event_statuses(self, team_number, season):

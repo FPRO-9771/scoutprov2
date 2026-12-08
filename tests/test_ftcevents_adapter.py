@@ -120,6 +120,38 @@ def test_rankings_and_team_statuses(first):
     assert [(s.event.key, s.rank) for s in statuses] == [(PLAYED_EVENT, 6)]
 
 
+def test_standings_name_the_averages_first_leaves_unnamed(first):
+    with ftcevents_fixtures() as calls:
+        standings = first.get_event_standings(PLAYED_EVENT)
+        assert first.get_event_standings(UPCOMING_EVENT) == {}
+        assert first.get_event_ratings(PLAYED_EVENT) == {}      # FIRST has no ratings...
+    assert 'ratings' not in ' '.join(calls)                     # ...and doesn't ask for any
+    ours = standings[OUR_TEAM]
+    assert len(standings) == 37
+    assert (ours.rank, ours.wins, ours.losses, ours.ties, ours.played) == (6, 4, 1, 0, 5)
+    assert (ours.ranking_points, ours.avg_score) == (3.4, 77.6)
+    assert ours.extras == {'Avg Tips': 2.8, 'Avg Auto': 28.0}
+
+
+def test_standings_for_a_season_whose_columns_we_have_not_named(first):
+    row = {'rank': 1, 'teamNumber': 7, 'wins': 2, 'losses': 0, 'ties': 0, 'matchesPlayed': 2,
+           'sortOrder1': 9.0, 'sortOrder2': 8.0}
+    with ftcevents_fixtures({'2031_rankings_ANY.json': {'rankings': [row]}}):
+        standing = first.get_event_standings('2031:ANY')[7]
+    assert (standing.rank, standing.wins, standing.played) == (1, 2, 2)
+    assert (standing.ranking_points, standing.avg_score, standing.extras) == (None, None, {})
+
+
+def test_ratings_come_from_the_backup_when_first_has_none(first):
+    backup = FakeProvider()
+    backup.ratings[PLAYED_EVENT] = {OUR_TEAM: 'a rating'}
+    with ftcevents_fixtures():
+        both = FallbackProvider(first, backup)
+        assert both.get_event_ratings(PLAYED_EVENT) == {OUR_TEAM: 'a rating'}
+        assert both.get_event_standings(PLAYED_EVENT)[OUR_TEAM].rank == 6
+    assert backup.calls == ['get_event_ratings']
+
+
 def test_outage_is_reported_as_a_failure(first):
     with ftcevents_fixtures(down=True), watch_failures() as failures:
         assert first.get_event_matches(PLAYED_EVENT) == []

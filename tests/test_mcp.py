@@ -12,7 +12,7 @@ from tests.fake_provider import FakeProvider
 from web import providers
 from web.extensions import db
 from web.models import Event, Game, Match, Outcome, Robot, Team, User
-from web.providers.base import ExtEvent, ExtMatch
+from web.providers.base import ExtEvent, ExtMatch, ExtRating, ExtStanding
 from web.services import import_service, oauth_service
 from web.services.cache_service import CacheService
 from web.services.oauth_service import OAuthService
@@ -271,7 +271,8 @@ def test_get_is_not_offered(mcp_app):
 def test_tools_are_listed_with_what_they_take(rpc):
     tools = {t['name']: t for t in rpc('tools/list').json['result']['tools']}
     assert set(tools) == {'list_events', 'get_event', 'get_scouting_fields', 'get_team',
-                          'get_event_stats', 'get_pit_reports', 'get_event_rankings', 'get_next_match',
+                          'get_event_stats', 'get_pit_reports', 'get_event_rankings',
+                          'get_field_strength', 'get_next_match',
                           'get_match',
                           'get_scouting_priorities', 'save_pit_report', 'save_match_report'}
     assert tools['get_next_match']['inputSchema']['required'] == ['event_id']
@@ -389,7 +390,9 @@ def test_our_team_must_be_clear(mcp_app, call):
 
 def test_match_puts_both_alliances_side_by_side(mcp_app, call):
     _schedule(mcp_app, (1, [101, 102], [103, 104], False))
-    mcp_app.provider.rankings.update({EVENT_KEY: {101: 2}, 'later': {101: 5}, 'first': {101: 1, 102: 9}})
+    mcp_app.provider.rankings[EVENT_KEY] = {101: 2}
+    mcp_app.provider.standings.update({'later': {101: ExtStanding(rank=5)},
+                                       'first': {101: ExtStanding(rank=1), 102: ExtStanding(rank=9)}})
     mcp_app.provider.team_events[(101, 2026)] = [
         ExtEvent(key=EVENT_KEY, name='Test Qualifier'),
         ExtEvent(key='later', name='Later Meet', start_date=date(2026, 11, 20)),
@@ -406,12 +409,14 @@ def test_match_puts_both_alliances_side_by_side(mcp_app, call):
     assert match['blue']['totals']['teleop_cells'] == 5
     home, partner = match['red']['teams']
     assert (home['number'], home['rank']) == (101, 2)
-    assert home['season_events'] == [{'name': 'First Meet', 'date': '2026-11-06', 'rank': 1},
-                                     {'name': 'Later Meet', 'date': '2026-11-20', 'rank': 5}]
+    assert home['season_events'] == [                   # each rank with the size of the field it was in
+        {'name': 'First Meet', 'date': '2026-11-06', 'rank': 1, 'teams': 2},
+        {'name': 'Later Meet', 'date': '2026-11-20', 'rank': 5, 'teams': 1}]
     assert 'Swerve' in home['pit_report']['summary']
     assert home['stats']['values']['teleop_cells'] == 4
     assert (partner['rank'], partner['season_events'], partner['pit_report']) == (None, [], None)
     assert match['blue']['teams'][1]['stats'] == {'matches_scouted': 0}
+    assert 'unreliable' not in home['stats'] and 'problems' not in home['stats']   # nothing to say
 
     assert call('get_match', event_id=1, match_number=9) == ('Test Qualifier has no match 9', True)
 
@@ -419,7 +424,8 @@ def test_match_puts_both_alliances_side_by_side(mcp_app, call):
 def test_rankings_best_first_with_history_on_request(mcp_app, call):
     first = ExtEvent(key='first', name='First Meet', start_date=date(2026, 11, 6))
     champs = ExtEvent(key='champs', name='Championship', start_date=date(2026, 12, 10))
-    mcp_app.provider.rankings.update({EVENT_KEY: {103: 1, 101: 2}, 'first': {103: 1, 101: 4}})
+    mcp_app.provider.rankings[EVENT_KEY] = {103: 1, 101: 2}
+    mcp_app.provider.standings['first'] = {103: ExtStanding(rank=1), 101: ExtStanding(rank=4)}
     mcp_app.provider.team_events.update({(103, 2026): [first], (101, 2026): [first, champs]})
 
     plain, _ = call('get_event_rankings', event_id=1)
@@ -431,13 +437,47 @@ def test_rankings_best_first_with_history_on_request(mcp_app, call):
     full, _ = call('get_event_rankings', event_id=1, with_history=True)
     assert full['rows'] == plain['rows']
     assert full['other_events'] == [
-        {'name': 'First Meet', 'date': '2026-11-06', 'ranks': {'101': 4, '103': 1}},
+        {'name': 'First Meet', 'date': '2026-11-06', 'teams': 2, 'ranks': {'101': 4, '103': 1}},
         {'name': 'Championship', 'date': '2026-12-10', 'ranks': {'101': None}}]
-    # One read of an event's rankings however many of the teams were there
-    assert mcp_app.provider.calls.count('get_event_rankings') == 3      # here, First Meet, Championship
+    # One read of an event's standings however many of the teams were there
+    assert mcp_app.provider.calls.count('get_event_standings') == 2     # First Meet, Championship
+    assert 'get_event_ratings' not in mcp_app.provider.calls            # ranks need no ratings
 
     team, _ = call('get_team', event_id=1, team_number=103)
     assert (team['rank'], team['season_events'][0]['name']) == (1, 'First Meet')
+
+
+def test_field_strength_is_every_teams_season_in_one_table(mcp_app, call):
+    first = ExtEvent(key='first', name='First Meet', start_date=date(2026, 11, 6))
+    here = ExtEvent(key=EVENT_KEY, name='Test Qualifier', start_date=date(2026, 12, 4))
+    champs = ExtEvent(key='champs', name='Championship', start_date=date(2026, 12, 10))
+    mcp_app.provider.team_events.update({(101, 2026): [here, first, champs], (103, 2026): [first]})
+    mcp_app.provider.standings.update({
+        'first': {101: ExtStanding(rank=4, wins=3, losses=2, ties=0, played=5, ranking_points=2.6,
+                                   avg_score=61.4, extras={'Avg Auto': 20.0}),
+                  103: ExtStanding(rank=1, wins=5, losses=0, ties=0, played=5, ranking_points=4.8,
+                                   avg_score=120.4, extras={'Avg Auto': 31.0}),
+                  555: ExtStanding(rank=2)},
+        EVENT_KEY: {101: ExtStanding(rank=2, wins=4, losses=1, ties=0)}})
+    mcp_app.provider.ratings['first'] = {103: ExtRating(total=71.26, auto=18.0, teleop=53.26)}
+
+    strength, failed = call('get_field_strength', event_id=1)
+    assert not failed
+    assert strength['events'] == [{'name': 'First Meet', 'date': '2026-11-06', 'teams': 3},
+                                  {'name': 'Test Qualifier', 'date': '2026-12-04', 'teams': 1, 'here': True}]
+    assert strength['columns'] == ['number', 'event', 'rank', 'record', 'ranking_points', 'avg_score',
+                                   'Avg Auto', 'opr', 'opr_auto', 'opr_teleop']
+    assert strength['rows'] == [
+        [101, 0, 4, '3-2-0', 2.6, 61.4, 20.0, None, None, None],
+        [101, 1, 2, '4-1-0', None, None, None, None, None, None],
+        [103, 0, 1, '5-0-0', 4.8, 120.4, 31.0, 71.3, 18.0, 53.3]]
+    assert strength['names']['103'] == 'Team 103'
+    assert strength['no_results'] == [102, 104]         # the Championship has not been played: no row
+    assert mcp_app.provider.calls.count('get_event_standings') == 3     # once per event, not per team
+    assert mcp_app.provider.calls.count('get_event_ratings') == 2       # only where there are results
+
+    some, _ = call('get_field_strength', event_id=1, team_numbers=[103])
+    assert [row[0] for row in some['rows']] == [103] and 'no_results' not in some
 
 
 def test_scouting_priorities_put_the_least_known_teams_we_will_meet_first(mcp_app, call):

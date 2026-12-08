@@ -16,6 +16,7 @@ from web.services.cache_service import CacheService
 CACHED_METHODS = {
     'get_event', 'get_team_events', 'get_event_teams', 'get_event_matches',
     'get_event_rankings', 'get_team_event_statuses', 'get_team_event_matches',
+    'get_event_standings', 'get_event_ratings',
 }
 
 # Seconds a copy counts as fresh; anything not listed uses CacheService.DEFAULT_TTL.

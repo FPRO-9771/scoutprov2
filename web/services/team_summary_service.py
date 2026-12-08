@@ -1,13 +1,11 @@
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-
-from flask import current_app
 
 from web.games import get_definition
 from web.games.fields import badges
 from web.models.robot import Robot
 from web.providers import get_provider
 from web.services.game_stats_service import GameStatsService
+from web.services.strength_service import StrengthService
 
 
 class TeamSummaryService:
@@ -76,45 +74,21 @@ class TeamSummaryService:
     def standings(league, team_numbers, event_key, history=True):
         """{team number: {'rank': its rank at this event or None}} per the league's
         data provider. With `history`, each also has 'season_events': the team's
-        other events this season, oldest first, as {name, date, rank}.
-
-        An event's rankings are read once however many of the teams were there, so
-        a whole field costs a request per team and one per event, not one per
-        team per event."""
+        other events this season, oldest first, as {name, date, rank, teams}, where
+        `teams` is how many were ranked there (left out when the event has no rankings)."""
         provider = get_provider(league) if event_key else None
         ranks = provider.get_event_rankings(event_key) if provider else {}
         result = {number: {'rank': ranks.get(number)} for number in team_numbers}
-        if not history:
-            return result
-        season = provider.season_for_event(event_key) if provider else None
-        attended = TeamSummaryService.in_parallel(
-            lambda number: [e for e in provider.get_team_events(number, season) if e.key != event_key],
-            team_numbers if season else [])
-        keys = sorted({e.key for events in attended for e in events})
-        ranks_at = dict(zip(keys, TeamSummaryService.in_parallel(provider.get_event_rankings, keys)))
-        for number, events in zip(team_numbers, attended or [[] for _ in team_numbers]):
-            result[number]['season_events'] = [
-                {'name': e.name, 'date': e.start_date and e.start_date.isoformat(),
-                 'rank': ranks_at[e.key].get(number)}
-                for e in sorted(events, key=lambda e: e.start_date or date.max)]
+        if history:
+            seasons = StrengthService.season(league, team_numbers, event_key, ratings=False)
+            for number, rows in seasons.items():
+                result[number]['season_events'] = [{
+                    'name': row['event'].name,
+                    'date': row['event'].start_date and row['event'].start_date.isoformat(),
+                    'rank': row['standing'] and row['standing'].rank,
+                    **({'teams': row['teams']} if row['teams'] else {}),
+                } for row in rows if not row['here']]
         return result
-
-    @staticmethod
-    def in_parallel(fn, items, workers=16):
-        """[fn(item) for item in items], run side by side inside the app, so a cold
-        cache costs one provider round-trip rather than one per team. `fn` must not
-        touch ORM objects."""
-        items = list(items)
-        if not items:
-            return []
-        app = current_app._get_current_object()
-
-        def run(item):
-            with app.app_context():
-                return fn(item)
-
-        with ThreadPoolExecutor(max_workers=min(len(items), workers)) as pool:
-            return list(pool.map(run, items))
 
     @staticmethod
     def _videos(provider, team_number, season, per_event=3):

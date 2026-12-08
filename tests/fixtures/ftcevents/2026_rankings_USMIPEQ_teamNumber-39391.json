@@ -1,8 +1,16 @@
 {
  "rankings": [
   {
+   "losses": 1,
+   "matchesPlayed": 5,
    "rank": 6,
-   "teamNumber": 39391
+   "sortOrder1": 3.4,
+   "sortOrder2": 77.6,
+   "sortOrder3": 2.8,
+   "sortOrder4": 28.0,
+   "teamNumber": 39391,
+   "ties": 0,
+   "wins": 4
   }
  ]
 }

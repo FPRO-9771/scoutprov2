@@ -8,6 +8,7 @@ from web.models.match import Match
 from web.services.game_stats_service import GameStatsService
 from web.services.team_service import TeamService
 from web.services.team_summary_service import TeamSummaryService
+from web.utils.parallel import in_parallel
 from web.utils.current_team import current_league, get_current_team_number, get_match_or_404
 
 logger = logging.getLogger(__name__)
@@ -68,7 +69,7 @@ def prep_remote(match_id):
         team_id, number = task
         return team_id, TeamSummaryService.build_remote(league, number, event_key)
 
-    results = dict(TeamSummaryService.in_parallel(fetch, tasks))
+    results = dict(in_parallel(fetch, tasks))
 
     return jsonify(results)
 

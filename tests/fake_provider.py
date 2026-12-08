@@ -18,6 +18,8 @@ class FakeProvider(MatchDataProvider):
         self.rankings = {}          # event_key -> {team_number: rank}
         self.statuses = {}          # (team_number, season) -> [ExtTeamEventStatus]
         self.team_matches = {}      # (team_number, event_key) -> [ExtMatch]
+        self.standings = {}         # event_key -> {team_number: ExtStanding}
+        self.ratings = {}           # event_key -> {team_number: ExtRating}
         self.calls = []             # method names, in call order
 
     def team_url(self, number):
@@ -53,3 +55,11 @@ class FakeProvider(MatchDataProvider):
     def get_team_event_matches(self, team_number, event_key):
         self.calls.append('get_team_event_matches')
         return self.team_matches.get((team_number, event_key), [])
+
+    def get_event_standings(self, event_key):
+        self.calls.append('get_event_standings')
+        return self.standings.get(event_key, {})
+
+    def get_event_ratings(self, event_key):
+        self.calls.append('get_event_ratings')
+        return self.ratings.get(event_key, {})

@@ -19,7 +19,7 @@ from flask import current_app
 from web.leagues import FTC
 from web.providers.base import (
     PLAYOFF, QUAL,
-    ExtEvent, ExtMatch, ExtTeam, ExtTeamEventStatus, MatchDataProvider, note_failure,
+    ExtEvent, ExtMatch, ExtStanding, ExtTeam, ExtTeamEventStatus, MatchDataProvider, note_failure,
 )
 
 logger = logging.getLogger(__name__)
@@ -27,6 +27,13 @@ logger = logging.getLogger(__name__)
 API_URL = 'https://ftc-api.firstinspires.org/v2.0'
 TIMEOUT = (3, 6)            # seconds to connect, seconds to wait for the response
 LEVELS = (QUAL, PLAYOFF)    # also the API's own names for its two tournament levels
+
+# The rankings carry a season's averages as sortOrder1, sortOrder2, ... with no names.
+# These are the columns of FIRST's own rankings page for that season, in order;
+# a season not listed here gives rank and record only.
+SORT_ORDERS = {
+    2026: ('ranking_points', 'avg_score', 'Avg Tips', 'Avg Auto'),
+}
 
 
 class FTCEventsAdapter(MatchDataProvider):
@@ -93,6 +100,24 @@ class FTCEventsAdapter(MatchDataProvider):
         parts = self._split(event_key)
         data = self._get(f'/{parts[0]}/rankings/{parts[1]}') if parts else None
         return {r['teamNumber']: r['rank'] for r in (data or {}).get('rankings') or [] if r.get('rank')}
+
+    def get_event_standings(self, event_key):
+        parts = self._split(event_key)
+        data = self._get(f'/{parts[0]}/rankings/{parts[1]}') if parts else None
+        names = SORT_ORDERS.get(parts[0], ()) if parts else ()
+        standings = {}
+        for r in (data or {}).get('rankings') or []:
+            if not r.get('rank'):
+                continue
+            averages = {name: r.get(f'sortOrder{i}') for i, name in enumerate(names, start=1)}
+            standings[r['teamNumber']] = ExtStanding(
+                rank=r['rank'], wins=r.get('wins'), losses=r.get('losses'), ties=r.get('ties'),
+                played=r.get('matchesPlayed'),
+                ranking_points=averages.pop('ranking_points', None),
+                avg_score=averages.pop('avg_score', None),
+                extras={k: v for k, v in averages.items() if v is not None},
+            )
+        return standings
 
     def get_team_event_statuses(self, team_number, season):
         """One request for the team's events, then one per event for its rank there."""

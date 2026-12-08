@@ -3,7 +3,8 @@
     FTC_API_USERNAME=... FTC_API_TOKEN=... python tests/fixtures/record_ftcevents.py
 
 One file per request, named by `fixture_name()`. Score fields are removed from
-matches and all but the rank from rankings: the app never reads them.
+matches, and from rankings everything but the rank, record and named averages:
+the app never reads the rest.
 """
 import json
 import os
@@ -22,7 +23,8 @@ PLAYED_EVENT = 'USMIPEQ'        # finished: quals, playoffs and rankings
 UPCOMING_EVENT = 'USMINWCMP'    # recorded with a team list but no schedule yet
 TEAM = 39391                    # FPROTO
 
-KEEP_RANKING = ('rank', 'teamNumber')
+KEEP_RANKING = ('rank', 'teamNumber', 'wins', 'losses', 'ties', 'matchesPlayed',
+                'sortOrder1', 'sortOrder2', 'sortOrder3', 'sortOrder4')
 
 
 def fixture_name(endpoint, params):

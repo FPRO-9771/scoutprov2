@@ -150,6 +150,34 @@ def test_get_event_rankings(ftc):
     assert sorted(rankings.values()) == list(range(1, 21))
 
 
+def test_standings_and_ratings_from_one_request_per_event(ftc):
+    """The recorded payloads leave the score breakdowns out, so this one puts back
+    what FTCScout sends for FPROTO at Pellston."""
+    teams = load(f'/events/{SEASON}/USMIHOQ2/teams')
+    teams[0]['stats'].update(
+        avg={'totalPointsNp': 77.6, 'autoPoints': 28, 'dcPoints': 49.6, 'tips': 2.8},
+        opr={'totalPointsNp': 43.07, 'autoPoints': 16.49, 'dcPoints': 26.58, 'tips': 1.74})
+    number, stats = teams[0]['teamNumber'], teams[0]['stats']
+    with ftcscout_fixtures({f'/events/{SEASON}/USMIHOQ2/teams': teams}) as calls:
+        standings = ftc.get_event_standings(PLAYED_EVENT)
+        ratings = ftc.get_event_ratings(PLAYED_EVENT)
+        assert ftc.get_event_standings(UPCOMING_EVENT) == {}
+    assert calls.count(f'/events/{SEASON}/USMIHOQ2/teams') == 2
+    assert len(standings) == 20
+
+    standing = standings[number]
+    assert (standing.rank, standing.wins, standing.played) == \
+        (stats['rank'], stats['wins'], stats['qualMatchesPlayed'])
+    assert (standing.ranking_points, standing.avg_score) == (stats['rp'], 77.6)
+    assert standing.extras == {'Avg Tips': 2.8, 'Avg Auto': 28}
+    rating = ratings[number]
+    assert (rating.total, rating.auto, rating.teleop) == (43.07, 16.49, 26.58)
+    assert list(ratings) == [number]                    # the others carry no breakdown here
+
+    other = next(n for n in standings if n != number)   # record without averages still stands
+    assert standings[other].rank and standings[other].avg_score is None and standings[other].extras == {}
+
+
 def test_get_team_event_statuses(ftc):
     with ftcscout_fixtures() as calls:
         statuses = ftc.get_team_event_statuses(OTHER_TEAM, SEASON)

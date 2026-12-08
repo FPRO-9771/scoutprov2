@@ -104,6 +104,17 @@ def test_get_event_rankings(tba):
     assert rankings[OTHER_TEAM] == 1
 
 
+def test_get_event_standings_use_tbas_own_column_names(tba):
+    with tba_fixtures():
+        standings = tba.get_event_standings(EVENT_KEY)
+        assert tba.get_event_ratings(EVENT_KEY) == {}
+    best = standings[OTHER_TEAM]
+    assert len(standings) == 38 and standings[OUR_TEAM].rank == 30
+    assert (best.rank, best.wins, best.losses, best.ties, best.played) == (1, 12, 0, 0, 12)
+    assert (best.ranking_points, best.avg_score) == (4.0, 219.08)
+    assert best.extras == {'Avg Auto Fuel': 36.92, 'Avg Tower': 2.08}
+
+
 def test_get_team_event_statuses(tba):
     with tba_fixtures():
         statuses = tba.get_team_event_statuses(OUR_TEAM, YEAR)

@@ -81,6 +81,28 @@ class ExtTeamEventStatus:
     rank: int | None = None
 
 
+@dataclass
+class ExtStanding:
+    """One team's qualification record at one event, as the league ranks it."""
+    rank: int | None = None
+    wins: int | None = None
+    losses: int | None = None
+    ties: int | None = None
+    played: int | None = None
+    ranking_points: float | None = None     # average per match
+    avg_score: float | None = None          # its alliances' average match score
+    extras: dict[str, float] = field(default_factory=dict)  # the game's own averages, by label
+
+
+@dataclass
+class ExtRating:
+    """An estimate of how much of its alliances' scores a team accounted for at
+    one event (OPR): points per match."""
+    total: float | None = None
+    auto: float | None = None
+    teleop: float | None = None
+
+
 class MatchDataProvider(ABC):
     """A source of events, teams, matches and rankings for one league.
 
@@ -128,6 +150,15 @@ class MatchDataProvider(ABC):
 
     @abstractmethod
     def get_team_event_matches(self, team_number, event_key) -> list[ExtMatch]: ...
+
+    def get_event_standings(self, event_key) -> dict[int, ExtStanding]:
+        """Team number -> its record at the event. Empty before the event has played,
+        and for a source that has no such thing."""
+        return {}
+
+    def get_event_ratings(self, event_key) -> dict[int, ExtRating]:
+        """Team number -> its rating at the event. Empty for a source without ratings."""
+        return {}
 
 
 class NullProvider(MatchDataProvider):

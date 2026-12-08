@@ -10,7 +10,8 @@ from flask import current_app
 from web.leagues import FRC
 from web.providers.base import (
     FINAL, PLAYOFF, QUAL,
-    ExtEvent, ExtMatch, ExtTeam, ExtTeamEventStatus, ExtVideo, MatchDataProvider, note_failure,
+    ExtEvent, ExtMatch, ExtStanding, ExtTeam, ExtTeamEventStatus, ExtVideo, MatchDataProvider,
+    note_failure,
 )
 
 logger = logging.getLogger(__name__)
@@ -20,6 +21,9 @@ TIMEOUT = (3, 6)    # seconds to connect, seconds to wait for the response
 LEVELS = {'qm': QUAL, 'ef': PLAYOFF, 'qf': PLAYOFF, 'sf': PLAYOFF, 'f': FINAL}
 LEVEL_ORDER = {'qm': 0, 'ef': 1, 'qf': 2, 'sf': 3, 'f': 4}
 LEVEL_PREFIX = {'ef': 'EF', 'qf': 'QF', 'sf': 'SF', 'f': 'F'}
+
+# TBA names each ranking column itself; these two are the same every season
+RANKING_COLUMNS = {'Ranking Score': 'ranking_points', 'Avg Match': 'avg_score'}
 
 
 class TBAAdapter(MatchDataProvider):
@@ -68,6 +72,21 @@ class TBAAdapter(MatchDataProvider):
             self._team_number(r['team_key']): r['rank']
             for r in data.get('rankings') or []
         }
+
+    def get_event_standings(self, event_key):
+        data = self._request(f'/event/{event_key}/rankings') or {}
+        names = [column.get('name') for column in data.get('sort_order_info') or []]
+        standings = {}
+        for r in data.get('rankings') or []:
+            record = r.get('record') or {}
+            averages = dict(zip(names, r.get('sort_orders') or []))
+            core = {field: averages.pop(name, None) for name, field in RANKING_COLUMNS.items()}
+            standings[self._team_number(r['team_key'])] = ExtStanding(
+                rank=r['rank'], wins=record.get('wins'), losses=record.get('losses'),
+                ties=record.get('ties'), played=r.get('matches_played'), **core,
+                extras={k: v for k, v in averages.items() if k and v is not None},
+            )
+        return standings
 
     def get_team_event_statuses(self, team_number, season):
         team_key = self._team_key(team_number)

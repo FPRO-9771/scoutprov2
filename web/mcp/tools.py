@@ -19,6 +19,7 @@ from web.services.import_service import ImportService
 from web.services.outcome_service import OutcomeService
 from web.services.priority_service import PriorityService
 from web.services.robot_service import RobotService
+from web.services.strength_service import StrengthService
 from web.services.team_service import TeamService
 from web.services.team_summary_service import TeamSummaryService
 
@@ -91,7 +92,7 @@ def get_scouting_fields(user, event_id):
 
 
 @tool('Everything known about one team at an event: its rank here and at its other events '
-      'this season (null where it has not played yet), the pit report, stats averaged over its scouted matches, and each '
+      'this season (with how many teams were ranked there; null where it has not played yet), the pit report, stats averaged over its scouted matches, and each '
       "scout's match reports.",
       {'event_id': EVENT_ID, 'team_number': TEAM_NUMBER})
 def get_team(user, event_id, team_number):
@@ -159,9 +160,9 @@ def get_pit_reports(user, event_id, team_numbers=None):
 
 @tool("Every team's rank at an event as a table, best first, from the league's data source "
       '(null until the event has played matches). with_history adds other_events: every other '
-      'event this season that any of these teams is in, oldest first, each with `ranks` as '
-      'team number to rank there (null where it has not played yet). The first such call for '
-      'an event is slow.',
+      'event this season that any of these teams is in, oldest first, each with `teams` (how '
+      'many were ranked there, so a rank can be read as "6th of 37") and `ranks` as team number '
+      'to rank there (null where it has not played yet). The first such call for an event is slow.',
       {'event_id': EVENT_ID,
        'with_history': {'type': 'boolean', 'description': "Include the teams' other events this season"}},
       optional=['with_history'])
@@ -177,11 +178,55 @@ def get_event_rankings(user, event_id, with_history=False):
         events = {}
         for team in teams:
             for e in standings[team.number]['season_events']:
-                found = events.setdefault((e['date'] or '', e['name']),
-                                          {'name': e['name'], 'date': e['date'], 'ranks': {}})
+                found = events.setdefault((e['date'] or '', e['name']), {
+                    **{k: e[k] for k in ('name', 'date', 'teams') if k in e}, 'ranks': {}})
                 found['ranks'][team.number] = e['rank']
         answer['other_events'] = [events[key] for key in sorted(events)]
     return answer
+
+
+@tool('How strong each team has looked this season, for sizing up a field or a rival: one row '
+      'per team per event it has played, from the league\'s data source. `event` is a position '
+      'in `events` (each with how many teams were ranked there; `here` marks this event). '
+      'record is wins-losses-ties. avg_score is the average score of the alliances the team '
+      'played on, so it flatters a weak robot with strong partners; opr estimates the points '
+      'per match the team itself accounted for (opr_auto and opr_teleop are its parts) and is '
+      'the better guide to a tough opponent, though not every source has it. The first call '
+      'for an event is slow.',
+      {'event_id': EVENT_ID, 'team_numbers': TEAM_NUMBERS}, optional=['team_numbers'])
+def get_field_strength(user, event_id, team_numbers=None):
+    event = _get_event(event_id)
+    teams = _teams(event, team_numbers)
+    seasons = StrengthService.season(event.league, [t.number for t in teams], event.external_key)
+    played = [(t, row) for t in teams for row in seasons[t.number] if row['standing']]
+    events = {}
+    for _team, row in sorted(played, key=lambda p: (p[1]['event'].start_date is None,
+                                                    p[1]['event'].start_date, p[1]['event'].name)):
+        e = row['event']
+        events.setdefault(e.key, _without_empty({
+            'name': e.name, 'date': e.start_date and e.start_date.isoformat(),
+            'teams': row['teams'], 'here': row['here']}))
+    position = {key: index for index, key in enumerate(events)}
+    extras = list(dict.fromkeys(k for _team, row in played for k in row['standing'].extras))
+    with_results = {t.id for t, _row in played}
+
+    def values(team, row):
+        standing, rating = row['standing'], row['rating']
+        record = [standing.wins, standing.losses, standing.ties]
+        return [team.number, position[row['event'].key], standing.rank,
+                None if None in record else '-'.join(map(str, record)),
+                _rounded(standing.ranking_points), _rounded(standing.avg_score),
+                *(_rounded(standing.extras.get(k)) for k in extras),
+                *(_rounded(rating and getattr(rating, part), 1) for part in ('total', 'auto', 'teleop'))]
+
+    return _without_empty({
+        'events': list(events.values()),
+        'columns': ['number', 'event', 'rank', 'record', 'ranking_points', 'avg_score', *extras,
+                    'opr', 'opr_auto', 'opr_teleop'],
+        'rows': [values(team, row) for team, row in played],
+        'names': {t.number: t.name for t in teams},
+        'no_results': [t.number for t in teams if t.id not in with_results],
+    }, keep=('rows',))
 
 
 @tool("A team's next unplayed match: when it starts, which alliance the team is on, its "
@@ -408,10 +453,10 @@ def _team_stats(stats, team):
     })
 
 
-def _rounded(value):
-    return value if value is None else round(value, 2)
+def _rounded(value, places=2):
+    return value if value is None else round(value, places)
 
 
 def _without_empty(answer, keep=()):
     """Leave out what says nothing (false, null, an empty list or map), to keep answers short."""
-    return {k: v for k, v in answer.items() if k in keep or v or v == 0}
+    return {k: v for k, v in answer.items() if k in keep or v or (v == 0 and v is not False)}

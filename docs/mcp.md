@@ -26,6 +26,7 @@ under their scout name.
 | `get_event_stats` | Stats side by side for every team, or the `team_numbers` given, and what puts a team in the event's top quarter |
 | `get_pit_reports` | Pit reports as one table: every team at an event, or the `team_numbers` given |
 | `get_event_rankings` | Every team's rank; `with_history` adds each team's other events this season |
+| `get_field_strength` | Every team's season from official results: rank, record, averages and OPR at each event played |
 | `get_next_match` | A team's next unplayed match: when, which alliance, partners, opponents |
 | `get_match` | Match prep: both alliances with each team's rank, pit report and stats, and alliance totals |
 | `get_scouting_priorities` | Teams still to play with or against, least-scouted first, and when they can be watched |
@@ -39,8 +40,13 @@ its cache, so the first question about an event waits on the provider and later 
 Videos are left out.
 
 Answers are compact JSON and leave out anything empty (no problems, no notes, not unreliable).
-The answers that cover every team (`get_event_stats`, `get_pit_reports`, `get_event_rankings`) are tables:
+The answers that cover every team (`get_event_stats`, `get_pit_reports`, `get_event_rankings`, `get_field_strength`) are tables:
 `columns` once, then one list of values per team in `rows`.
+
+`get_field_strength` is `StrengthService` (`web/services/strength_service.py`) put into a table. The
+service is not Claude's alone: it returns plain rows for pages to use as well. Record and averages
+come from the league's own rankings; OPR comes from whichever source has it (FTCScout for FTC,
+none yet for FRC).
 
 Saved answers go through the same field definitions as the forms (`web/mcp/answers.py`).
 A new tool is one decorated function in `web/mcp/tools.py`.

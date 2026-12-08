@@ -1,152 +1,448 @@
 {
  "rankings": [
   {
+   "losses": 0,
+   "matchesPlayed": 5,
    "rank": 1,
-   "teamNumber": 15104
+   "sortOrder1": 4.8,
+   "sortOrder2": 120.4,
+   "sortOrder3": 4.4,
+   "sortOrder4": 31.0,
+   "teamNumber": 15104,
+   "ties": 0,
+   "wins": 5
   },
   {
+   "losses": 0,
+   "matchesPlayed": 5,
    "rank": 2,
-   "teamNumber": 19250
+   "sortOrder1": 4.8,
+   "sortOrder2": 102.4,
+   "sortOrder3": 3.8,
+   "sortOrder4": 27.0,
+   "teamNumber": 19250,
+   "ties": 0,
+   "wins": 5
   },
   {
+   "losses": 0,
+   "matchesPlayed": 5,
    "rank": 3,
-   "teamNumber": 5292
+   "sortOrder1": 4.6,
+   "sortOrder2": 104.8,
+   "sortOrder3": 3.8,
+   "sortOrder4": 22.4,
+   "teamNumber": 5292,
+   "ties": 0,
+   "wins": 5
   },
   {
+   "losses": 0,
+   "matchesPlayed": 5,
    "rank": 4,
-   "teamNumber": 10723
+   "sortOrder1": 4.0,
+   "sortOrder2": 74.4,
+   "sortOrder3": 2.6,
+   "sortOrder4": 22.8,
+   "teamNumber": 10723,
+   "ties": 0,
+   "wins": 5
   },
   {
+   "losses": 1,
+   "matchesPlayed": 5,
    "rank": 5,
-   "teamNumber": 23411
+   "sortOrder1": 3.4,
+   "sortOrder2": 77.8,
+   "sortOrder3": 2.6,
+   "sortOrder4": 21.4,
+   "teamNumber": 23411,
+   "ties": 0,
+   "wins": 4
   },
   {
+   "losses": 1,
+   "matchesPlayed": 5,
    "rank": 6,
-   "teamNumber": 39391
+   "sortOrder1": 3.4,
+   "sortOrder2": 77.6,
+   "sortOrder3": 2.8,
+   "sortOrder4": 28.0,
+   "teamNumber": 39391,
+   "ties": 0,
+   "wins": 4
   },
   {
+   "losses": 1,
+   "matchesPlayed": 5,
    "rank": 7,
-   "teamNumber": 27689
+   "sortOrder1": 3.4,
+   "sortOrder2": 67.0,
+   "sortOrder3": 2.0,
+   "sortOrder4": 24.4,
+   "teamNumber": 27689,
+   "ties": 0,
+   "wins": 4
   },
   {
+   "losses": 1,
+   "matchesPlayed": 5,
    "rank": 8,
-   "teamNumber": 37680
+   "sortOrder1": 3.4,
+   "sortOrder2": 65.6,
+   "sortOrder3": 2.0,
+   "sortOrder4": 22.8,
+   "teamNumber": 37680,
+   "ties": 0,
+   "wins": 4
   },
   {
+   "losses": 1,
+   "matchesPlayed": 5,
    "rank": 9,
-   "teamNumber": 13533
+   "sortOrder1": 3.2,
+   "sortOrder2": 57.4,
+   "sortOrder3": 1.8,
+   "sortOrder4": 13.8,
+   "teamNumber": 13533,
+   "ties": 0,
+   "wins": 4
   },
   {
+   "losses": 1,
+   "matchesPlayed": 5,
    "rank": 10,
-   "teamNumber": 38168
+   "sortOrder1": 3.2,
+   "sortOrder2": 50.2,
+   "sortOrder3": 1.4,
+   "sortOrder4": 19.6,
+   "teamNumber": 38168,
+   "ties": 0,
+   "wins": 4
   },
   {
+   "losses": 1,
+   "matchesPlayed": 5,
    "rank": 11,
-   "teamNumber": 32241
+   "sortOrder1": 3.0,
+   "sortOrder2": 75.8,
+   "sortOrder3": 2.4,
+   "sortOrder4": 27.8,
+   "teamNumber": 32241,
+   "ties": 0,
+   "wins": 4
   },
   {
+   "losses": 2,
+   "matchesPlayed": 5,
    "rank": 12,
-   "teamNumber": 20159
+   "sortOrder1": 2.8,
+   "sortOrder2": 72.6,
+   "sortOrder3": 2.4,
+   "sortOrder4": 16.8,
+   "teamNumber": 20159,
+   "ties": 0,
+   "wins": 3
   },
   {
+   "losses": 2,
+   "matchesPlayed": 5,
    "rank": 13,
-   "teamNumber": 14791
+   "sortOrder1": 2.8,
+   "sortOrder2": 66.0,
+   "sortOrder3": 2.0,
+   "sortOrder4": 24.6,
+   "teamNumber": 14791,
+   "ties": 0,
+   "wins": 3
   },
   {
+   "losses": 2,
+   "matchesPlayed": 5,
    "rank": 14,
-   "teamNumber": 15724
+   "sortOrder1": 2.6,
+   "sortOrder2": 49.4,
+   "sortOrder3": 1.2,
+   "sortOrder4": 14.8,
+   "teamNumber": 15724,
+   "ties": 0,
+   "wins": 3
   },
   {
+   "losses": 2,
+   "matchesPlayed": 5,
    "rank": 15,
-   "teamNumber": 34098
+   "sortOrder1": 2.4,
+   "sortOrder2": 66.8,
+   "sortOrder3": 2.0,
+   "sortOrder4": 27.4,
+   "teamNumber": 34098,
+   "ties": 1,
+   "wins": 2
   },
   {
+   "losses": 2,
+   "matchesPlayed": 5,
    "rank": 16,
-   "teamNumber": 6294
+   "sortOrder1": 2.4,
+   "sortOrder2": 53.6,
+   "sortOrder3": 1.4,
+   "sortOrder4": 11.0,
+   "teamNumber": 6294,
+   "ties": 0,
+   "wins": 3
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 17,
-   "teamNumber": 39016
+   "sortOrder1": 2.2,
+   "sortOrder2": 66.0,
+   "sortOrder3": 2.0,
+   "sortOrder4": 29.4,
+   "teamNumber": 39016,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 18,
-   "teamNumber": 23588
+   "sortOrder1": 2.2,
+   "sortOrder2": 60.4,
+   "sortOrder3": 1.6,
+   "sortOrder4": 17.4,
+   "teamNumber": 23588,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 19,
-   "teamNumber": 23410
+   "sortOrder1": 2.2,
+   "sortOrder2": 58.4,
+   "sortOrder3": 1.8,
+   "sortOrder4": 14.6,
+   "teamNumber": 23410,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 20,
-   "teamNumber": 24654
+   "sortOrder1": 2.2,
+   "sortOrder2": 52.0,
+   "sortOrder3": 1.4,
+   "sortOrder4": 15.6,
+   "teamNumber": 24654,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 21,
-   "teamNumber": 20246
+   "sortOrder1": 2.2,
+   "sortOrder2": 49.0,
+   "sortOrder3": 1.2,
+   "sortOrder4": 11.8,
+   "teamNumber": 20246,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 22,
-   "teamNumber": 10698
+   "sortOrder1": 2.0,
+   "sortOrder2": 72.6,
+   "sortOrder3": 2.2,
+   "sortOrder4": 18.2,
+   "teamNumber": 10698,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 2,
+   "matchesPlayed": 5,
    "rank": 23,
-   "teamNumber": 13284
+   "sortOrder1": 2.0,
+   "sortOrder2": 59.0,
+   "sortOrder3": 2.0,
+   "sortOrder4": 15.2,
+   "teamNumber": 13284,
+   "ties": 1,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 24,
-   "teamNumber": 38293
+   "sortOrder1": 1.8,
+   "sortOrder2": 48.2,
+   "sortOrder3": 1.2,
+   "sortOrder4": 13.8,
+   "teamNumber": 38293,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 25,
-   "teamNumber": 17401
+   "sortOrder1": 1.8,
+   "sortOrder2": 41.6,
+   "sortOrder3": 0.8,
+   "sortOrder4": 14.4,
+   "teamNumber": 17401,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 26,
-   "teamNumber": 8621
+   "sortOrder1": 1.8,
+   "sortOrder2": 39.8,
+   "sortOrder3": 0.4,
+   "sortOrder4": 12.4,
+   "teamNumber": 8621,
+   "ties": 1,
+   "wins": 1
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 27,
-   "teamNumber": 28000
+   "sortOrder1": 1.8,
+   "sortOrder2": 35.4,
+   "sortOrder3": 0.6,
+   "sortOrder4": 7.0,
+   "teamNumber": 28000,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 4,
+   "matchesPlayed": 5,
    "rank": 28,
-   "teamNumber": 31738
+   "sortOrder1": 1.6,
+   "sortOrder2": 59.4,
+   "sortOrder3": 1.8,
+   "sortOrder4": 22.4,
+   "teamNumber": 31738,
+   "ties": 0,
+   "wins": 1
   },
   {
+   "losses": 4,
+   "matchesPlayed": 5,
    "rank": 29,
-   "teamNumber": 20248
+   "sortOrder1": 1.4,
+   "sortOrder2": 42.4,
+   "sortOrder3": 0.8,
+   "sortOrder4": 13.2,
+   "teamNumber": 20248,
+   "ties": 0,
+   "wins": 1
   },
   {
+   "losses": 4,
+   "matchesPlayed": 5,
    "rank": 30,
-   "teamNumber": 31908
+   "sortOrder1": 1.4,
+   "sortOrder2": 36.8,
+   "sortOrder3": 0.6,
+   "sortOrder4": 15.8,
+   "teamNumber": 31908,
+   "ties": 0,
+   "wins": 1
   },
   {
+   "losses": 4,
+   "matchesPlayed": 5,
    "rank": 31,
-   "teamNumber": 10474
+   "sortOrder1": 1.2,
+   "sortOrder2": 58.2,
+   "sortOrder3": 2.0,
+   "sortOrder4": 22.4,
+   "teamNumber": 10474,
+   "ties": 0,
+   "wins": 1
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 32,
-   "teamNumber": 15814
+   "sortOrder1": 1.2,
+   "sortOrder2": 49.2,
+   "sortOrder3": 1.6,
+   "sortOrder4": 14.4,
+   "teamNumber": 15814,
+   "ties": 0,
+   "wins": 2
   },
   {
+   "losses": 3,
+   "matchesPlayed": 5,
    "rank": 33,
-   "teamNumber": 21622
+   "sortOrder1": 1.0,
+   "sortOrder2": 45.6,
+   "sortOrder3": 1.4,
+   "sortOrder4": 9.8,
+   "teamNumber": 21622,
+   "ties": 1,
+   "wins": 1
   },
   {
+   "losses": 4,
+   "matchesPlayed": 5,
    "rank": 34,
-   "teamNumber": 17352
+   "sortOrder1": 0.8,
+   "sortOrder2": 39.4,
+   "sortOrder3": 1.0,
+   "sortOrder4": 8.8,
+   "teamNumber": 17352,
+   "ties": 0,
+   "wins": 1
   },
   {
+   "losses": 5,
+   "matchesPlayed": 5,
    "rank": 35,
-   "teamNumber": 5411
+   "sortOrder1": 0.6,
+   "sortOrder2": 32.4,
+   "sortOrder3": 0.4,
+   "sortOrder4": 7.6,
+   "teamNumber": 5411,
+   "ties": 0,
+   "wins": 0
   },
   {
+   "losses": 5,
+   "matchesPlayed": 5,
    "rank": 36,
-   "teamNumber": 27461
+   "sortOrder1": 0.2,
+   "sortOrder2": 28.0,
+   "sortOrder3": 0.4,
+   "sortOrder4": 5.8,
+   "teamNumber": 27461,
+   "ties": 0,
+   "wins": 0
   },
   {
+   "losses": 5,
+   "matchesPlayed": 5,
    "rank": 37,
-   "teamNumber": 20247
+   "sortOrder1": 0.0,
+   "sortOrder2": 32.8,
+   "sortOrder3": 0.8,
+   "sortOrder4": 7.8,
+   "teamNumber": 20247,
+   "ties": 0,
+   "wins": 0
   }
  ]
 }
