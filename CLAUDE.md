@@ -18,6 +18,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
   - `routes/` — blueprints (one per concern)
   - `services/` — business logic (static methods)
   - `providers/` — external data sources behind one interface (`get_provider(league)`)
+  - `mcp/` — ScoutPro as a Claude connector (`/mcp`): protocol, tools, answer checking. Sign-in and setup: `docs/mcp.md`
   - `utils/` — shared helpers
 - `templates/` — Jinja2 templates; shared UI macros in `templates/components/`
 - `static/` — `css/app.css`, `js/` (`app.js` on every page), `icons.svg`, fonts
@@ -72,6 +73,9 @@ pytest
   team numbers are only unique per league, so look teams up with `TeamService.get_by_number(s)`,
   and use `get_event_or_404` / `get_match_or_404` for records taken from the URL
 - Never hard-code a team number; use `current_team()`
+- Claude reaches ScoutPro through `/mcp` as a user with an `email` (Google sign-in), not through the pages.
+  Its tools (`web/mcp/tools.py`) call the services, take an event id rather than a session, and save answers
+  only through `read_answers`
 - Outside `web/providers/`, nothing knows which API is in use: services call `get_provider(league)`
   and work with the canonical shapes in `web/providers/base.py` (`ExtEvent`, `ExtMatch`, ...)
 - Pages never wait on a provider: the cache answers from its last copy and refreshes in the background, and anything

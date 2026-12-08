@@ -1,7 +1,6 @@
 import logging
-from concurrent.futures import ThreadPoolExecutor
 
-from flask import Blueprint, current_app, jsonify, render_template, session
+from flask import Blueprint, jsonify, render_template, session
 
 from web.auth import login_required
 from web.games import get_definition
@@ -65,18 +64,11 @@ def prep_remote(match_id):
     team_numbers = (match.red_teams or []) + (match.blue_teams or [])
     tasks = [(t.id, t.number) for t in _resolve_teams(team_numbers)]
 
-    app = current_app._get_current_object()
-
     def fetch(task):
         team_id, number = task
-        with app.app_context():
-            return team_id, TeamSummaryService.build_remote(league, number, event_key)
+        return team_id, TeamSummaryService.build_remote(league, number, event_key)
 
-    results = {}
-    if tasks:
-        with ThreadPoolExecutor(max_workers=min(len(tasks), 8)) as pool:
-            for team_id, data in pool.map(fetch, tasks):
-                results[team_id] = data
+    results = dict(TeamSummaryService.in_parallel(fetch, tasks))
 
     return jsonify(results)
 

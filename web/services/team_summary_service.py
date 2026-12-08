@@ -1,4 +1,7 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+
+from flask import current_app
 
 from web.games import get_definition
 from web.games.fields import badges
@@ -68,6 +71,48 @@ class TeamSummaryService:
                 result['videos'] = TeamSummaryService._videos(provider, team_number, season)
 
         return result
+
+    @staticmethod
+    def standings(league, team_numbers, event_key, history=True):
+        """{team number: {'rank': its rank at this event or None}} per the league's
+        data provider. With `history`, each also has 'season_events': the team's
+        other events this season, oldest first, as {name, date, rank}."""
+        provider = get_provider(league) if event_key else None
+        ranks = provider.get_event_rankings(event_key) if provider else {}
+        result = {number: {'rank': ranks.get(number)} for number in team_numbers}
+        if not history:
+            return result
+        season = provider.season_for_event(event_key) if provider else None
+
+        def season_events(number):
+            statuses = [s for s in provider.get_team_event_statuses(number, season)
+                        if s.event.key != event_key]
+            statuses.sort(key=lambda s: s.event.start_date or date.max)
+            return [{'name': s.event.name,
+                     'date': s.event.start_date and s.event.start_date.isoformat(),
+                     'rank': s.rank} for s in statuses]
+
+        histories = TeamSummaryService.in_parallel(season_events, team_numbers) if season else []
+        for number, events in zip(team_numbers, histories or [[] for _ in team_numbers]):
+            result[number]['season_events'] = events
+        return result
+
+    @staticmethod
+    def in_parallel(fn, items, workers=8):
+        """[fn(item) for item in items], run side by side inside the app, so a cold
+        cache costs one provider round-trip rather than one per team. `fn` must not
+        touch ORM objects."""
+        items = list(items)
+        if not items:
+            return []
+        app = current_app._get_current_object()
+
+        def run(item):
+            with app.app_context():
+                return fn(item)
+
+        with ThreadPoolExecutor(max_workers=min(len(items), workers)) as pool:
+            return list(pool.map(run, items))
 
     @staticmethod
     def _videos(provider, team_number, season, per_event=3):

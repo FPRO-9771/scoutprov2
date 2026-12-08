@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import error_page %}
+{% block title %}Can't connect — ScoutPro{% endblock %}
+
+{% block content %}
+{% call error_page('', 'primary', "Can't connect Claude to ScoutPro", message) %}
+<a href="{{ url_for('main.home') }}" class="btn btn-primary">{{ icon('house') }} Back to Home</a>
+{% endcall %}
+{% endblock %}

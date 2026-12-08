@@ -84,6 +84,50 @@ class PriorityService:
         return result
 
     @staticmethod
+    def schedule(event):
+        """Every match of the event in order, with whether it has been played and
+        its predicted start: [{'match': Match, 'played': bool, 'predicted_time': unix or None}]."""
+        completed = PriorityService.get_completed_match_keys(event)
+        ext_by_key = {m.key: m for m in PriorityService._ext_matches(event)}
+        matches = Match.query.filter_by(event_id=event.id).order_by(Match.number).all()
+        return [{
+            'match': m,
+            'played': bool(m.external_key and m.external_key in completed),
+            'predicted_time': getattr(ext_by_key.get(m.external_key), 'scheduled_time', None),
+        } for m in matches]
+
+    @staticmethod
+    def scouting_targets(event, team_number):
+        """The teams we still have to play with or against, and the chances left to
+        watch each before we first meet them:
+        [{'number', 'partner_in': [match numbers], 'opponent_in': [...], 'watch': [schedule entries]}]."""
+        upcoming = [s for s in PriorityService.schedule(event) if not s['played']]
+
+        def teams(entry):
+            return (entry['match'].red_teams or []) + (entry['match'].blue_teams or [])
+
+        targets = {}
+        for entry in upcoming:
+            match = entry['match']
+            if team_number not in teams(entry):
+                continue
+            partners = match.red_teams if team_number in (match.red_teams or []) else match.blue_teams
+            for number in teams(entry):
+                if number == team_number:
+                    continue
+                target = targets.setdefault(
+                    number, {'number': number, 'partner_in': [], 'opponent_in': [], 'watch': []})
+                target['partner_in' if number in partners else 'opponent_in'].append(match.number)
+        for entry in upcoming:
+            if team_number in teams(entry):
+                continue
+            for number in teams(entry):
+                target = targets.get(number)
+                if target and entry['match'].number < min(target['partner_in'] + target['opponent_in']):
+                    target['watch'].append(entry)
+        return list(targets.values())
+
+    @staticmethod
     def get_completed_match_keys(event):
         """Set of external match keys the event has already finished playing."""
         if current_app.config.get('DEV_PRETEND_UNPLAYED'):

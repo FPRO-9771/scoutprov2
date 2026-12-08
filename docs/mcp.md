@@ -1,0 +1,73 @@
+# ScoutPro in Claude (MCP)
+
+Mentors can add ScoutPro to Claude as a connector and ask about, or add to, the scouting
+data. The connector address is `https://scout.fpro.team/mcp`.
+
+## Who can connect
+
+A user whose `email` column holds their Google account's address, in lower case. There is
+no page for this yet; it is set in the database by hand:
+
+```sql
+UPDATE users SET email = 'someone@example.com' WHERE username = 'Someone';
+```
+
+Clearing the email ends that person's access at once. What they save from Claude is saved
+under their scout name.
+
+## What Claude can do
+
+| Tool | Does |
+|---|---|
+| `list_events` | Events, with the ids the other tools take |
+| `get_event` | An event's teams and matches, and how much is scouted |
+| `get_scouting_fields` | The questions on the pit and match forms |
+| `get_team` | One team: rank here and at its other events this season, pit report, stats, every match report |
+| `get_event_stats` | Stats for every team side by side, and which are in the event's top quarter |
+| `get_event_rankings` | Every team's rank; `with_history` adds each team's other events this season |
+| `get_next_match` | A team's next unplayed match: when, which alliance, partners, opponents |
+| `get_match` | Match prep: both alliances with each team's rank, pit report and stats, and alliance totals |
+| `get_scouting_priorities` | Teams still to play with or against, least-scouted first, and when they can be watched |
+| `save_pit_report` | Changes the given answers on a team's shared pit report |
+| `save_match_report` | Creates or updates the mentor's own report on a robot in a match |
+
+"Our team" is the home team of the event's league unless `team_number` says otherwise: Claude has
+no session to take it from. The schedule tools bring the event's matches up to date first, as the
+home page does. Rank, other events and match times come from the league's data provider through
+its cache, so the first question about an event waits on the provider and later ones don't.
+Videos are left out.
+
+Answers are compact JSON and leave out anything empty (no problems, no notes, not unreliable).
+The two answers that cover every team, `get_event_stats` and `get_event_rankings`, are tables:
+`columns` once, then one list of values per team in `rows`.
+
+Saved answers go through the same field definitions as the forms (`web/mcp/answers.py`).
+A new tool is one decorated function in `web/mcp/tools.py`.
+
+## How signing in works
+
+ScoutPro is its own small OAuth server (`web/routes/oauth.py`, `web/services/oauth_service.py`)
+and asks Google who the person is:
+
+1. Claude calls `/mcp`, gets a 401, and reads `/.well-known/oauth-protected-resource` and
+   `/.well-known/oauth-authorization-server`.
+2. Claude registers itself at `/oauth/register` and opens `/oauth/authorize`.
+3. ScoutPro sends the mentor to Google, and Google sends them back to `/oauth/google/callback`.
+4. If their email belongs to a user, Claude gets a code and swaps it at `/oauth/token` for
+   an access token (1 hour) and a refresh token (30 days).
+
+Nothing is stored: client ids, codes and tokens are values signed with `SECRET_KEY`, so
+changing `SECRET_KEY` signs everyone out. Only `claude.ai`, `claude.com` and programs on
+the mentor's own computer (Claude Code) can be sent a code.
+
+## Setting up
+
+In the Google Cloud console (project `fpro-web`): an OAuth consent screen, then an OAuth
+client of type "Web application" with these redirect addresses:
+
+- `https://scout.fpro.team/oauth/google/callback`
+- `http://localhost:5001/oauth/google/callback` (macOS keeps port 5000 for AirPlay, so run dev
+  with `flask run --debug --port 5001`)
+
+Its id and secret go in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (`.env` in dev,
+environment variables on the service). Without them the rest of the site is unaffected.

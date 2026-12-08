@@ -32,6 +32,11 @@ class Config:
     FTC_API_USERNAME = os.environ.get('FTC_API_USERNAME')
     FTC_API_TOKEN = os.environ.get('FTC_API_TOKEN')
 
+    # Google sign-in for mentors connecting Claude to ScoutPro (web/mcp, docs/mcp.md).
+    # Without these the connector can't be signed in to; the rest of the app is unaffected.
+    GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID')
+    GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET')
+
     # Dev-only: treat every match as unplayed so past events render priority UI as if live
     DEV_PRETEND_UNPLAYED = os.environ.get('DEV_PRETEND_UNPLAYED') == '1'
 

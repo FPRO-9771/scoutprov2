@@ -1,0 +1,146 @@
+"""OAuth endpoints Claude uses to sign a mentor in to /mcp (web/services/oauth_service.py).
+
+    /mcp answers 401  ->  Claude reads the two /.well-known documents
+    -> registers at /oauth/register -> opens /oauth/authorize in the mentor's browser
+    -> Google sign-in -> /oauth/google/callback -> back to Claude with a code
+    -> Claude swaps the code for tokens at /oauth/token
+"""
+from urllib.parse import urlencode
+
+from flask import Blueprint, jsonify, redirect, render_template, request
+
+from web.services.oauth_service import SCOPE, OAuthError, OAuthService
+
+oauth_bp = Blueprint('oauth', __name__)
+
+
+def public_url(path=''):
+    """This site's address as the outside world sees it (Cloud Run hands us http)."""
+    scheme = request.headers.get('X-Forwarded-Proto', request.scheme).split(',')[0].strip()
+    return f'{scheme}://{request.host}{path}'
+
+
+def resource_metadata_url():
+    return public_url('/.well-known/oauth-protected-resource')
+
+
+# --- Discovery ---
+
+@oauth_bp.route('/.well-known/oauth-protected-resource')
+@oauth_bp.route('/.well-known/oauth-protected-resource/mcp')
+def protected_resource():
+    return jsonify(
+        resource=public_url('/mcp'),
+        authorization_servers=[public_url()],
+        scopes_supported=[SCOPE],
+        bearer_methods_supported=['header'],
+    )
+
+
+@oauth_bp.route('/.well-known/oauth-authorization-server')
+@oauth_bp.route('/.well-known/oauth-authorization-server/mcp')
+def authorization_server():
+    return jsonify(
+        issuer=public_url(),
+        authorization_endpoint=public_url('/oauth/authorize'),
+        token_endpoint=public_url('/oauth/token'),
+        registration_endpoint=public_url('/oauth/register'),
+        response_types_supported=['code'],
+        grant_types_supported=['authorization_code', 'refresh_token'],
+        code_challenge_methods_supported=['S256'],
+        token_endpoint_auth_methods_supported=['none'],
+        scopes_supported=[SCOPE],
+    )
+
+
+# --- Registration ---
+
+@oauth_bp.route('/oauth/register', methods=['POST'])
+def register():
+    body = request.get_json(silent=True) or {}
+    try:
+        client_id = OAuthService.register_client(body.get('redirect_uris'), body.get('client_name'))
+    except OAuthError as e:
+        return _refused(e)
+    return jsonify(
+        client_id=client_id,
+        client_name=body.get('client_name'),
+        redirect_uris=body['redirect_uris'],
+        grant_types=['authorization_code', 'refresh_token'],
+        response_types=['code'],
+        token_endpoint_auth_method='none',
+    ), 201
+
+
+# --- Sign-in ---
+
+@oauth_bp.route('/oauth/authorize')
+def authorize():
+    args = request.args
+    try:
+        OAuthService.check_client(args.get('client_id'), args.get('redirect_uri'))
+    except OAuthError as e:
+        return _no_access(e.description, 400)
+    if args.get('response_type') != 'code' or not args.get('code_challenge') \
+            or args.get('code_challenge_method') != 'S256':
+        return _back_to_client(args['redirect_uri'], args.get('state'), error='invalid_request')
+    if not OAuthService.google_configured():
+        return _no_access('Google sign-in is not set up on this site yet.', 503)
+    return redirect(OAuthService.google_login_url(args, _google_callback_url()))
+
+
+@oauth_bp.route('/oauth/google/callback')
+def google_callback():
+    login = OAuthService.read_login(request.args.get('state'))
+    if not login:
+        return _no_access('That sign-in took too long. Go back to Claude and connect again.', 400)
+    if not request.args.get('code'):
+        return _back_to_client(login['redirect_uri'], login['state'], error='access_denied')
+
+    email = OAuthService.google_email(request.args['code'], _google_callback_url())
+    user = OAuthService.user_for_email(email)
+    if not user:
+        who = email or 'That Google account'
+        return _no_access(f'{who} is not on the list for ScoutPro. Ask a lead mentor to add you.', 403)
+    return _back_to_client(login['redirect_uri'], login['state'],
+                           code=OAuthService.issue_code(user, login))
+
+
+# --- Tokens ---
+
+@oauth_bp.route('/oauth/token', methods=['POST'])
+def token():
+    form = request.form
+    try:
+        if form.get('grant_type') == 'authorization_code':
+            tokens = OAuthService.redeem_code(form.get('code'), form.get('client_id'),
+                                              form.get('redirect_uri'), form.get('code_verifier'))
+        elif form.get('grant_type') == 'refresh_token':
+            tokens = OAuthService.refresh(form.get('refresh_token'), form.get('client_id'))
+        else:
+            raise OAuthError('unsupported_grant_type')
+    except OAuthError as e:
+        return _refused(e)
+    response = jsonify(tokens)
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
+# --- Helpers ---
+
+def _google_callback_url():
+    return public_url('/oauth/google/callback')
+
+
+def _back_to_client(redirect_uri, state, **params):
+    if state:
+        params['state'] = state
+    return redirect(redirect_uri + ('&' if '?' in redirect_uri else '?') + urlencode(params))
+
+
+def _refused(e):
+    return jsonify(error=e.error, error_description=e.description), 400
+
+
+def _no_access(message, status):
+    return render_template('errors/no_access.html', message=message), status

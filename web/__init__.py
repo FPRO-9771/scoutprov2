@@ -33,12 +33,16 @@ def create_app(config_class=Config):
     from web.routes.matches import matches_bp
     from web.routes.admin import admin_bp
     from web.routes.analytics import analytics_bp
+    from web.routes.oauth import oauth_bp
+    from web.routes.mcp import mcp_bp
     app.register_blueprint(main_bp)
     app.register_blueprint(scouting_bp)
     app.register_blueprint(teams_bp)
     app.register_blueprint(matches_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(analytics_bp)
+    app.register_blueprint(oauth_bp)
+    app.register_blueprint(mcp_bp)
 
     # Current home team / league in every template
     from web.utils.current_team import template_context
