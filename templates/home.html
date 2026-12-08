@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_priority.html" import next_match_banner %}
 {% from "components/waiting.html" import freshness %}
+{% from "components/ui.html" import home_actions, team_search %}
 {% block title %}Home — ScoutPro{% endblock %}
 
 {% block content %}
@@ -50,49 +51,18 @@
 </a>
 {% endif %}
 
-<!-- Team Search -->
-<form action="{{ url_for('teams.search') }}" method="get" class="mb-4">
-    <div class="input-group">
-        <input type="number" name="q" class="form-control" placeholder="Search team number..." inputmode="numeric" required>
-        <button class="btn btn-primary" type="submit">
-            {{ icon('search') }}
-        </button>
-    </div>
-</form>
+{{ team_search('mb-4') }}
 
-<!-- Action Buttons -->
 <div class="row">
+    {% for endpoint, icon_name, tone, label in home_actions %}
     <div class="col-6">
-        <a href="{{ url_for('matches.prep_list') }}" class="action-card card text-center text-decoration-none">
+        <a href="{{ url_for(endpoint) }}" class="action-card card text-center text-decoration-none">
             <div class="card-body py-4">
-                {{ icon('clipboard-data', 'action-icon text-info') }}
-                <div class="action-label">Match Prep</div>
+                {{ icon(icon_name, 'action-icon ' ~ tone) }}
+                <div class="action-label">{{ label }}</div>
             </div>
         </a>
     </div>
-    <div class="col-6">
-        <a href="{{ url_for('scouting.match_list') }}" class="action-card card text-center text-decoration-none">
-            <div class="card-body py-4">
-                {{ icon('eye', 'action-icon text-success') }}
-                <div class="action-label">Scout Match</div>
-            </div>
-        </a>
-    </div>
-    <div class="col-6">
-        <a href="{{ url_for('scouting.robot_list') }}" class="action-card card text-center text-decoration-none">
-            <div class="card-body py-4">
-                {{ icon('wrench-adjustable', 'action-icon text-warning') }}
-                <div class="action-label">Scout Robot</div>
-            </div>
-        </a>
-    </div>
-    <div class="col-6">
-        <a href="{{ url_for('analytics.dashboard') }}" class="action-card card text-center text-decoration-none">
-            <div class="card-body py-4">
-                {{ icon('bar-chart-line', 'action-icon text-danger') }}
-                <div class="action-label">Analytics</div>
-            </div>
-        </a>
-    </div>
+    {% endfor %}
 </div>
 {% endblock %}

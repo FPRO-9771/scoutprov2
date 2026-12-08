@@ -41,3 +41,22 @@
     {{ caller() }}
 </div>
 {% endmacro %}
+
+{# The places the home page leads to, also in the header menu: (endpoint, icon, icon colour, label) #}
+{% set home_actions = [
+    ('matches.prep_list', 'clipboard-data', 'text-info', 'Match Prep'),
+    ('scouting.match_list', 'eye', 'text-success', 'Scout Match'),
+    ('scouting.robot_list', 'wrench-adjustable', 'text-warning', 'Scout Robot'),
+    ('analytics.dashboard', 'bar-chart-line', 'text-danger', 'Analytics'),
+] %}
+
+{# Opens a team's page by its number #}
+{% macro team_search(class='') %}
+<form action="{{ url_for('teams.search') }}" method="get" class="{{ class }}">
+    <div class="input-group">
+        <input type="number" name="q" class="form-control" placeholder="Search team number..." inputmode="numeric"
+               aria-label="Team number" required>
+        <button class="btn btn-primary" type="submit" aria-label="Search">{{ icon('search') }}</button>
+    </div>
+</form>
+{% endmacro %}

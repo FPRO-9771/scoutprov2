@@ -248,6 +248,10 @@ def test_header_keeps_who_and_where_and_the_menu_holds_the_rest(authed_client):
     for link in ('/switch-team', '/events', '/logout'):
         assert f'href="{link}"' in menu and f'href="{link}"' not in header.replace(menu, '')
     assert 'nav-user' in header.replace(menu, '')
+    # ...and the way to anywhere without the Back button: team search and the home page's buttons
+    assert 'action="/teams/search"' in menu
+    for link in ('/matches/prep', '/scout/matches', '/scout/robots', '/analytics'):
+        assert f'href="{link}' in menu
     assert 'nav-menu' not in authed_client.get('/offline').get_data(as_text=True)   # its links need a signal
 
 

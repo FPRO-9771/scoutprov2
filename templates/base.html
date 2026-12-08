@@ -1,4 +1,5 @@
 {% from "components/waiting.html" import boot_splash, busy_indicator, outbox_badge, outbox_notes, saved_copy_note, toast %}
+{% from "components/ui.html" import home_actions, team_search %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,12 +41,21 @@
     <div class="shell">
         <nav class="navbar">
             <div class="container">
-                {# Everything that isn't worth a place in the header. Closed by a tap elsewhere (static/js/app.js). #}
+                {# The way to anywhere from any page: team search and the home page's buttons, then everything
+                   that isn't worth a place in the header. Closed by a tap elsewhere (static/js/app.js). #}
                 {% block nav_menu %}
                 {% if session.get('user_id') %}
                 <details class="nav-menu">
                     <summary aria-label="Menu">{{ icon('list') }}</summary>
                     <div class="nav-menu-items">
+                        {% if session.get('event_id') %}
+                        {{ team_search('nav-menu-search') }}
+                        <div class="nav-menu-actions">
+                            {% for endpoint, icon_name, tone, label in home_actions %}
+                            <a href="{{ url_for(endpoint) }}">{{ icon(icon_name, tone) }} {{ label }}</a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
                         {% if current_team %}
                         <a href="{{ url_for('main.switch_team') }}">
                             {{ icon('people') }} <span>Switch team <small>{{ current_team.name }}</small></span>
