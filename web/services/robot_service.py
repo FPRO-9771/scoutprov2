@@ -32,3 +32,10 @@ class RobotService:
         ).all()
         scouted_ids = {r.team_id for r in robots}
         return {tid: tid in scouted_ids for tid in team_ids}
+
+    @staticmethod
+    def get_event_robots(event):
+        """{team id: Robot} for the teams at an event that have a pit report."""
+        robots = Robot.query.filter(
+            Robot.team_id.in_([t.id for t in event.teams]), Robot.game_id == event.game_id).all()
+        return {r.team_id: r for r in robots}

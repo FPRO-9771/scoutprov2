@@ -28,6 +28,8 @@ EVENT_ID = {'type': 'integer', 'description': 'Event id, from list_events'}
 TEAM_NUMBER = {'type': 'integer', 'description': 'Team number, e.g. 9771'}
 OUR_TEAM = {'type': 'integer', 'description': "Team to answer for. Leave out for our own team: "
                                                "the home team of the event's league"}
+TEAM_NUMBERS = {'type': 'array', 'items': {'type': 'integer'},
+                'description': 'Only these teams, e.g. [9771, 254]. Leave out for every team at the event'}
 ANSWERS = {'type': 'object', 'description': 'Field key to value, as get_scouting_fields describes them. '
                                             'Only the fields given are changed; null blanks one.'}
 
@@ -114,14 +116,15 @@ def get_team(user, event_id, team_number):
 @tool('Stats for every team at an event as a table, for comparing teams or building a pick '
       'list: `rows` hold the values under `columns`, one row per scouted team. top_quarter_from '
       "is the value that puts a team in the event's top quarter for a metric; unreliable lists "
-      'teams with problems in a quarter of their matches or more; not_scouted is [number, name].',
-      {'event_id': EVENT_ID})
-def get_event_stats(user, event_id):
+      'teams with problems in a quarter of their matches or more; not_scouted is [number, name]. '
+      'Give team_numbers for just some teams; the top-quarter values still describe the whole event.',
+      {'event_id': EVENT_ID, 'team_numbers': TEAM_NUMBERS}, optional=['team_numbers'])
+def get_event_stats(user, event_id, team_numbers=None):
     event = _get_event(event_id)
     stats = GameStatsService.event_stats(event, _definition(event))
     keys = list(stats['metrics'])
     scouted, not_scouted = [], []
-    for team in sorted(event.teams, key=lambda t: t.number):
+    for team in _teams(event, team_numbers):
         found = _team_stats(stats, team)
         (scouted if found['matches_scouted'] else not_scouted).append((team, found))
     return _without_empty({
@@ -134,6 +137,24 @@ def get_event_stats(user, event_id):
         'unreliable': [t.number for t, found in scouted if found.get('unreliable')],
         'not_scouted': [[t.number, t.name] for t, _found in not_scouted],
     }, keep=('rows',))
+
+
+@tool("Every pit report at an event as a table: `rows` hold each scouted team's answers "
+      'under `columns` (the field keys of get_scouting_fields). not_scouted is [number, name]. '
+      'Give team_numbers for just some teams, such as the robots in our next matches or '
+      'the candidates for an alliance. Use this rather than get_team once per team.',
+      {'event_id': EVENT_ID, 'team_numbers': TEAM_NUMBERS}, optional=['team_numbers'])
+def get_pit_reports(user, event_id, team_numbers=None):
+    event = _get_event(event_id)
+    keys = [f['key'] for f in fields_in(_definition(event).ROBOT_SECTIONS)]
+    robots = RobotService.get_event_robots(event)
+    teams = _teams(event, team_numbers)
+    return {
+        'columns': ['number', 'name', *keys],
+        'rows': [[t.number, t.name, *((robots[t.id].scouting_data or {}).get(k) for k in keys)]
+                 for t in teams if t.id in robots],
+        'not_scouted': [[t.number, t.name] for t in teams if t.id not in robots],
+    }
 
 
 @tool("Every team's rank at an event as a table, best first, from the league's data source "
@@ -301,6 +322,19 @@ def _get_team(event, number):
     if not team or team not in event.teams:
         raise ToolError(f'Team {number} is not at {event.name}')
     return team
+
+
+def _teams(event, numbers=None):
+    """The event's teams in number order: all of them, or only those asked for."""
+    teams = sorted(event.teams, key=lambda t: t.number)
+    if numbers is None:
+        return teams
+    if not isinstance(numbers, list) or not numbers:
+        raise ToolError('team_numbers must be a list of team numbers')
+    missing = sorted(set(numbers) - {t.number for t in teams}, key=str)
+    if missing:
+        raise ToolError(f'Not at {event.name}: {", ".join(map(str, missing))}')
+    return [t for t in teams if t.number in numbers]
 
 
 def _our_team(event, number):

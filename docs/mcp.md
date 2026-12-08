@@ -23,7 +23,8 @@ under their scout name.
 | `get_event` | An event's teams and matches, and how much is scouted |
 | `get_scouting_fields` | The questions on the pit and match forms |
 | `get_team` | One team: rank here and at its other events this season, pit report, stats, every match report |
-| `get_event_stats` | Stats for every team side by side, and which are in the event's top quarter |
+| `get_event_stats` | Stats side by side for every team, or the `team_numbers` given, and what puts a team in the event's top quarter |
+| `get_pit_reports` | Pit reports as one table: every team at an event, or the `team_numbers` given |
 | `get_event_rankings` | Every team's rank; `with_history` adds each team's other events this season |
 | `get_next_match` | A team's next unplayed match: when, which alliance, partners, opponents |
 | `get_match` | Match prep: both alliances with each team's rank, pit report and stats, and alliance totals |
@@ -38,7 +39,7 @@ its cache, so the first question about an event waits on the provider and later 
 Videos are left out.
 
 Answers are compact JSON and leave out anything empty (no problems, no notes, not unreliable).
-The two answers that cover every team, `get_event_stats` and `get_event_rankings`, are tables:
+The answers that cover every team (`get_event_stats`, `get_pit_reports`, `get_event_rankings`) are tables:
 `columns` once, then one list of values per team in `rows`.
 
 Saved answers go through the same field definitions as the forms (`web/mcp/answers.py`).

@@ -76,29 +76,31 @@ class TeamSummaryService:
     def standings(league, team_numbers, event_key, history=True):
         """{team number: {'rank': its rank at this event or None}} per the league's
         data provider. With `history`, each also has 'season_events': the team's
-        other events this season, oldest first, as {name, date, rank}."""
+        other events this season, oldest first, as {name, date, rank}.
+
+        An event's rankings are read once however many of the teams were there, so
+        a whole field costs a request per team and one per event, not one per
+        team per event."""
         provider = get_provider(league) if event_key else None
         ranks = provider.get_event_rankings(event_key) if provider else {}
         result = {number: {'rank': ranks.get(number)} for number in team_numbers}
         if not history:
             return result
         season = provider.season_for_event(event_key) if provider else None
-
-        def season_events(number):
-            statuses = [s for s in provider.get_team_event_statuses(number, season)
-                        if s.event.key != event_key]
-            statuses.sort(key=lambda s: s.event.start_date or date.max)
-            return [{'name': s.event.name,
-                     'date': s.event.start_date and s.event.start_date.isoformat(),
-                     'rank': s.rank} for s in statuses]
-
-        histories = TeamSummaryService.in_parallel(season_events, team_numbers) if season else []
-        for number, events in zip(team_numbers, histories or [[] for _ in team_numbers]):
-            result[number]['season_events'] = events
+        attended = TeamSummaryService.in_parallel(
+            lambda number: [e for e in provider.get_team_events(number, season) if e.key != event_key],
+            team_numbers if season else [])
+        keys = sorted({e.key for events in attended for e in events})
+        ranks_at = dict(zip(keys, TeamSummaryService.in_parallel(provider.get_event_rankings, keys)))
+        for number, events in zip(team_numbers, attended or [[] for _ in team_numbers]):
+            result[number]['season_events'] = [
+                {'name': e.name, 'date': e.start_date and e.start_date.isoformat(),
+                 'rank': ranks_at[e.key].get(number)}
+                for e in sorted(events, key=lambda e: e.start_date or date.max)]
         return result
 
     @staticmethod
-    def in_parallel(fn, items, workers=8):
+    def in_parallel(fn, items, workers=16):
         """[fn(item) for item in items], run side by side inside the app, so a cold
         cache costs one provider round-trip rather than one per team. `fn` must not
         touch ORM objects."""

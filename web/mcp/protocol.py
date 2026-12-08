@@ -14,7 +14,9 @@ INSTRUCTIONS = (
     'ScoutPro holds FPRO Robotics\' scouting of FRC and FTC events: pit reports on robots and '
     'scouts\' reports of each robot in each match, with the schedule and rankings from the '
     'league\'s data source. Start with list_events. "We" and "our" mean the home team, which the '
-    'tools assume when team_number is left out. Before saving or '
+    'tools assume when team_number is left out. For a question about a whole event, use the '
+    'tools that answer for every team in one call (get_event_stats, get_pit_reports, '
+    'get_event_rankings); keep get_team for a closer look at one or two teams. Before saving or '
     'interpreting a report, read get_scouting_fields for that event. Reports are collected by '
     'students at events and can\'t be re-collected: only save what the user asked you to.'
 )
