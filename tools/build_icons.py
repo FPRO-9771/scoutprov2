@@ -21,7 +21,7 @@ ICONS = sorted([
     'cloud-upload', 'controller', 'exclamation-triangle', 'exclamation-triangle-fill',
     'eye', 'geo-alt', 'geo-alt-fill', 'grid-3x3', 'house', 'info-circle', 'list', 'pencil',
     'people', 'person', 'person-fill', 'play-circle', 'plus-lg', 'question-circle',
-    'robot', 'search', 'stopwatch', 'wrench-adjustable', 'x-lg',
+    'robot', 'search', 'stars', 'stopwatch', 'wrench-adjustable', 'x-lg',
 ])
 
 
