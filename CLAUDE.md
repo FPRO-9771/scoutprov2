@@ -18,7 +18,7 @@ Mobile-first scouting app for FPRO Robotics: FRC team 9771 (FPRO) and FTC team 3
   - `routes/` — blueprints (one per concern)
   - `services/` — business logic (static methods)
   - `providers/` — external data sources behind one interface (`get_provider(league)`)
-  - `mcp/` — ScoutPro as a Claude connector (`/mcp`): protocol, tools, answer checking. Sign-in and setup: `docs/mcp.md`
+  - `mcp/` — ScoutPro as a connector for Claude and ChatGPT (`/mcp`): protocol, tools, answer checking. Sign-in and setup: `docs/mcp.md`
   - `utils/` — shared helpers
 - `templates/` — Jinja2 templates; shared UI macros in `templates/components/`
 - `static/` — `css/app.css`, `js/` (`app.js` on every page), `icons.svg`, fonts
@@ -73,9 +73,11 @@ pytest
   team numbers are only unique per league, so look teams up with `TeamService.get_by_number(s)`,
   and use `get_event_or_404` / `get_match_or_404` for records taken from the URL
 - Never hard-code a team number; use `current_team()`
-- Claude reaches ScoutPro through `/mcp` as a user with an `email` (Google sign-in), not through the pages.
+- Claude (or ChatGPT) reaches ScoutPro through `/mcp` as a user with an `email` (Google sign-in), not through the pages.
   Its tools (`web/mcp/tools.py`) call the services, take an event id rather than a session, and save answers
   only through `read_answers`
+- `/connect` (`templates/connect.html`) is the page of instructions sent to students and parents for adding ScoutPro
+  to their AI. It needs no sign-in, and has to follow the steps in Claude's and ChatGPT's own apps (`docs/mcp.md`)
 - Outside `web/providers/`, nothing knows which API is in use: services call `get_provider(league)`
   and work with the canonical shapes in `web/providers/base.py` (`ExtEvent`, `ExtMatch`, ...)
 - How teams have done this season (rank, record, averages, OPR at each event) comes from `StrengthService`,

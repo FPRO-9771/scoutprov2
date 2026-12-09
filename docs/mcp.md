@@ -8,10 +8,19 @@ no sign-in. Its Claude button opens Claude's "Add custom connector" box with the
 filled in; ChatGPT has no such link, so its button opens the plugins page and the address is there
 to copy. OpenAI offers custom MCP servers on Business, Enterprise and Edu accounts, on the web only.
 
+The steps on that page were taken from Anthropic's and OpenAI's help pages on 2026-12-08 and
+will go out of date as their apps change:
+
+- Claude: <https://claude.com/docs/connectors/building/directory-vs-custom> (the link that fills
+  in the form) and <https://support.claude.com/en/articles/11175166> (plans and menu names)
+- ChatGPT: <https://developers.openai.com/api/docs/guides/custom-mcp-server> (steps) and
+  <https://developers.openai.com/plugins/build/auth> (what its sign-in needs from us)
+
 ## Who can connect
 
-A user whose `email` column holds their Google account's address, in lower case. There is
-no page for this yet; it is set in the database by hand:
+A user whose `email` column holds their Google account's address, in lower case. `/connect`
+tells people to send a lead mentor their ScoutPro name and that address. There is no page
+for adding it yet; it is set in the database by hand:
 
 ```sql
 UPDATE users SET email = 'someone@example.com' WHERE username = 'Someone';
