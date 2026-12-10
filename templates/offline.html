@@ -17,5 +17,11 @@
     <p>Nothing is broken, and anything you saved is safe on this phone.
         This page will open by itself as soon as the signal is back.</p>
     <a href="" class="btn btn-primary">Try again</a>
+    {# The pages every phone keeps (data-keep-pages in base.html): these open with no signal #}
+    <p class="mt-4">Scouting works without it:</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+        <a href="{{ url_for('scouting.match_list') }}" class="btn btn-outline-primary">Scout a match</a>
+        <a href="{{ url_for('scouting.robot_list') }}" class="btn btn-outline-primary">Scout a robot</a>
+    </div>
 </div>
 {% endblock %}

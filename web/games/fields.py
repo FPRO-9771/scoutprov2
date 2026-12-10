@@ -92,10 +92,12 @@ def parse_form(fields, form):
 
 
 def merge_form(fields, form, existing):
-    """A report that several scouts add to (a robot's): keep what is there and
-    change only the fields this scout touched, which the form lists as `_changed`.
-    So a form that opened blank, or from an old copy, can't wipe someone else's
-    answers. A form that doesn't say `_changes_only` replaces the whole report."""
+    """A report that may already hold answers the form didn't show (a robot's,
+    which several scouts add to; a match report reopened with no signal): keep
+    what is there and change only the fields this scout touched, which the form
+    lists as `_changed`. So a form that opened blank, or from an old copy, can't
+    wipe earlier answers. A form that doesn't say `_changes_only` replaces the
+    whole report."""
     if '_changes_only' not in form:
         return parse_form(fields, form)
     changed = set(form.getlist('_changed'))

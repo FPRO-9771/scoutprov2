@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, render_template, request, redirect, url_fo
 from web.auth import from_outbox, login_required
 from web.extensions import db
 from web.games import get_definition
-from web.games.fields import fields_in, fields_in_tabs, form_values, merge_form, parse_form
+from web.games.fields import fields_in, fields_in_tabs, form_values, merge_form
 from web.models.event import Event
 from web.services.import_service import ImportService
 from web.services.luck_service import LuckService
@@ -171,7 +171,8 @@ def match_save(match_id, team_number):
     team = get_team_or_404(team_number)
 
     tabs = get_definition(match.event.game).MATCH_TABS
-    scouting_data = parse_form(fields_in_tabs(tabs), request.form)
+    earlier = OutcomeService.get_outcome(match_id, team.id, session['user_id'])
+    scouting_data = merge_form(fields_in_tabs(tabs), request.form, earlier.scouting_data if earlier else None)
     OutcomeService.save_outcome(match_id, team.id, session['user_id'], scouting_data)
     return _saved(_picker_url(match))
 

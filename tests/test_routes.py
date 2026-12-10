@@ -376,6 +376,35 @@ def test_biobuzz_match_form_round_trip(biobuzz_client, seeded_app):
     assert report['problems'] == ['tipped'] and 'teleop_driving' not in report
 
 
+def test_match_save_changes_only_the_fields_the_scout_touched(biobuzz_client, seeded_app):
+    """A scout's earlier report reaches the form after it opens, or never with
+    no signal. Saving a form that opened blank must not wipe that report."""
+    with seeded_app.app_context():
+        match_id = Match.query.first().id
+    url = f'/scout/match/{match_id}/team/1234'
+
+    def report():
+        with seeded_app.app_context():
+            return Outcome.query.one().scouting_data
+
+    # The first report: untouched fields are saved as the form shows them
+    biobuzz_client.post(url, data={
+        '_changes_only': '1', '_changed': ['auton_leave', 'teleop_cell_made'],
+        'auton_leave': 'yes', 'teleop_cell_made': '12', 'teleop_cell_missed': '0'})
+    assert report()['auton_leave'] is True and report()['teleop_cell_made'] == 12
+    assert report()['teleop_cell_missed'] == 0 and report()['teleop_defense'] is None
+
+    # Reopened blank, one answer added
+    biobuzz_client.post(url, data={
+        '_changes_only': '1', '_changed': 'teleop_defense', 'teleop_defense': '2', 'teleop_cell_made': '0'})
+    assert report()['teleop_defense'] == 2
+    assert report()['auton_leave'] is True and report()['teleop_cell_made'] == 12
+
+    # A phone still holding the form from before sends the whole report, as it always did
+    biobuzz_client.post(url, data={'teleop_cell_made': '5'})
+    assert report()['teleop_cell_made'] == 5 and report()['auton_leave'] is None
+
+
 def _scout_biobuzz_match(client, app, team_number, **data):
     with app.app_context():
         match_id = Match.query.first().id

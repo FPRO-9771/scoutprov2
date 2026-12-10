@@ -9,11 +9,12 @@
 //                  so a list of who is scouted catches up even on a slow signal.
 //   The match form one page for every robot (its address says which), so one
 //                  copy is kept and shown at once; it is refreshed for next time.
-//   No saved copy and no signal: the /offline page.
+//   No saved copy and no signal: the /offline page, which links to the scouting lists.
 //
 // A page can also ask for others to be kept before they are needed
 // (<body data-keep-pages>, sent from static/js/app.js): the match list and the
-// forms, so a scout can pick and scout any match or robot with no signal.
+// forms, so a scout can pick and scout any match or robot with no signal, and
+// Home, so the app still opens.
 //
 // Saving scouting reports is not done here: see static/js/outbox.js.
 
@@ -21,6 +22,7 @@ const ASSETS = {{ assets|tojson }};
 const STATIC_CACHE = 'static-{{ version }}';
 const PAGE_CACHE = 'pages';
 const OFFLINE_PAGE = '/offline';
+const HOME = '/home';
 const PATIENCE = 3000;      // ms to wait for the network before showing a saved copy
 const KEEP_FRESH = 5 * 60 * 1000;   // ms before a page kept ahead of time is fetched again
 
@@ -103,7 +105,7 @@ async function page(event, url) {
     if (saved && justFetched.delete(request.url)) return saved;
     const fresh = fetchAndSave(request, key);
 
-    if (!saved) return fresh.catch(offlinePage);
+    if (!saved) return fresh.catch(() => (url.pathname === '/' ? savedHome() : offlinePage()));
     if (anyRobot) {
         event.waitUntil(fresh.catch(() => {}));
         return saved;
@@ -159,6 +161,13 @@ async function stamped(response) {
 async function savedCopy(saved) {
     const html = (await saved.text()).replace('<body', `<body data-saved-at="${saved.headers.get('X-Saved-At')}"`);
     return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+// The site's own address only leads to Home, so it is never saved itself:
+// with no signal it shows the saved Home
+async function savedHome() {
+    const saved = await savedPage(HOME);
+    return saved ? savedCopy(saved) : offlinePage();
 }
 
 async function offlinePage() {

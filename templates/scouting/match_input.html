@@ -5,14 +5,18 @@
 
 {# The same page for every robot in every match: nothing here names one. The
    address does (?match=<id>&number=<match number>&team=<team number>), and
-   static/js/scout-fields.js completes the {patterns} below from it. #}
+   static/js/scout-fields.js completes the {patterns} below from it. A scout's
+   earlier report arrives after the form opens, or not at all with no signal, so
+   only the fields touched are saved (data-changes-only; see merge_form in
+   web/games/fields.py). #}
 
 {% block content %}
 {{ page_header('Team {team}', back=url_for('scouting.match_list'), subtitle='Match {number}', fill=true) }}
 
-<form method="post" data-address="/scout/match/{match}/team/{team}"
+<form method="post" data-address="/scout/match/{match}/team/{team}" data-changes-only
       data-outbox="Team {team} in match {number}"
       data-next="{{ url_for('scouting.match_list') }}#m{match}">
+    <input type="hidden" name="_changes_only" value="1">
     <ul class="nav nav-tabs match-tabs mb-3" role="tablist">
         {% for t in tabs %}
         <li class="nav-item" role="presentation">

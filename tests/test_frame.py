@@ -180,7 +180,8 @@ def test_scouting_forms_use_the_outbox(authed_client, seeded_app):
     robot_form = authed_client.get('/scout/robot-form').get_data(as_text=True)
     assert 'data-outbox="Team {team}\'s robot"' in robot_form and 'data-next="/scout/robots"' in robot_form
     assert 'data-address="/scout/robot/{team}" data-changes-only' in robot_form
-    assert 'name="_changes_only"' in robot_form and 'name="_changes_only"' not in match_form
+    assert 'data-address="/scout/match/{match}/team/{team}" data-changes-only' in match_form
+    assert 'name="_changes_only"' in robot_form and 'name="_changes_only"' in match_form
 
 
 # --- Scouting any match with no signal: the phone keeps the match list and one form ---
@@ -245,7 +246,7 @@ def test_addresses_from_before_still_lead_somewhere(authed_client, seeded_app):
 
 
 def test_pages_ask_for_the_scouting_pages_to_be_kept(authed_client):
-    assert ('data-keep-pages="/scout/matches /scout/match-form /scout/robots /scout/robot-form"'
+    assert ('data-keep-pages="/scout/matches /scout/match-form /scout/robots /scout/robot-form /home"'
             in authed_client.get('/home').get_data(as_text=True))
     assert 'data-keep-pages' not in authed_client.get('/offline').get_data(as_text=True)
 
@@ -308,3 +309,12 @@ def test_offline_page_needs_no_login_and_names_nobody(authed_client):
     page = authed_client.get('/offline').get_data(as_text=True)
     assert 'No signal right now' in page and 'anything you saved is safe' in page
     assert 'testscout' not in page and 'data-user-id' not in page
+
+
+def test_app_still_opens_and_leads_to_scouting_with_no_signal(authed_client):
+    """A phone that opened the app once has Home saved; anywhere it has no copy
+    of, the offline page still leads to the scouting lists it keeps."""
+    offline = authed_client.get('/offline').get_data(as_text=True)
+    assert 'href="/scout/matches"' in offline and 'href="/scout/robots"' in offline
+    script = authed_client.get('/sw.js').get_data(as_text=True)
+    assert "url.pathname === '/' ? savedHome() : offlinePage()" in script

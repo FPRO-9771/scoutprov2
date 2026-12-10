@@ -70,7 +70,8 @@ pytest
 - Scouting works with no signal: `/scout/matches` carries every match's teams (`static/js/match-picker.js`), and
   `/scout/match-form` and `/scout/robot-form` are each one page for every robot, completed from the address.
   None may need a page per match or team
-- A robot's report is shared between scouts: its form saves only the fields that were touched (`merge_form`)
+- Both scouting forms save only the fields that were touched (`data-changes-only`, `merge_form`): a robot's report is
+  shared between scouts, and a scout's earlier match report reaches the form after it opens, or never with no signal
 - `templates/sw.js` (served at `/sw.js`) keeps static files and visited pages on the phone; list any new shared
   script in `OFFLINE_FILES` in `web/assets.py`
 - Built for slow venue connections: keep pages small, and anything said while waiting goes in `templates/components/waiting.html`
