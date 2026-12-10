@@ -1,14 +1,23 @@
+from collections import Counter
+
 from flask import current_app
 
 from web.models.match import Match
 from web.providers import get_provider
+from web.services.outcome_service import OutcomeService
+
+# A team is thinly scouted until it has been watched in this many matches
+TARGET_REPORTS = 2
+
+
+def _teams(match):
+    return (match.red_teams or []) + (match.blue_teams or [])
 
 
 class PriorityService:
-    """Priority highlighting for scouts based on a team's future matches.
-
-    A team is "priority" if our team will play with or against them in a match that
-    has not yet been completed (per the league's data provider). Also identifies our next upcoming match.
+    """Who the scouts should watch next (`scouting_plan`), for the pages and Claude alike,
+    from the teams we still have to play and how much has been scouted of each.
+    Also our own next match, and which matches the league's data provider says are played.
     """
 
     @staticmethod
@@ -20,22 +29,69 @@ class PriorityService:
         """
         if not event or not team_number:
             return {}
-        completed = PriorityService.get_completed_match_keys(event)
-        roles = {}
-        for m in PriorityService._our_matches(event, team_number):
-            if m.external_key and m.external_key in completed:
+        return {t['number']: 'A' if t['partner_in'] else 'O'
+                for t in PriorityService.scouting_targets(event, team_number)}
+
+    @staticmethod
+    def reports_by_team(event, scout_counts=None):
+        """How many of its matches each team has been scouted in: {team_number: matches}.
+        Two scouts on one match are one report. Pass OutcomeService.get_event_scout_counts
+        when the page already has it."""
+        if scout_counts is None:
+            scout_counts = OutcomeService.get_event_scout_counts(event.id)
+        return Counter(number for teams in scout_counts.values() for number in teams)
+
+    @staticmethod
+    def scouting_plan(event, team_number, scout_counts=None):
+        """Who to scout next. A team is thin until it has TARGET_REPORTS reports. Thin teams
+        we still have to play are tier 1, every other thin team is tier 2, and a team
+        with enough reports is nobody's priority, even one we are about to play.
+
+        {'target': TARGET_REPORTS,
+         'teams': {number: {'reports', 'tier': 1, 2 or None, 'role': 'A', 'O' or None,
+                            'meet_in': number of our next match with them, or None}},
+         'matches': {match id: tier} for the unplayed matches worth scouting. 1 is a chance
+             to watch a tier 1 team before we meet it; 2 has some other thin team in it,
+         'next': the first of those, a tier 1 before any tier 2: {'match', 'predicted_time',
+             'tier', 'teams': [the teams it is for, as above plus 'number']} or None,
+         'caught_up': there are matches left to play and no thin team in any of them}
+        """
+        plan = {'target': TARGET_REPORTS, 'teams': {}, 'matches': {}, 'next': None, 'caught_up': False}
+        if not event:
+            return plan
+        schedule = PriorityService.schedule(event)
+        reports = PriorityService.reports_by_team(event, scout_counts)
+        targets = {t['number']: t for t in PriorityService.scouting_targets(event, team_number, schedule)}
+
+        teams = plan['teams']
+        for number in {n for entry in schedule for n in _teams(entry['match'])}:
+            target = targets.get(number)
+            thin = reports[number] < TARGET_REPORTS and number != team_number    # we are never our own priority
+            teams[number] = {
+                'reports': reports[number],
+                'tier': (1 if target else 2) if thin else None,
+                'role': target and ('A' if target['partner_in'] else 'O'),
+                'meet_in': target and min(target['partner_in'] + target['opponent_in']),
+            }
+
+        first = {}
+        for entry in schedule:
+            if entry['played']:
                 continue
-            red = m.red_teams or []
-            blue = m.blue_teams or []
-            partners = red if team_number in red else blue
-            opponents = blue if team_number in red else red
-            for t in partners:
-                if t != team_number:
-                    roles[t] = 'A'
-            for t in opponents:
-                if roles.get(t) != 'A':
-                    roles[t] = 'O'
-        return roles
+            match = entry['match']
+            thin = [{'number': n, **teams[n]} for n in _teams(match) if n in teams and teams[n]['tier']]
+            urgent = [t for t in thin if t['tier'] == 1 and match.number < t['meet_in']]
+            if not thin:
+                continue
+            tier = 1 if urgent else 2
+            plan['matches'][match.id] = tier
+            first.setdefault(tier, {
+                'match': match, 'predicted_time': entry['predicted_time'], 'tier': tier,
+                'teams': sorted(urgent or thin, key=lambda t: (t['meet_in'] or 0, t['reports'], t['number'])),
+            })
+        plan['next'] = first.get(1) or first.get(2)
+        plan['caught_up'] = not plan['matches'] and any(not entry['played'] for entry in schedule)
+        return plan
 
     @staticmethod
     def get_next_match(event, team_number):
@@ -48,40 +104,6 @@ class PriorityService:
         return PriorityService._first_uncompleted(
             event, PriorityService._our_matches(event, team_number),
         )
-
-    @staticmethod
-    def get_next_scouting_match(event, team_number):
-        """Next uncompleted match (not ours) that contains at least one priority team.
-
-        Useful for prompting scouts to catch matches where future partners/opponents
-        are on the field. Returns {match, predicted_time, priority_count} or None.
-        """
-        if not event or not team_number:
-            return None
-        priority = set(PriorityService.get_priority_teams(event, team_number).keys())
-        if not priority:
-            return None
-
-        matches = (
-            Match.query
-            .filter_by(event_id=event.id)
-            .order_by(Match.number)
-            .all()
-        )
-        candidates = [
-            m for m in matches
-            if team_number not in (m.red_teams or [])
-            and team_number not in (m.blue_teams or [])
-            and any(t in priority for t in (m.red_teams or []) + (m.blue_teams or []))
-        ]
-        result = PriorityService._first_uncompleted(event, candidates)
-        if result:
-            match = result['match']
-            result['priority_count'] = sum(
-                1 for t in (match.red_teams or []) + (match.blue_teams or [])
-                if t in priority
-            )
-        return result
 
     @staticmethod
     def schedule(event):
@@ -97,31 +119,30 @@ class PriorityService:
         } for m in matches]
 
     @staticmethod
-    def scouting_targets(event, team_number):
+    def scouting_targets(event, team_number, schedule=None):
         """The teams we still have to play with or against, and the chances left to
         watch each before we first meet them:
         [{'number', 'partner_in': [match numbers], 'opponent_in': [...], 'watch': [schedule entries]}]."""
-        upcoming = [s for s in PriorityService.schedule(event) if not s['played']]
-
-        def teams(entry):
-            return (entry['match'].red_teams or []) + (entry['match'].blue_teams or [])
+        if schedule is None:
+            schedule = PriorityService.schedule(event)
+        upcoming = [s for s in schedule if not s['played']]
 
         targets = {}
         for entry in upcoming:
             match = entry['match']
-            if team_number not in teams(entry):
+            if team_number not in _teams(match):
                 continue
             partners = match.red_teams if team_number in (match.red_teams or []) else match.blue_teams
-            for number in teams(entry):
+            for number in _teams(match):
                 if number == team_number:
                     continue
                 target = targets.setdefault(
                     number, {'number': number, 'partner_in': [], 'opponent_in': [], 'watch': []})
                 target['partner_in' if number in partners else 'opponent_in'].append(match.number)
         for entry in upcoming:
-            if team_number in teams(entry):
+            if team_number in _teams(entry['match']):
                 continue
-            for number in teams(entry):
+            for number in _teams(entry['match']):
                 target = targets.get(number)
                 if target and entry['match'].number < min(target['partner_in'] + target['opponent_in']):
                     target['watch'].append(entry)

@@ -145,7 +145,7 @@ def _priority_snapshot(event):
         'completed': sorted(PriorityService.get_completed_match_keys(event)),
         'priority_teams': PriorityService.get_priority_teams(event, OUR_TEAM),
         'next_match': _next(PriorityService.get_next_match(event, OUR_TEAM)),
-        'next_scouting_match': _next(PriorityService.get_next_scouting_match(event, OUR_TEAM)),
+        'next_scouting_match': _next(PriorityService.scouting_plan(event, OUR_TEAM)['next']),
     }
 
 

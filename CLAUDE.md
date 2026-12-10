@@ -62,6 +62,9 @@ pytest
   Purple Alliance heart (`Team.purple_alliance`, tagged with the robot form's button, which saves as it is tapped)
   and the lucky bot clover (`LuckService`: a team ranked well above anything our scouts have seen from its robot,
   judged on the game's `STRENGTHS`)
+- Who to scout next is decided in one place, `PriorityService.scouting_plan`, for the pages and Claude's
+  `get_scouting_priorities` alike: a team is thin until it has `TARGET_REPORTS` scouted matches; thin teams we still
+  have to play come first, then any other thin team. `templates/_priority.html` only draws the tiers it is given
 - Scouting forms save through the outbox (`static/js/outbox.js`): `<form data-outbox="label" data-next="url">`, and the save route
   returns `_saved(next_url)`. Reports are kept on the phone and re-sent until they arrive, so saves must stay upserts
 - Scouting works with no signal: `/scout/matches` carries every match's teams (`static/js/match-picker.js`), and

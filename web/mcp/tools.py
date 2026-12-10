@@ -20,7 +20,7 @@ from web.services.analytics_service import AnalyticsService
 from web.services.game_stats_service import GameStatsService
 from web.services.import_service import ImportService
 from web.services.outcome_service import OutcomeService
-from web.services.priority_service import PriorityService
+from web.services.priority_service import TARGET_REPORTS, PriorityService
 from web.services.robot_service import RobotService
 from web.services.strength_service import StrengthService
 from web.services.team_service import TeamService
@@ -303,25 +303,31 @@ def get_match(user, event_id, match_number):
     }
 
 
-@tool('Who to scout next: the teams a team still has to play with or against, least-scouted '
-      'first, with how much we have on each and the matches left to watch them in before '
-      'we meet. Times are UTC.',
+@tool('Who to scout next. We want every team watched in at least reports_wanted matches. '
+      '"teams" are the ones a team still has to play with or against: those still short of '
+      'that first, soonest meeting first, with the matches left to watch them in before we '
+      'meet. "other_thin_teams" are the rest of the event still short of it, which matter '
+      'less than any thin team we are about to play. Times are UTC.',
       {'event_id': EVENT_ID, 'team_number': OUR_TEAM}, optional=['team_number'])
 def get_scouting_priorities(user, event_id, team_number=None):
     event = _get_event(event_id)
     number = _our_team(event, team_number).number
     ImportService.sync_schedule(event)
-    stats = GameStatsService.event_stats(event, _definition(event))
+    plan = PriorityService.scouting_plan(event, number)['teams']
     pit_scouted = RobotService.get_scouted_status(event.id, event.game_id)
     targets = PriorityService.scouting_targets(event, number)
-    known = {t.number: t for t in TeamService.get_by_numbers(event.league, [t['number'] for t in targets])}
+    others = sorted((team['reports'], n) for n, team in plan.items() if team['tier'] == 2)
+    known = {t.number: t for t in TeamService.get_by_numbers(
+        event.league, [t['number'] for t in targets] + [n for _, n in others])}
+
+    def name(team_number):
+        return known[team_number].name if team_number in known else None
 
     def row(target):
         team = known.get(target['number'])
-        scouted = stats['teams'].get(team.id) if team else None
         return {
-            'number': target['number'], 'name': team and team.name,
-            'matches_scouted': scouted['count'] if scouted else 0,
+            'number': target['number'], 'name': name(target['number']),
+            'matches_scouted': plan[target['number']]['reports'],
             'pit_scouted': bool(team and pit_scouted.get(team.id)),
             'partner_in': target['partner_in'], 'opponent_in': target['opponent_in'],
             'can_watch_in': [{'match': w['match'].number, **_when(w['predicted_time'])}
@@ -329,9 +335,12 @@ def get_scouting_priorities(user, event_id, team_number=None):
         }
 
     rows = sorted(map(row, targets), key=lambda r: (
-        r['matches_scouted'], r['pit_scouted'], min(r['partner_in'] + r['opponent_in'])))
+        r['matches_scouted'] >= TARGET_REPORTS, min(r['partner_in'] + r['opponent_in']),
+        r['matches_scouted'], r['pit_scouted']))
     return {'team': number, 'now': _utc(time.time()), 'schedule': _schedule_freshness(event),
-            'teams': rows}
+            'reports_wanted': TARGET_REPORTS, 'teams': rows,
+            'other_thin_teams': [{'number': n, 'name': name(n), 'matches_scouted': reports}
+                                 for reports, n in others]}
 
 
 # --- Writing ---

@@ -114,15 +114,15 @@ def match_list():
     teams = TeamService.get_by_numbers(current_league(), numbers)
     team_names = {t.number: t.name or '' for t in teams}
     completed_keys = PriorityService.get_completed_match_keys(event)
+    scout_counts = OutcomeService.get_event_scout_counts(event.id)
 
     return render_template('scouting/match_list.html',
                            matches=matches, team_names=team_names,
                            purple_teams=[t.number for t in teams if t.purple_alliance],
                            lucky_teams=sorted(LuckService.lucky_bots(event)),
                            played={m.id for m in matches if m.external_key in completed_keys},
-                           scout_counts=OutcomeService.get_event_scout_counts(event.id),
-                           priority_teams=PriorityService.get_priority_teams(event, team_number),
-                           next_scouting_match=PriorityService.get_next_scouting_match(event, team_number),
+                           scout_counts=scout_counts,
+                           plan=PriorityService.scouting_plan(event, team_number, scout_counts),
                            schedule=PriorityService.schedule_freshness(event))
 
 

@@ -1,4 +1,5 @@
 """The frame: assets, the shell every page shares, and the rules that keep it clean."""
+import json
 import re
 from pathlib import Path
 
@@ -49,7 +50,7 @@ def test_every_icon_used_is_in_the_sprite():
     used = set()
     for path in TEMPLATES + SCRIPTS:
         used |= set(re.findall(r"""\bicon\(['"]([a-z0-9-]+)['"]""", path.read_text()))
-    used |= {'stopwatch', 'binoculars'}     # passed as icon_name to next_match_banner
+    used |= {'stopwatch', 'binoculars'}     # passed as icon_name to next_match_banner (templates/_priority.html)
     used -= {'name'}                        # the placeholder in the style guide's how-to text
     missing = {name for name in used if f'<symbol id="{name}"' not in SPRITE}
     assert not missing, f'add to tools/build_icons.py and rebuild: {sorted(missing)}'
@@ -199,6 +200,24 @@ def test_match_list_shows_who_is_already_scouted(authed_client, seeded_app):
     match_id = _match_id(seeded_app)
     authed_client.post(f'/scout/match/{match_id}/team/1234', data={'teleop_balls': '3'}, headers=OUTBOX)
     assert """data-counts='{"1234": 1}'""" in authed_client.get('/scout/matches').get_data(as_text=True)
+
+
+def test_match_list_carries_who_to_scout_next(authed_client, seeded_app):
+    """The tiers come from PriorityService.scouting_plan; the page only shows them."""
+    match_id = _match_id(seeded_app)
+    plan = lambda page: json.loads(re.search(r"data-plan='([^']*)'", page).group(1))
+
+    page = authed_client.get('/scout/matches').get_data(as_text=True)
+    assert plan(page)['1234'] == {'reports': 0, 'tier': 1, 'role': 'A', 'meet_in': 1}
+    assert 'match-btn btn-outline-secondary priority-tile ' in page     # thin teams, but in our own match
+    grid = page[page.index('id="match-grid"'):page.index('class="icon-key')]
+    assert 'priority-flame' not in grid and 'priority-flame' in page       # only in the key under it
+    assert '5 teams short of 2 reports' in page
+    assert 'data-pips data-label="{reports} of 2 matches scouted"' in page
+
+    authed_client.post(f'/scout/match/{match_id}/team/1234', data={'teleop_balls': '3'}, headers=OUTBOX)
+    assert plan(authed_client.get('/scout/matches').get_data(as_text=True))['1234']['reports'] == 1
+    assert '5 teams short of 2 reports' in authed_client.get('/home').get_data(as_text=True)
 
 
 def test_match_form_names_no_robot_and_saves_where_it_says(authed_client, seeded_app):

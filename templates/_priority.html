@@ -1,25 +1,31 @@
-{# Shared priority UI — expects `priority_teams` dict {team_number: 'A'|'O'} and optional `next_match` {match, predicted_time}. #}
+{# Who to scout next, drawn from PriorityService.scouting_plan (`plan`). Nothing here decides
+   who is a priority: it shows the tiers the plan gives.
+     tier 1  a team we still have to play, short of the reports we want: pulses, with a flame
+     tier 2  any other team short of them: a steady glow #}
 
-{% macro match_priority_class(match, priority_teams) -%}
-    {%- if priority_teams -%}
-        {%- set ns = namespace(found=false) -%}
-        {%- for t in (match.red_teams or []) + (match.blue_teams or []) -%}
-            {%- if t in priority_teams -%}{%- set ns.found = true -%}{%- endif -%}
-        {%- endfor -%}
-        {%- if ns.found -%}priority-tile{%- endif -%}
-    {%- endif -%}
+{% from "components/ui.html" import lucky_mark, purple_mark %}
+
+{# Classes for a match's tile in the match grid, from plan.matches.get(match.id) #}
+{% macro priority_tile_class(tier) -%}
+    {{ {1: 'priority-tile priority-tile-urgent', 2: 'priority-tile'}.get(tier, '') }}
 {%- endmacro %}
 
-{% macro priority_badge(team_number, priority_teams) -%}
-    {% set role = priority_teams.get(team_number) if priority_teams else None %}
-    {%- if role == 'A' -%}
-        <span class="priority-badge priority-badge-ally" title="Future alliance partner">A</span>
-    {%- elif role == 'O' -%}
-        <span class="priority-badge priority-badge-opp" title="Future opponent">O</span>
-    {%- endif -%}
+{# The flame in the corner of a tier 1 tile #}
+{% macro priority_flame(tier) -%}
+    {% if tier == 1 %}{{ icon('fire', 'priority-flame') }}{% endif %}
 {%- endmacro %}
 
-{% macro next_match_banner(next_match, variant='primary', label='Your next match', icon_name='stopwatch') %}
+{# How many of the matches we want a team watched in have been scouted. With no `reports`,
+   an empty one for a script to fill (static/js/match-picker.js). #}
+{% macro report_pips(target, reports=None) -%}
+    <span class="report-pips" role="img"
+          {%- if reports is none %} data-pips data-label="{reports} of {{ target }} matches scouted"
+          {%- else %} aria-label="{{ reports }} of {{ target }} matches scouted"{% endif %}>
+        {%- for n in range(target) %}<span class="report-pip {{ 'is-filled' if reports is not none and n < reports }}"></span>{% endfor -%}
+    </span>
+{%- endmacro %}
+
+{% macro next_match_banner(next_match, variant='primary', label='Your next match', icon_name='stopwatch', why='') %}
     {% if next_match and next_match.match %}
     <div class="next-match-banner next-match-banner-{{ variant }} mb-3">
         <div class="next-match-label">
@@ -30,11 +36,7 @@
            class="next-match-link">
             <span class="next-match-number">
                 Qual {{ next_match.match.number }}
-                {% if next_match.priority_count %}
-                    <small class="next-match-meta">
-                        ({{ next_match.priority_count }} priority team{{ '' if next_match.priority_count == 1 else 's' }})
-                    </small>
-                {% endif %}
+                {% if why %}<small class="next-match-meta">{{ why }}</small>{% endif %}
             </span>
             {% if next_match.predicted_time %}
                 <span class="next-match-time" data-unix="{{ next_match.predicted_time }}"></span>
@@ -42,4 +44,63 @@
         </a>
     </div>
     {% endif %}
+{% endmacro %}
+
+{# The next match worth scouting and who it is for, or that every team left is covered #}
+{% macro priority_banner(plan) %}
+    {% set next = plan.next %}
+    {% if next %}
+        {% set team = next.teams[0] %}
+        {% set more = next.teams|length - 1 %}
+        {% if next.tier == 1 %}
+            {% set why = team.number ~ ' has ' ~ team.reports ~ ' of ' ~ plan.target ~ ', you meet in Q' ~ team.meet_in
+                         ~ (' (+' ~ more ~ ' more)' if more) %}
+        {% elif more %}
+            {% set why = next.teams|length ~ ' teams short of ' ~ plan.target ~ ' reports' %}
+        {% else %}
+            {% set why = team.number ~ ' has ' ~ team.reports ~ ' of ' ~ plan.target ~ ' reports' %}
+        {% endif %}
+        {{ next_match_banner(next, variant='urgent' if next.tier == 1 else 'pink', label='Next priority scout',
+                             icon_name='binoculars', why=why) }}
+    {% elif plan.caught_up %}
+    <div class="next-match-banner next-match-banner-done mb-3">
+        <div class="next-match-label">{{ icon('stars') }}</div>
+        <span class="fw-bold">All caught up: every team still playing has {{ plan.target }} reports.</span>
+    </div>
+    {% endif %}
+{% endmacro %}
+
+{# One line of a key: what is drawn (the caller's body), then what it means #}
+{% macro key_row(meaning) %}
+<div class="icon-key-row"><dt>{{ caller() }}</dt><dd>{{ meaning }}</dd></div>
+{% endmacro %}
+
+{# What the match tiles' colours mean, for under the match grid #}
+{% macro match_key(target) %}
+<dl class="icon-key mt-4">
+    {% call key_row('A chance to watch a team we still have to play that has fewer than ' ~ target ~ ' reports, before we meet them') %}
+    <span class="key-swatch {{ priority_tile_class(1) }}">{{ priority_flame(1) }}</span>{% endcall %}
+    {% call key_row('Has a team with fewer than ' ~ target ~ ' reports') %}
+    <span class="key-swatch {{ priority_tile_class(2) }}"></span>{% endcall %}
+    {% call key_row('Every team in it has ' ~ target ~ ' reports or more') %}
+    <span class="key-swatch"></span>{% endcall %}
+</dl>
+{% endmacro %}
+
+{# What the marks beside a team mean, for under a match's teams #}
+{% macro team_key(target) %}
+<dl class="icon-key mt-4">
+    {% call key_row('Plays with us (A) or against us (O) in a match still to come') %}
+    <span class="priority-badge priority-badge-ally">A</span><span class="priority-badge priority-badge-opp">O</span>{% endcall %}
+    {% call key_row('Glowing: we have fewer than ' ~ target ~ ' reports on them, so watch this one') %}
+    <span class="priority-badge priority-badge-ally priority-glow">A</span>{% endcall %}
+    {% call key_row('Matches this team has been scouted in, of the ' ~ target ~ ' we want') %}
+    {{ report_pips(target, 1) }}{% endcall %}
+    {% call key_row('Scouts who have already reported on this robot in this match') %}
+    <span class="badge bg-success">2x</span>{% endcall %}
+    {% call key_row('Purple Alliance: a purple team like us') %}
+    {{ purple_mark({'purple_alliance': true}) }}{% endcall %}
+    {% call key_row('Lucky bot: ranked well above anything our scouts have seen from its robot') %}
+    {{ lucky_mark({'lucky_bot': {'why': 'ranked well above where our scouting puts it'}}) }}{% endcall %}
+</dl>
 {% endmacro %}

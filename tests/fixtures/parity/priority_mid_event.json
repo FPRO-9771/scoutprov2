@@ -48,7 +48,30 @@
  "next_scouting_match": {
   "match_number": 41,
   "predicted_time": 1774044360,
-  "priority_count": 3
+  "teams": [
+   {
+    "meet_in": 46,
+    "number": 5183,
+    "reports": 0,
+    "role": "A",
+    "tier": 1
+   },
+   {
+    "meet_in": 46,
+    "number": 9176,
+    "reports": 0,
+    "role": "O",
+    "tier": 1
+   },
+   {
+    "meet_in": 64,
+    "number": 6122,
+    "reports": 0,
+    "role": "A",
+    "tier": 1
+   }
+  ],
+  "tier": 1
  },
  "priority_teams": {
   "10181": "O",

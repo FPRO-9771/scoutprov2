@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_priority.html" import next_match_banner %}
+{% from "_priority.html" import next_match_banner, priority_banner %}
 {% from "components/waiting.html" import freshness %}
 {% from "components/ui.html" import gold_stars, home_actions, team_search %}
 {% block title %}Home — ScoutPro{% endblock %}
@@ -10,7 +10,7 @@
 </div>
 
 {{ next_match_banner(next_match) }}
-{{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon_name='binoculars') }}
+{{ priority_banner(plan) }}
 {{ freshness('Match schedule', schedule) }}
 
 <div class="card mb-4" id="leaderboard">

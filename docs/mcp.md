@@ -51,7 +51,7 @@ under their scout name.
 | `get_field_strength` | Every team's season from official results: rank, record, averages and OPR at each event played |
 | `get_next_match` | A team's next unplayed match: when, which alliance, partners, opponents |
 | `get_match` | Match prep: both alliances with each team's rank, pit report and stats, and alliance totals |
-| `get_scouting_priorities` | Teams still to play with or against, least-scouted first, and when they can be watched |
+| `get_scouting_priorities` | Teams still to play with or against, those short of 2 scouted matches first, and when they can be watched; then the rest of the event still short of 2 |
 | `save_pit_report` | Changes the given answers on a team's shared pit report |
 | `save_match_report` | Creates or updates the mentor's own report on a robot in a match |
 | `list_users` | Lead mentors only: every ScoutPro name, and the address of those who can connect |

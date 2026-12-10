@@ -1134,17 +1134,167 @@ input[type="number"]::-webkit-outer-spin-button {
     border: 1px solid rgba(0, 0, 0, 0.15);
 }
 
-/* ─── Priority highlighting (scout a match) ─── */
+/* ─── Priority highlighting (scout a match): templates/_priority.html ───
+   A steady glow for a match with a thinly scouted team in it; a pulse and a flame
+   when it is a chance to watch one we still have to play. */
+:root {
+    --flame: #ff7a00;
+    --flame-rgb: 255, 122, 0;
+}
+
 .priority-tile {
-    background-color: rgba(var(--primary-rgb), 0.18);
+    position: relative;
+    background-color: rgba(var(--primary-rgb), 0.12);
     border-color: var(--primary);
     color: var(--primary);
+    box-shadow: 0 0 0.5rem rgba(var(--primary-rgb), 0.35);
+}
+
+.priority-tile-urgent {
+    border-color: var(--flame);
+}
+
+/* The pulse is a second shadow faded in and out, which costs a phone far less
+   than animating the shadow itself */
+.priority-tile-urgent::after,
+.next-match-banner-urgent::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    box-shadow: 0 0 0.9rem 0.15rem rgba(var(--flame-rgb), 0.85);
+    pointer-events: none;
+    animation: priority-pulse 1.8s ease-in-out infinite;
+}
+
+.priority-flame {
+    position: absolute;
+    top: -0.45rem;
+    right: -0.3rem;
+    font-size: 1rem;
+    color: var(--flame);
+    filter: drop-shadow(0 0 3px rgba(var(--flame-rgb), 0.9));
+    transform-origin: 50% 100%;
+    animation: priority-flicker 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes priority-pulse {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 1; }
+}
+
+@keyframes priority-flicker {
+    from { transform: scale(0.9) rotate(-5deg); }
+    to { transform: scale(1.12) rotate(5deg); }
+}
+
+@keyframes priority-badge-glow {
+    from { box-shadow: 0 0 2px rgba(var(--flame-rgb), 0.5); }
+    to { box-shadow: 0 0 9px 2px rgba(var(--flame-rgb), 0.95); }
+}
+
+/* A partner or opponent we are short of reports on */
+.priority-glow {
+    animation: priority-badge-glow 0.9s ease-in-out infinite alternate;
+}
+
+/* Reports on a team, of the matches we want it watched in */
+.report-pips {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+}
+
+.report-pip {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid var(--muted);
+}
+
+.report-pip.is-filled {
+    border-color: var(--success);
+    background: var(--success);
+    box-shadow: 0 0 5px rgba(var(--success-rgb), 0.9);
+}
+
+/* A key to the colours and marks: what is drawn, then what it means */
+.icon-key {
+    margin-bottom: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.icon-key-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0;
+}
+
+.icon-key dt {
+    flex: 0 0 3.6rem;
+    text-align: center;
+    font-weight: 400;
+}
+
+.icon-key dd {
+    margin: 0;
+}
+
+.icon-key .priority-badge,
+.icon-key .report-pips,
+.icon-key .purple-mark,
+.icon-key .lucky-mark {
+    margin-left: 0.15rem;
+}
+
+.key-swatch {
+    display: inline-block;
+    position: relative;
+    width: 2rem;
+    height: 1.3rem;
+    border: 1px solid var(--secondary);
+    border-radius: 0.35rem;
+    vertical-align: middle;
+}
+
+.key-swatch .priority-flame {
+    top: -0.4rem;
+    right: -0.35rem;
+    font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .priority-tile-urgent::after,
+    .next-match-banner-urgent::after,
+    .priority-flame,
+    .priority-glow {
+        animation: none;
+    }
+
+    .priority-tile-urgent::after,
+    .next-match-banner-urgent::after {
+        opacity: 0.6;
+    }
+
+    .priority-glow {
+        box-shadow: 0 0 6px 1px rgba(var(--flame-rgb), 0.8);
+    }
 }
 
 .priority-tile:hover,
 .priority-tile:focus {
     background-color: rgba(var(--primary-rgb), 0.28);
     color: var(--primary);
+}
+
+.priority-tile-urgent,
+.priority-tile-urgent:hover,
+.priority-tile-urgent:focus {
+    background-color: rgba(var(--flame-rgb), 0.14);
+    color: #b34700;
 }
 
 .priority-badge {
@@ -1298,6 +1448,30 @@ input[type="number"]::-webkit-outer-spin-button {
     color: var(--danger);
 }
 
+/* A chance to watch a thinly scouted team we still have to play: pulses like its tile */
+.next-match-banner-urgent {
+    position: relative;
+    border-color: var(--flame);
+    background: rgba(var(--flame-rgb), 0.08);
+}
+
+.next-match-banner-urgent .next-match-label,
+.next-match-banner-urgent .next-match-link {
+    position: relative;     /* above the pulse, so the link takes the tap */
+    color: #b34700;
+}
+
+.next-match-banner-urgent .next-match-label .icon {
+    filter: drop-shadow(0 0 4px rgba(var(--flame-rgb), 0.9));
+}
+
+/* Every team still playing has the reports we want */
+.next-match-banner-done {
+    border-color: var(--success);
+    background: rgba(var(--success-rgb), 0.08);
+    color: var(--success);
+}
+
 .next-match-label {
     font-size: 0.75rem;
     text-transform: uppercase;
@@ -1335,10 +1509,10 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .next-match-meta {
+    display: block;
     font-size: 0.75rem;
     font-weight: 500;
     opacity: 0.75;
-    margin-left: 0.25rem;
 }
 
 .next-match-time {

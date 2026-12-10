@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/ui.html" import page_header, empty_state, team_label, copy_row, gold_stars %}
 {% from "components/waiting.html" import status_note %}
+{% from "_priority.html" import match_key, priority_banner, priority_flame, priority_tile_class, report_pips, team_key %}
 {% block title %}Style Guide — ScoutPro{% endblock %}
 
 {# Every shared piece of UI in one place. Building a page? Copy from here.
@@ -90,6 +91,29 @@
     </a>
     {% endfor %}
 </div>
+{% endcall %}
+
+{% call example('Scouting priority', 'From PriorityService.scouting_plan: priority_banner(plan) · priority_tile_class(tier) + priority_flame(tier) on a match tile · report_pips(target, reports) · class="priority-badge priority-glow" · match_key(target) and team_key(target) explain them') %}
+{% set short = {'number': 1234, 'reports': 0, 'meet_in': 18} %}
+{{ priority_banner({'target': 2, 'next': {'match': {'id': 1, 'number': 14}, 'tier': 1, 'teams': [short, short]}}) }}
+{{ priority_banner({'target': 2, 'next': {'match': {'id': 1, 'number': 15}, 'tier': 2, 'teams': [short, short, short]}}) }}
+{{ priority_banner({'target': 2, 'caught_up': true}) }}
+<div class="match-grid mb-3">
+    {% for tier in [none, 2, 1, 2, none] %}
+    <a href="#" class="btn fw-bold match-btn btn-outline-secondary {{ priority_tile_class(tier) }}">{{ loop.index }}{{ priority_flame(tier) }}</a>
+    {% endfor %}
+</div>
+<div class="list-group">
+    {% for number, reports in [(1234, 0), (5678, 1), (9012, 2)] %}
+    <div class="list-group-item">
+        <span class="fw-bold">{{ number }}</span>
+        <span class="priority-badge {{ 'priority-badge-ally' if loop.first else 'priority-badge-opp' }} {{ 'priority-glow' if reports < 2 }}">{{ 'A' if loop.first else 'O' }}</span>
+        {{ report_pips(2, reports) }}
+    </div>
+    {% endfor %}
+</div>
+{{ match_key(2) }}
+{{ team_key(2) }}
 {% endcall %}
 
 {% call example('Tabs', '<button class="nav-link" data-tab="#pane"> + <div class="tab-pane" id="pane">') %}

@@ -3,6 +3,7 @@ import pytest
 from web.extensions import db
 from web.models import Event, Game, Match
 from web.providers.base import QUAL, ExtMatch
+from web.services.cache_service import CacheService
 from web.services.priority_service import PriorityService
 
 
@@ -124,32 +125,79 @@ def test_completed_keys_empty_when_provider_has_nothing(ctx):
     assert PriorityService.get_next_match(ctx['event'], OUR)['match'].number == 1
 
 
-def test_next_scouting_match_finds_priority_match_we_are_not_in(ctx):
-    # Add a match we're not in, containing a priority team (8888 is an opponent in M2)
-    m5 = Match(event_id=ctx['event'].id, number=5,
-               red_teams=[8888, 111, 222], blue_teams=[333, 444, 555],
-               external_key='2026worlds_qm5')
-    db.session.add(m5)
+# --- Who to scout next ---
+
+def _scouted(*numbers, matches=2):
+    """Scout counts ({match id: {team: scouts}}) with each team reported on in `matches` matches."""
+    return {1000 + n: {number: 1 for number in numbers} for n in range(matches)}
+
+
+def _watch_3333_before_we_meet(ctx):
+    """We meet 3333 in match 6: match 4 is a chance to watch it first, match 7 comes too late."""
+    ctx['m3'].number = 6
+    m4 = Match.query.filter_by(event_id=ctx['event'].id, number=4).one()
+    m4.red_teams = [3333, 2, 3]
+    m7 = Match(event_id=ctx['event'].id, number=7, red_teams=[3333, 111, 222],
+               blue_teams=[333, 444, 555], external_key='2026worlds_qm7')
+    db.session.add(m7)
     db.session.commit()
+    _played(ctx['provider'], completed_keys=['2026worlds_qm1'])
+    return m4, m7
 
+
+def test_plan_tiers_thin_teams_we_still_play_above_other_thin_teams(ctx):
+    _played(ctx['provider'], completed_keys=['2026worlds_qm1'])
+    counts = {ctx['m1'].id: {3333: 1, 4444: 3}, ctx['m2'].id: {6666: 1}, 99: {6666: 1, 4444: 1}}
+    plan = PriorityService.scouting_plan(ctx['event'], OUR, counts)
+
+    teams = plan['teams']
+    assert plan['target'] == 2
+    assert teams[OUR] == {'reports': 0, 'tier': None, 'role': None, 'meet_in': None}   # never our own priority
+    assert teams[8888] == {'reports': 0, 'tier': 1, 'role': 'O', 'meet_in': 2}
+    assert teams[3333] == {'reports': 1, 'tier': 1, 'role': 'A', 'meet_in': 3}
+    # Enough reports: still a partner, no longer a priority
+    assert teams[6666] == {'reports': 2, 'tier': None, 'role': 'A', 'meet_in': 2}
+    assert teams[1111] == {'reports': 0, 'tier': 2, 'role': None, 'meet_in': None}
+    # Three scouts on one match are one report
+    assert teams[4444]['reports'] == 2 and teams[4444]['tier'] is None
+
+
+def test_plan_puts_a_chance_to_watch_a_team_we_play_before_an_earlier_thin_match(ctx):
+    m4, m7 = _watch_3333_before_we_meet(ctx)
+    plan = PriorityService.scouting_plan(ctx['event'], OUR, {})
+
+    # Match 1 is played. Our own matches and match 7 only have thin teams in them.
+    assert plan['matches'] == {ctx['m2'].id: 2, m4.id: 1, ctx['m3'].id: 2, m7.id: 2}
+    assert (plan['next']['match'].number, plan['next']['tier']) == (4, 1)      # not match 2
+    assert plan['next']['teams'] == [{'number': 3333, 'reports': 0, 'tier': 1, 'role': 'A', 'meet_in': 6}]
+    assert not plan['caught_up']
+
+
+def test_plan_stops_asking_for_a_team_we_play_once_it_has_enough_reports(ctx):
+    m4, _ = _watch_3333_before_we_meet(ctx)
+    plan = PriorityService.scouting_plan(ctx['event'], OUR, _scouted(3333))
+
+    assert plan['matches'][m4.id] == 2                  # 2 and 3 are still thin
+    assert (plan['next']['match'].number, plan['next']['tier']) == (2, 2)
+    assert 3333 not in [t['number'] for t in plan['next']['teams']]
+
+
+def test_plan_is_caught_up_when_no_team_left_to_play_is_thin(ctx):
+    _played(ctx['provider'], completed_keys=['2026worlds_qm1', '2026worlds_qm2', '2026worlds_qm3'])
+    plan = PriorityService.scouting_plan(ctx['event'], OUR, _scouted(1, 2, 3, 4, 5, 6))
+    assert (plan['matches'], plan['next'], plan['caught_up']) == ({}, None, True)
+    assert plan['teams'][1111]['tier'] == 2             # thin, but it has no match left to watch
+
+    _played(ctx['provider'], completed_keys=[f'2026worlds_qm{n}' for n in (1, 2, 3, 4)])
+    CacheService.clear()
+    assert not PriorityService.scouting_plan(ctx['event'], OUR, {})['caught_up']    # nothing left to play
+
+
+def test_plan_without_a_home_team_only_knows_thin_teams(ctx):
     _played(ctx['provider'])
-    result = PriorityService.get_next_scouting_match(ctx['event'], OUR)
-
-    assert result['match'].number == 5  # M4 has no priority teams, M5 has 8888
-    assert result['priority_count'] == 1
-
-
-def test_next_scouting_match_skips_our_own_matches(ctx):
-    _played(ctx['provider'])
-    result = PriorityService.get_next_scouting_match(ctx['event'], OUR)
-    # M2/M3 are ours; M4 has no priority teams; no other match exists
-    assert result is None
-
-
-def test_next_scouting_match_none_when_no_priority(ctx):
-    # No team_number means no priority set
-    _played(ctx['provider'])
-    assert PriorityService.get_next_scouting_match(ctx['event'], None) is None
+    plan = PriorityService.scouting_plan(ctx['event'], None, {})
+    assert {team['tier'] for team in plan['teams'].values()} == {2}
+    assert (plan['next']['match'].number, plan['next']['tier']) == (1, 2)
 
 
 def test_provider_result_is_cached(ctx):

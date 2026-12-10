@@ -13,7 +13,8 @@
     const matchView = picker.querySelector('[data-view="match"]');
     const rowTemplate = document.getElementById('team-row');
     const names = JSON.parse(picker.dataset.teams);
-    const priority = JSON.parse(picker.dataset.priority);
+    // Who to scout next (PriorityService.scouting_plan): {team: {role, reports, tier}}
+    const plan = JSON.parse(picker.dataset.plan);
     const purple = JSON.parse(picker.dataset.purple);     // numbers of the Purple Alliance teams
     const lucky = JSON.parse(picker.dataset.lucky);       // numbers of the lucky bots
 
@@ -22,7 +23,14 @@
         const count = JSON.parse(match.counts || '{}')[team];
         row.href = `${picker.dataset.form}?match=${match.match}&number=${match.number}&team=${team}`;
         ScoutPro.fill(row, { team, name: names[team], count });
-        row.querySelectorAll('[data-role]').forEach(badge => { badge.hidden = badge.dataset.role !== priority[team]; });
+        const { role, reports = 0, tier } = plan[team] || {};
+        row.querySelectorAll('[data-role]').forEach(badge => {
+            badge.hidden = badge.dataset.role !== role;
+            badge.classList.toggle('priority-glow', tier === 1);
+        });
+        const pips = row.querySelector('[data-pips]');
+        pips.setAttribute('aria-label', ScoutPro.fillText(pips.dataset.label, { reports }));
+        [...pips.children].forEach((pip, n) => pip.classList.toggle('is-filled', n < reports));
         row.querySelector('[data-purple]').hidden = !purple.includes(Number(team));
         row.querySelector('[data-lucky]').hidden = !lucky.includes(Number(team));
         row.querySelector('[data-scouted]').hidden = !count;

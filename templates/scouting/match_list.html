@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "components/ui.html" import page_header, empty_state, team_label, team_marks %}
-{% from "_priority.html" import match_priority_class, next_match_banner %}
+{% from "_priority.html" import match_key, priority_banner, priority_flame, priority_tile_class, report_pips, team_key %}
 {% from "components/waiting.html" import freshness, not_sent_mark %}
 {% block title %}Scout a Match — ScoutPro{% endblock %}
 
@@ -11,13 +11,13 @@
 {% block content %}
 {% set unplayed = matches|length - played|length %}
 <div data-match-picker data-form="{{ url_for('scouting.match_form') }}"
-     data-teams='{{ team_names|tojson }}' data-purple='{{ purple_teams|tojson }}' data-lucky='{{ lucky_teams|tojson }}' data-priority='{{ (priority_teams or {})|tojson }}'>
+     data-teams='{{ team_names|tojson }}' data-purple='{{ purple_teams|tojson }}' data-lucky='{{ lucky_teams|tojson }}' data-plan='{{ plan.teams|tojson }}'>
 
     <div data-view="list">
         {{ page_header('Scout a Match', back=url_for('main.home'),
                        subtitle=unplayed ~ ' matches at ' ~ session.get('event_name')) }}
 
-        {{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon_name='binoculars') }}
+        {{ priority_banner(plan) }}
         {{ freshness('Match schedule', schedule) }}
 
         {% if not unplayed %}
@@ -26,12 +26,13 @@
 
         <div class="match-grid" id="match-grid">
             {% for match in matches %}
+            {% set tier = plan.matches.get(match.id) %}
             <a href="#m{{ match.id }}" data-match="{{ match.id }}" data-number="{{ match.number }}"
                data-red="{{ (match.red_teams or [])|select('in', team_names)|join(',') }}"
                data-blue="{{ (match.blue_teams or [])|select('in', team_names)|join(',') }}"
                {% if scout_counts.get(match.id) %}data-counts='{{ scout_counts[match.id]|tojson }}'{% endif %}
-               class="btn fw-bold match-btn btn-outline-secondary {{ match_priority_class(match, priority_teams) }} {{ 'is-extra d-none' if match.id in played }}">
-                {{ match.number }}
+               class="btn fw-bold match-btn btn-outline-secondary {{ priority_tile_class(tier) }} {{ 'is-extra d-none' if match.id in played }}">
+                {{ match.number }}{{ priority_flame(tier) }}
             </a>
             {% endfor %}
         </div>
@@ -44,6 +45,8 @@
             </button>
         </div>
         {% endif %}
+
+        {% if unplayed %}{{ match_key(plan.target) }}{% endif %}
     </div>
 
     <div data-view="match" hidden>
@@ -57,6 +60,8 @@
             <div class="list-group list-group-flush" data-alliance="{{ alliance }}"></div>
         </div>
         {% endfor %}
+
+        {{ team_key(plan.target) }}
     </div>
 
     <template id="team-row">
@@ -65,6 +70,7 @@
                 <span class="fw-bold" data-fill="{team}"></span>
                 <span class="priority-badge priority-badge-ally" title="Future alliance partner" data-role="A" hidden>A</span>
                 <span class="priority-badge priority-badge-opp" title="Future opponent" data-role="O" hidden>O</span>
+                {{ report_pips(plan.target) }}
                 <span class="text-muted ms-2" data-fill="{name}"></span>{{ team_marks(always=true) }}
             </div>
             <span class="d-flex align-items-center gap-2">

@@ -565,6 +565,7 @@ def test_scouting_priorities_put_the_least_known_teams_we_will_meet_first(mcp_ap
     assert not failed and answer['team'] == 101
     rows = {t['number']: t for t in answer['teams']}
     assert list(rows) == [102, 104, 103]            # nothing at all, pit only, a match scouted
+    assert answer['reports_wanted'] == 2 and answer['other_thin_teams'] == []
     assert (rows[102]['partner_in'], rows[102]['opponent_in']) == ([3], [])
     assert rows[103]['opponent_in'] == [3] and rows[103]['matches_scouted'] == 1
     assert rows[104]['pit_scouted'] and not rows[102]['pit_scouted']
