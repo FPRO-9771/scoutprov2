@@ -30,7 +30,8 @@
             </thead>
             <tbody>
                 {% for row in leaderboard %}
-                <tr{% if loop.index > 5 %} class="is-extra d-none"{% endif %}>
+                {% set mine = row.user_id == session.get('user_id') %}
+                <tr{% if mine %} class="leaderboard-me"{% elif not row.stars %} class="is-extra d-none"{% endif %}>
                     <td>{{ row.rank }}</td>
                     <td>{{ row.username }} {{ gold_stars(row.stars) }}</td>
                     <td class="text-end">{{ row.count }}</td>
@@ -39,10 +40,13 @@
             </tbody>
         </table>
     </div>
-    {% if leaderboard|length > 5 %}
-    <div class="card-footer text-center p-2">
-        <button type="button" class="btn btn-sm btn-link text-decoration-none" data-show-more="#leaderboard-table"
-                data-more="Show all ({{ leaderboard|length }})" data-less="Show top 5">Show all ({{ leaderboard|length }})</button>
+    {# Everyone holding a star shows, however many are level, and so does the scout looking #}
+    {% set hidden = leaderboard|rejectattr('stars')|rejectattr('user_id', 'equalto', session.get('user_id'))|list|length %}
+    {% if hidden %}
+    <div class="card-footer text-center p-0">
+        <button type="button" class="show-more-chevron" data-show-more="#leaderboard-table" aria-expanded="false"
+                aria-label="Show all {{ leaderboard|length }} scouts" data-more="Show all {{ leaderboard|length }} scouts"
+                data-less="Show fewer scouts">{{ icon('chevron-right') }}</button>
     </div>
     {% endif %}
     {% endif %}

@@ -1385,6 +1385,38 @@ input[type="number"]::-webkit-outer-spin-button {
     vertical-align: middle;
 }
 
+/* The scout's own row on the leaderboard */
+.leaderboard-me > td {
+    background: rgba(139, 63, 217, 0.08);
+    font-weight: 600;
+}
+
+/* A chevron that opens the rest of a list (data-show-more): points down, flips up when open */
+.show-more-chevron {
+    display: block;
+    width: 100%;
+    padding: 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.show-more-chevron .icon {
+    transform: rotate(90deg);
+    transition: transform 0.25s ease;
+}
+
+.show-more-chevron[aria-expanded="true"] .icon {
+    transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .show-more-chevron .icon { transition: none; }
+}
+
 /* The scout's own stars, left of their name in the header: one star and how many they hold */
 .scout-stars {
     display: inline-flex;

@@ -568,3 +568,32 @@ def test_connect_page_tells_a_scout_where_they_stand(authed_client, seeded_app):
     page = authed_client.get('/connect').get_data(as_text=True)
     assert 'testscout is on the list' in page
     assert 'scout@example.com' not in page          # anyone can pick a name here, so never show the address
+
+
+def test_leaderboard_shows_every_star_holder_and_the_scout_looking(authed_client, seeded_app):
+    """Scouts level on fifth place all show, the signed-in scout shows wherever they stand,
+    and everyone else waits behind the chevron."""
+    import re
+    with seeded_app.app_context():
+        from web.extensions import db
+        from web.models import Event, Match, Outcome, Team, User
+        event, team = Event.query.first(), Team.query.filter_by(number=9771).first()
+        reports = {'ann': 9, 'bob': 8, 'cy': 7, 'di': 6, 'ed': 5, 'flo': 5, 'gus': 2, 'testscout': 1}
+        for name, count in reports.items():
+            user = User.query.filter_by(username=name).first() or User(username=name)
+            db.session.add(user)
+            db.session.flush()
+            for _ in range(count):
+                match = Match(event_id=event.id, number=1000 + Match.query.count(), red_teams=[9771], blue_teams=[1234])
+                db.session.add(match)
+                db.session.flush()
+                db.session.add(Outcome(match_id=match.id, team_id=team.id, user_id=user.id, scouting_data={}))
+        db.session.commit()
+
+    page = authed_client.get('/home').get_data(as_text=True)
+    table = page[page.index('id="leaderboard-table"'):page.index('</table>')]
+    rows = {re.search(r'<td>\d+</td>\s*<td>(\w+)', row).group(1): row for row in table.split('<tr')[2:]}
+    hidden = {name for name, row in rows.items() if 'is-extra d-none' in row}
+    assert hidden == {'gus'}
+    assert 'leaderboard-me' in rows['testscout']
+    assert 'show-more-chevron' in page and 'Show all 8 scouts' in page

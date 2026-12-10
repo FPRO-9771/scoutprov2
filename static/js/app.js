@@ -185,13 +185,17 @@ document.querySelectorAll('.next-match-time[data-unix]').forEach(el => {
 
 // --- "Show all" buttons ----------------------------------------------------
 // <button data-show-more="#table" data-more="Show all (9)" data-less="Show top 5">
-// toggles the rows marked .is-extra inside the target.
+// toggles the rows marked .is-extra inside the target. A button holding only an icon
+// (.show-more-chevron) takes the words as its aria-label; the chevron turns on aria-expanded.
 document.querySelectorAll('[data-show-more]').forEach(button => {
     const extras = document.querySelectorAll(`${button.dataset.showMore} .is-extra`);
     button.addEventListener('click', () => {
-        const expand = button.textContent.trim() === button.dataset.more;
+        const expand = button.getAttribute('aria-expanded') !== 'true';
         extras.forEach(row => row.classList.toggle('d-none', !expand));
-        button.textContent = expand ? button.dataset.less : button.dataset.more;
+        button.setAttribute('aria-expanded', expand);
+        const words = expand ? button.dataset.less : button.dataset.more;
+        if (button.firstElementChild) button.setAttribute('aria-label', words);
+        else button.textContent = words;
     });
 });
 
