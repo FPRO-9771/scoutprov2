@@ -154,6 +154,10 @@ METRICS = [
                          short='Strength when played', suffix='/3', confidence=True),
 ]
 
+# What a robot can be good at. A team ranked well above its best place among
+# the scouted robots at these is marked as a lucky bot (LuckService)
+STRENGTHS = ['auto_points', 'teleop_cells', 'flower', 'garden', 'defense']
+
 # Team card: (title, metric drawn as the bar, metrics listed under it, pit
 # interview answers listed under those). No bar metric = lines of text only.
 SUMMARY_BARS = [
@@ -171,6 +175,7 @@ DASHBOARD_COLUMNS = [
     ('auto_cells', 'Auto'), ('teleop_cells', 'Tele'), ('teleop_accuracy', 'Acc%'),
     ('flower', 'Flwr'), ('garden', 'Gdn'), ('driving', 'Drv'), ('defense_strength', 'Def'),
 ]
+DASHBOARD_SORT = 'teleop_cells'  # the column the table opens sorted by, best first
 
 # Match prep: side-by-side alliance comparison, the same four as the team card's bars
 PREP_COLUMNS = [

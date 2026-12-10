@@ -133,6 +133,25 @@ def test_analytics_renders(authed_client):
     assert b'Analytics' in resp.data
 
 
+def test_analytics_team_numbers_link_to_team_pages(authed_client):
+    page = authed_client.get('/analytics/').data.decode()
+    assert '<a href="/teams/1234" class="fw-bold">1234</a>' in page
+
+
+def test_analytics_ranks_load_after_the_page(authed_client, fake_provider):
+    fake_provider.rankings['2025mitraverse'] = {9771: 2, 1234: 1}
+    page = authed_client.get('/analytics/').data.decode()
+    assert 'data-ranks-url="/analytics/ranks"' in page and 'js/event-ranks.js' in page
+    assert 'data-rank="1234"' in page
+    assert authed_client.get('/analytics/ranks').get_json() == {'9771': 2, '1234': 1}
+
+
+def test_analytics_opens_sorted_by_the_games_teleop_column(authed_client):
+    page = authed_client.get('/analytics/').data.decode()
+    assert 'data-col="3" data-sort=desc>T-Fuel' in page
+    assert 'data-remember-sort="analytics-' in page
+
+
 def test_admin_renders(authed_client):
     resp = authed_client.get('/admin/')
     assert resp.status_code == 200

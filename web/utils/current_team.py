@@ -7,6 +7,7 @@ from web.leagues import get_league
 from web.models.event import Event
 from web.models.match import Match
 from web.providers import get_provider
+from web.services.luck_service import LuckService
 from web.services.team_service import TeamService
 
 
@@ -49,6 +50,13 @@ def get_team_or_404(number):
     if not team:
         abort(404)
     return team
+
+
+def lucky_bot(team_number):
+    """What makes a team a lucky bot at the session's event (see LuckService), or
+    None. A template global, so the shared team macros can ask."""
+    event = db.session.get(Event, session['event_id']) if session.get('event_id') else None
+    return LuckService.lucky_bots(event).get(team_number) if event else None
 
 
 def template_context():

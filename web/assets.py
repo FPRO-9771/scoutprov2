@@ -30,7 +30,7 @@ def static_url(filename):
 
 # Everything a page needs to work with no signal; the service worker keeps a copy
 OFFLINE_FILES = ['css/app.css', 'js/app.js', 'js/outbox.js', 'js/scout-fields.js', 'js/match-picker.js',
-                 'js/remote-summary.js',
+                 'js/remote-summary.js', 'js/event-ranks.js',
                  'icons.svg', 'fonts/gpro-brand.woff2']
 
 

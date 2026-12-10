@@ -45,8 +45,9 @@ def create_app(config_class=Config):
     app.register_blueprint(mcp_bp)
 
     # Current home team / league in every template
-    from web.utils.current_team import template_context
+    from web.utils.current_team import lucky_bot, template_context
     app.context_processor(template_context)
+    app.jinja_env.globals.update(lucky_bot=lucky_bot)
 
     # Template filters
     from web.utils.markdown import render_markdown

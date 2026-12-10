@@ -204,25 +204,46 @@ document.querySelectorAll('tr[data-href]').forEach(row => {
     });
 });
 
-// Sortable columns: <th class="sortable" data-col="2">; cells may carry data-value
+// Sortable columns: <th class="sortable" data-col="2">; cells may carry data-value.
+// The column a table is sorted by has data-sort="asc" or "desc".
+// <table data-remember-sort="name"> opens sorted the way it was last left on this phone.
+ScoutPro.sortTable = (table, col, direction) => {
+    table.querySelectorAll('th.sortable').forEach(th => {
+        th.dataset.sort = th.dataset.col === String(col) ? direction : '';
+    });
+    const value = row => {
+        const cell = row.cells[col];
+        const number = parseFloat(cell.dataset.value !== undefined ? cell.dataset.value : cell.textContent);
+        return Number.isNaN(number) ? -999 : number;
+    };
+    const tbody = table.querySelector('tbody');
+    Array.from(tbody.rows)
+        .sort((a, b) => (direction === 'asc' ? value(a) - value(b) : value(b) - value(a)))
+        .forEach(row => tbody.appendChild(row));
+};
+
+// Sorts the table again by the column it is already sorted by, after its cells change.
+ScoutPro.resortTable = table => {
+    const th = table.querySelector('th.sortable[data-sort="asc"], th.sortable[data-sort="desc"]');
+    if (th) ScoutPro.sortTable(table, parseInt(th.dataset.col, 10), th.dataset.sort);
+};
+
 document.querySelectorAll('th.sortable').forEach(th => {
     th.addEventListener('click', () => {
         const table = th.closest('table');
-        const tbody = table.querySelector('tbody');
-        const col = parseInt(th.dataset.col, 10);
-        const ascending = th.dataset.sort !== 'asc';
-        table.querySelectorAll('th.sortable').forEach(other => { other.dataset.sort = ''; });
-        th.dataset.sort = ascending ? 'asc' : 'desc';
-
-        const value = row => {
-            const cell = row.cells[col];
-            const number = parseFloat(cell.dataset.value !== undefined ? cell.dataset.value : cell.textContent);
-            return Number.isNaN(number) ? -999 : number;
-        };
-        Array.from(tbody.rows)
-            .sort((a, b) => (ascending ? value(a) - value(b) : value(b) - value(a)))
-            .forEach(row => tbody.appendChild(row));
+        const direction = th.dataset.sort === 'asc' ? 'desc' : 'asc';
+        ScoutPro.sortTable(table, parseInt(th.dataset.col, 10), direction);
+        if (table.dataset.rememberSort) {
+            localStorage.setItem(`scoutpro.sort.${table.dataset.rememberSort}`, `${th.dataset.col}:${direction}`);
+        }
     });
+});
+
+document.querySelectorAll('table[data-remember-sort]').forEach(table => {
+    const [col, direction] = (localStorage.getItem(`scoutpro.sort.${table.dataset.rememberSort}`) || '').split(':');
+    if (table.querySelector(`th.sortable[data-col="${col}"]`) && ['asc', 'desc'].includes(direction)) {
+        ScoutPro.sortTable(table, parseInt(col, 10), direction);
+    }
 });
 
 // --- Toast -----------------------------------------------------------------

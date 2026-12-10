@@ -17,7 +17,7 @@ by_name = pytest.mark.parametrize('definition', DEFINITIONS, ids=lambda d: d.NAM
 @by_name
 def test_definition_is_complete(definition):
     for part in ('NAME', 'ROBOT_SECTIONS', 'MATCH_TABS', 'PROBLEMS', 'counts_for_stats', 'METRICS',
-                 'SUMMARY_BARS', 'DASHBOARD_COLUMNS', 'PREP_COLUMNS', 'HISTORY_COLUMNS'):
+                 'SUMMARY_BARS', 'DASHBOARD_COLUMNS', 'DASHBOARD_SORT', 'PREP_COLUMNS', 'HISTORY_COLUMNS', 'STRENGTHS'):
         assert hasattr(definition, part), f'{definition.NAME} is missing {part}'
 
 
@@ -34,6 +34,7 @@ def test_columns_only_use_known_metrics(definition):
     assert len(metric_keys) == len(definition.METRICS)
     used = {key for _title, bar, details, _said in definition.SUMMARY_BARS for key in [bar, *details] if key}
     used |= {key for key, _heading in definition.DASHBOARD_COLUMNS + definition.PREP_COLUMNS}
+    used |= set(definition.STRENGTHS)
     assert used <= metric_keys
 
 

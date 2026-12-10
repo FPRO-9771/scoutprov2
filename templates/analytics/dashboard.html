@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import page_header, empty_state, team_label %}
+{% from "components/ui.html" import page_header, empty_state, team_label, team_marks %}
 {% block title %}Analytics — ScoutPro{% endblock %}
 
 {% macro confidence_dot(value) %}
@@ -62,7 +62,7 @@
                         {% for team in item.unscouted_teams %}
                         <a href="{{ url_for('scouting.match_form', match=item.match.id, number=item.match.number, team=team.number) }}"
                            class="btn btn-sm btn-outline-secondary">
-                            {{ team.number }}
+                            {{ team.number }}{{ team_marks(team) }}
                         </a>
                         {% endfor %}
                     </div>
@@ -80,20 +80,24 @@
         <div class="card">
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover mb-0 table-sticky-first">
+                    <table class="table table-sm table-hover mb-0 table-sticky-first" data-remember-sort="analytics-{{ game_id }}"
+                           {% if provider.available %}data-ranks-url="{{ url_for('analytics.ranks') }}"{% endif %}>
                         <thead class="table-light">
                             <tr>
                                 <th class="sortable" data-col="0">Team {{ icon('arrow-down-up') }}</th>
-                                {% for heading in columns %}
-                                <th class="sortable text-nowrap" data-col="{{ loop.index }}">{{ heading }} {{ icon('arrow-down-up') }}</th>
+                                <th class="sortable text-nowrap" data-col="1">Rank {{ icon('arrow-down-up') }}</th>
+                                {% for key, heading in columns %}
+                                <th class="sortable text-nowrap" data-col="{{ loop.index + 1 }}" {{ 'data-sort=desc' if key == sorted_by }}>{{ heading }} {{ icon('arrow-down-up') }}</th>
                                 {% endfor %}
-                                <th class="sortable text-nowrap" data-col="{{ columns|length + 1 }}"># {{ icon('arrow-down-up') }}</th>
+                                <th class="sortable text-nowrap" data-col="{{ columns|length + 2 }}"># {{ icon('arrow-down-up') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for row in rows %}
                             <tr data-href="{{ url_for('teams.detail', number=row.team.number) }}">
-                                <td class="fw-bold" title="{{ row.team.name or '' }}">{{ row.team.number }}</td>
+                                <td title="{{ row.team.name or '' }}"><a href="{{ url_for('teams.detail', number=row.team.number) }}" class="fw-bold">{{ row.team.number }}</a>{{ team_marks(row.team) }}</td>
+                                {# Filled in by static/js/event-ranks.js; unranked teams sort last #}
+                                <td data-rank="{{ row.team.number }}" data-value="{{ unranked }}">-</td>
                                 {% for cell in row.cells %}
                                 <td data-value="{{ cell.value if cell.value is not none else -1 }}">
                                     {% if cell.value is not none %}
@@ -111,4 +115,8 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+{% if provider.available %}<script defer src="{{ static_url('js/event-ranks.js') }}"></script>{% endif %}
 {% endblock %}

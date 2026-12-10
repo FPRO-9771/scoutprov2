@@ -152,15 +152,22 @@ class GameStatsService:
 
     @staticmethod
     def dashboard_rows(event, definition):
-        """One row per team for the analytics table, in DASHBOARD_COLUMNS order."""
+        """One row per team for the analytics table, in DASHBOARD_COLUMNS order,
+        the best at DASHBOARD_SORT first and teams with nothing for it last."""
         stats = GameStatsService.event_stats(event, definition)
-        return [
+        sort_by = [key for key, _heading in definition.DASHBOARD_COLUMNS].index(definition.DASHBOARD_SORT)
+
+        def best_first(row):
+            value = row['cells'][sort_by]['value']
+            return (value is None, -(value or 0), row['team'].number)
+
+        return sorted([
             {'team': team,
              'cells': GameStatsService._cells(stats, stats['teams'][team.id],
                                               definition.DASHBOARD_COLUMNS),
              'match_count': stats['teams'][team.id]['count']}
-            for team in sorted(event.teams, key=lambda t: t.number)
-        ]
+            for team in event.teams
+        ], key=best_first)
 
     @staticmethod
     def matchup(event, definition, red_teams, blue_teams):

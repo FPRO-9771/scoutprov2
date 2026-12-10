@@ -61,6 +61,15 @@ class CachedProvider:
 
         return cached
 
+    def last_copy(self, name, *args):
+        """A cached read that never waits for the source: None if it hasn't been
+        read yet. A missing or out-of-date copy is fetched in the background."""
+        key = self._key(name, args)
+        entry = CacheService.peek(key)
+        if entry is None or entry['expires'] <= time.time():
+            self._refresh_in_background(key, name, getattr(self._inner, name), args)
+        return entry['value'] if entry else None
+
     def freshness(self, name, *args):
         """How current a cached read is: {'fetched_at': unix time or None, 'failing': bool}.
         None if it hasn't been read yet."""
