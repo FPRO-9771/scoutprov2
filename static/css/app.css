@@ -565,6 +565,7 @@ tr[data-href] {
     min-height: 48px;
     padding: 0.375rem 0.75rem;
     font-size: 1rem;    /* under 16px, iPhones zoom in on focus */
+    color: var(--text);     /* not the white of the header, where the menu's search sits */
     background-color: var(--surface);
     border: 1px solid #ddd;
     border-radius: var(--radius-sm);
@@ -579,6 +580,14 @@ tr[data-href] {
 
 .form-control-sm {
     min-height: 36px;
+}
+
+/* Number fields hold team and match numbers, typed not stepped: no up/down arrows */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 .form-text {
