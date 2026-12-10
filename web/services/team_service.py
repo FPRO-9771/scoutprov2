@@ -16,6 +16,11 @@ class TeamService:
         return team if team and team.is_home else None
 
     @staticmethod
+    def set_purple_alliance(team, tagged):
+        team.purple_alliance = bool(tagged)
+        db.session.commit()
+
+    @staticmethod
     def get_by_number(league, number):
         return Team.query.filter_by(league=league, number=number).first()
 

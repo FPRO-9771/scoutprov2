@@ -15,6 +15,15 @@
                        "Couldn't load " ~ extras ~ ' from ' ~ provider.display_name ~ '. Everything else on this page is up to date.',
                        url_for('teams.detail_remote', number=team.number)) }}
         {% endif %}
+        {% if team.purple_alliance %}
+        <div class="badge purple-alliance-badge mb-2">{{ icon('heart-fill') }} Purple Alliance</div>
+        {% endif %}
+        {% set lucky = lucky_bot(team.number) %}
+        {% if lucky %}
+        <p class="small text-muted mb-2">
+            <span class="badge lucky-bot-badge">{{ icon('clover') }} Lucky bot</span> {{ lucky.why }}
+        </p>
+        {% endif %}
         {{ team_summary(team, summary) }}
         {% if not summary.robot %}
         <a href="{{ url_for('scouting.robot_form', team=team.number) }}" class="btn btn-sm btn-outline-primary mt-2">

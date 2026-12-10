@@ -71,11 +71,11 @@
 {{ status_note('example-status', 'Loading rankings…', '', '') }}
 {% endcall %}
 
-{% call example('List', 'class="list-group" > class="list-group-item list-group-item-action"') %}
+{% call example('List', 'class="list-group" > class="list-group-item list-group-item-action" · team_label(team) adds the Purple Alliance heart and the lucky bot clover') %}
 <div class="list-group">
     {% for number, name in [(9771, 'FPRO'), (39391, 'FPROTO')] %}
     <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-        <div>{{ team_label({'number': number, 'name': name}) }}</div>
+        <div>{{ team_label({'number': number, 'name': name, 'purple_alliance': loop.last, 'lucky_bot': loop.last}) }}</div>
         <span class="scout-status scout-status-{{ 'done' if loop.first else 'none' }}"></span>
     </a>
     {% endfor %}

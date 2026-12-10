@@ -15,6 +15,12 @@
       data-outbox="Team {team}'s robot"
       data-next="{{ url_for('scouting.robot_list') }}">
     <input type="hidden" name="_changes_only" value="1">
+    <input type="checkbox" class="btn-check" name="purple_alliance" id="purple-alliance" value="yes" autocomplete="off"
+           data-save-now="purple-alliance" data-label="Purple Alliance">
+    <label class="btn purple-alliance-btn w-100 mb-3" for="purple-alliance">
+        {{ icon('heart-fill') }} Purple Alliance
+        <small>Tap if this team is purple like us &middot; saves right away</small>
+    </label>
     {{ render_sections(sections, {}) }}
     {{ save_button('Save Scouting Data', 'Team {team}', fill=true) }}
 </form>

@@ -14,6 +14,8 @@
     const rowTemplate = document.getElementById('team-row');
     const names = JSON.parse(picker.dataset.teams);
     const priority = JSON.parse(picker.dataset.priority);
+    const purple = JSON.parse(picker.dataset.purple);     // numbers of the Purple Alliance teams
+    const lucky = JSON.parse(picker.dataset.lucky);       // numbers of the lucky bots
 
     function teamRow(match, team) {
         const row = rowTemplate.content.firstElementChild.cloneNode(true);
@@ -21,6 +23,8 @@
         row.href = `${picker.dataset.form}?match=${match.match}&number=${match.number}&team=${team}`;
         ScoutPro.fill(row, { team, name: names[team], count });
         row.querySelectorAll('[data-role]').forEach(badge => { badge.hidden = badge.dataset.role !== priority[team]; });
+        row.querySelector('[data-purple]').hidden = !purple.includes(Number(team));
+        row.querySelector('[data-lucky]').hidden = !lucky.includes(Number(team));
         row.querySelector('[data-scouted]').hidden = !count;
         row.querySelector('[data-outbox-mark]').dataset.outboxMark = `/scout/match/${match.match}/team/${team}`;
         ScoutPro.outbox.mark(row);

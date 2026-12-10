@@ -1159,6 +1159,76 @@ tr[data-href] {
     border: 1.5px solid var(--primary);
 }
 
+/* Purple Alliance: the other purple teams. Brighter than --primary, which is
+   everywhere, so the heart and the button stand out. */
+.purple-mark,
+.purple-alliance-badge,
+.purple-alliance-btn {
+    --purple: #8b3fd9;
+}
+
+.purple-mark {
+    margin-left: 0.35rem;
+    color: var(--purple);
+    font-size: 0.85em;
+    vertical-align: middle;
+}
+
+.purple-alliance-badge {
+    color: #fff;
+    background: var(--purple);
+}
+
+.purple-alliance-btn,
+.purple-alliance-btn:hover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 64px;
+    border: 2px dashed var(--purple);
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--purple);
+    background: transparent;
+    transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+}
+
+.purple-alliance-btn small {
+    font-weight: 400;
+    opacity: 0.8;
+}
+
+.btn-check:checked + .purple-alliance-btn {
+    border-style: solid;
+    color: #fff;
+    background: linear-gradient(135deg, #6a1fc2, #b45cf0);
+    box-shadow: 0 4px 16px rgba(139, 63, 217, 0.45);
+    transform: scale(1.02);
+}
+
+.btn-check:checked + .purple-alliance-btn small {
+    visibility: hidden;
+}
+
+/* Lucky bot: ranked well above what our scouts have seen from the robot */
+.lucky-mark,
+.lucky-bot-badge {
+    --clover: #2f9e44;
+}
+
+.lucky-mark {
+    margin-left: 0.35rem;
+    color: var(--clover);
+    font-size: 0.95em;
+    vertical-align: middle;
+}
+
+.lucky-bot-badge {
+    color: #fff;
+    background: var(--clover);
+}
+
 .next-match-banner {
     border: 2px solid;
     border-radius: 0.75rem;

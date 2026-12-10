@@ -28,9 +28,25 @@
 </div>
 {% endmacro %}
 
-{% macro team_label(team) %}
-<span class="fw-bold">{{ team.number }}</span>
-<span class="text-muted ms-2">{{ team.name or '' }}</span>
+{# The heart beside a Purple Alliance team (another purple team, tagged on the robot form).
+   always=true draws it whatever the team, for a script to show or hide. #}
+{% macro purple_mark(team=None, always=false) %}
+{% if always or team.purple_alliance %}<span class="purple-mark" role="img" title="Purple Alliance" aria-label="Purple Alliance" {{ 'data-purple hidden' if always }}>{{ icon('heart-fill') }}</span>{% endif %}
+{% endmacro %}
+
+{# The clover beside a lucky bot: a team ranked well above anything our scouts have
+   seen from its robot (LuckService), so don't read much into its rank. #}
+{% macro lucky_mark(team=None, always=false) %}
+{% set lucky = none if always else (team.lucky_bot or lucky_bot(team.number)) %}
+{% if always or lucky %}<span class="lucky-mark" role="img" title="Lucky bot: {{ lucky.why or 'ranked well above where our scouting puts it' }}" aria-label="Lucky bot" {{ 'data-lucky hidden' if always }}>{{ icon('clover') }}</span>{% endif %}
+{% endmacro %}
+
+{# Every mark a team can carry, for beside a bare team number #}
+{% macro team_marks(team=None, always=false) %}{{ purple_mark(team, always) }}{{ lucky_mark(team, always) }}{% endmacro %}
+
+{% macro team_label(team, size='') %}
+<span class="fw-bold {{ size }}">{{ team.number }}</span>
+<span class="text-muted ms-2">{{ team.name or '' }}</span>{{ team_marks(team) }}
 {% endmacro %}
 
 {% macro error_page(code, tone, heading, message) %}

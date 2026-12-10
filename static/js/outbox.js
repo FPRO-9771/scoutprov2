@@ -11,6 +11,8 @@
 // While any report is still on the phone the header shows a badge with how many
 // (no badge = everything sent); tapping it lists them. A robot whose report is
 // waiting is marked in the lists: <span data-outbox-mark="/address/it/saves/to">.
+// A single answer that shouldn't wait for its form's Save button goes in with
+// ScoutPro.outbox.keep(url, body, label) (the Purple Alliance button).
 //
 // Reports live in localStorage under 'scoutpro.outbox' as a list of:
 //   { url, body, label, userId, userName, eventId, savedAt, rejected }
@@ -163,6 +165,18 @@ ScoutPro.outbox = (() => {
         }
     }
 
+    // Keep a report on the phone and start sending it. Resolves once the try is over.
+    function keep(url, body, label) {
+        add({
+            url, body, label,
+            userId: me,
+            userName: document.body.dataset.userName,
+            eventId: document.body.dataset.eventId,
+            savedAt: Date.now(),
+        });
+        return flush();
+    }
+
     // Save: keep the report on the phone, give it a moment to arrive, move on
     document.addEventListener('submit', async event => {
         const form = event.target;
@@ -171,19 +185,12 @@ ScoutPro.outbox = (() => {
         if (form.dataset.submitting) return;
         form.dataset.submitting = 'true';
 
-        add({
-            url: new URL(form.action).pathname,
-            body: new URLSearchParams(new FormData(form)).toString(),
-            label: form.dataset.outbox,
-            userId: me,
-            userName: document.body.dataset.userName,
-            eventId: document.body.dataset.eventId,
-            savedAt: Date.now(),
-        });
+        const sent = keep(new URL(form.action).pathname,
+                          new URLSearchParams(new FormData(form)).toString(), form.dataset.outbox);
         form.dispatchEvent(new CustomEvent('outbox:saved'));
         ScoutPro.toastOnNextPage('saved');
         ScoutPro.busy.start('load', form.dataset.next);
-        await Promise.race([flush(), sleep(HEAD_START)]);
+        await Promise.race([sent, sleep(HEAD_START)]);
         window.location.href = form.dataset.next;
     });
 
@@ -201,5 +208,5 @@ ScoutPro.outbox = (() => {
     setInterval(() => { if (read().length) flush(); else render(); }, RETRY_EVERY);
     render();
 
-    return { waitingFor, flush, mark };
+    return { waitingFor, flush, mark, keep };
 })();

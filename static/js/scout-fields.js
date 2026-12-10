@@ -121,6 +121,18 @@ document.querySelectorAll('.next-tab-btn').forEach(btn => {
             .catch(() => {});
     }
 
+    // <input data-save-now="purple-alliance" data-label="Purple Alliance">: an
+    // answer about the team rather than this report, saved the moment it is
+    // tapped (to the form's address + /purple-alliance) instead of with the form.
+    form.querySelectorAll('[data-save-now]').forEach(input => {
+        input.addEventListener('change', () => {
+            const body = new URLSearchParams({ [input.name]: input.checked ? input.value : '' });
+            ScoutPro.outbox.keep(`${address}/${input.dataset.saveNow}`, body.toString(),
+                                 `${input.dataset.label}: ${form.dataset.outbox}`);
+            ScoutPro.toast('saved');
+        });
+    });
+
     const keep = event => {
         const counter = event.target.closest('.scout-counter');
         noteChanged((counter ? counter.querySelector('input') : event.target).name);

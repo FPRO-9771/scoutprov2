@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import page_header %}
+{% from "components/ui.html" import page_header, team_label %}
 {% from "components/waiting.html" import status_note %}
 {% from "_team_summary.html" import team_summary, matchup_table with context %}
 {% block title %}Match {{ match.number }} Prep — ScoutPro{% endblock %}
@@ -18,10 +18,7 @@
 {% set is_us = team.id == current_team.id %}
 <div class="card mb-3 {{ 'card-us' if is_us }}" id="team-{{ team.id }}">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
-            <span class="fw-bold fs-5">{{ team.number }}</span>
-            <span class="text-muted ms-2">{{ team.name or '' }}</span>
-        </div>
+        <div>{{ team_label(team, 'fs-5') }}</div>
         {% if is_us %}
             <span class="badge bg-warning text-dark">Us</span>
         {% endif %}

@@ -9,6 +9,7 @@ from web.games.fields import fields_in, fields_in_tabs, form_values, merge_form,
 from web.models.event import Event
 from web.models.match import Match
 from web.services.import_service import ImportService
+from web.services.luck_service import LuckService
 from web.services.outcome_service import OutcomeService
 from web.services.priority_service import PriorityService
 from web.services.robot_service import RobotService
@@ -18,6 +19,10 @@ from web.utils.current_team import (
 )
 
 scouting_bp = Blueprint('scouting', __name__, url_prefix='/scout')
+
+# The robot form's Purple Alliance button. It is about the team, not its robot
+# in this season's game, so it is kept on the team rather than in the report.
+PURPLE_ALLIANCE = 'purple_alliance'
 
 
 # --- Robot Scouting ---
@@ -52,7 +57,10 @@ def robot_report(team_number):
     event = db.session.get(Event, session['event_id'])
     robot = RobotService.get_robot(team.id, event.game_id)
     fields = fields_in(get_definition(event.game).ROBOT_SECTIONS)
-    return jsonify(body=urlencode(form_values(fields, robot.scouting_data)) if robot else '')
+    values = form_values(fields, robot.scouting_data) if robot else []
+    if team.purple_alliance:
+        values.append((PURPLE_ALLIANCE, 'yes'))
+    return jsonify(body=urlencode(values))
 
 
 @scouting_bp.route('/robot/<int:team_number>')
@@ -68,10 +76,25 @@ def robot_save(team_number):
     team = get_team_or_404(team_number)
     event = db.session.get(Event, session['event_id'])
 
+    changed = set(request.form.getlist('_changed'))
+    if PURPLE_ALLIANCE in changed:
+        TeamService.set_purple_alliance(team, request.form.get(PURPLE_ALLIANCE) == 'yes')
+        if changed == {PURPLE_ALLIANCE}:    # only the tag: that isn't a report on the robot
+            return _saved(url_for('scouting.robot_list'))
+
     fields = fields_in(get_definition(event.game).ROBOT_SECTIONS)
     robot = RobotService.get_robot(team.id, event.game_id)
     data = merge_form(fields, request.form, robot.scouting_data if robot else None)
     RobotService.save_robot(team.id, event.game_id, data)
+    return _saved(url_for('scouting.robot_list'))
+
+
+@scouting_bp.route('/robot/<int:team_number>/purple-alliance', methods=['POST'])
+@login_required
+def purple_alliance_save(team_number):
+    """The Purple Alliance button, which saves as it is tapped rather than with the form."""
+    team = get_team_or_404(team_number)
+    TeamService.set_purple_alliance(team, request.form.get(PURPLE_ALLIANCE) == 'yes')
     return _saved(url_for('scouting.robot_list'))
 
 
@@ -89,11 +112,14 @@ def match_list():
 
     matches = Match.query.filter_by(event_id=event.id).order_by(Match.number).all()
     numbers = sorted({n for m in matches for n in (m.red_teams or []) + (m.blue_teams or [])})
-    team_names = {t.number: t.name or '' for t in TeamService.get_by_numbers(current_league(), numbers)}
+    teams = TeamService.get_by_numbers(current_league(), numbers)
+    team_names = {t.number: t.name or '' for t in teams}
     completed_keys = PriorityService.get_completed_match_keys(event)
 
     return render_template('scouting/match_list.html',
                            matches=matches, team_names=team_names,
+                           purple_teams=[t.number for t in teams if t.purple_alliance],
+                           lucky_teams=sorted(LuckService.lucky_bots(event)),
                            played={m.id for m in matches if m.external_key in completed_keys},
                            scout_counts=OutcomeService.get_event_scout_counts(event.id),
                            priority_teams=PriorityService.get_priority_teams(event, team_number),

@@ -1,3 +1,4 @@
+{% from "components/ui.html" import team_marks %}
 {# Reusable team summary card body — expects `team` and `summary`.
    Import `with context`: the macros read `provider` (the league's data provider). #}
 
@@ -108,7 +109,7 @@
             {% for row in alliance.rows %}
             <tr class="{{ 'matchup-us' if row.team.id == current_team.id }}">
                 <td class="fw-bold text-nowrap">
-                    <a href="#team-{{ row.team.id }}">{{ row.team.number }}</a>{% if row.unreliable %}{{ icon('exclamation-triangle-fill', 'text-danger ms-1') }}{% endif %}
+                    <a href="#team-{{ row.team.id }}">{{ row.team.number }}</a>{{ team_marks(row.team) }}{% if row.unreliable %}{{ icon('exclamation-triangle-fill', 'text-danger ms-1') }}{% endif %}
                 </td>
                 {% for cell in row.cells %}{{ matchup_cell(cell, cell.color, cell.strong) }}{% endfor %}
             </tr>

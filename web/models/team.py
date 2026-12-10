@@ -10,6 +10,8 @@ class Team(db.Model):
     name = db.Column(db.String(200), nullable=True)
     # Home teams are the ones scouts log in as (e.g. FPRO, FPROTO)
     is_home = db.Column(db.Boolean, nullable=False, default=False)
+    # Another purple team, like ours: scouts tag them on the robot form
+    purple_alliance = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     robots = db.relationship('Robot', backref='team', lazy=True)
 

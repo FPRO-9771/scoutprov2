@@ -256,6 +256,46 @@ def test_robot_save_changes_only_the_fields_the_scout_touched(biobuzz_client, se
     assert robot() == before
 
 
+def test_purple_alliance_tag_is_kept_on_the_team(biobuzz_client, seeded_app):
+    """The robot form's Purple Alliance button tags the team, not this season's
+    robot: tagging alone doesn't count as scouting the robot."""
+    def team():
+        with seeded_app.app_context():
+            return Team.query.filter_by(number=1234).one()
+
+    biobuzz_client.post('/scout/robot/1234', data={
+        '_changes_only': '1', '_changed': 'purple_alliance', 'purple_alliance': 'yes'})
+    assert team().purple_alliance
+    with seeded_app.app_context():
+        assert Robot.query.count() == 0
+    assert parse_qs(biobuzz_client.get('/scout/robot/1234/report').get_json()['body']) == {'purple_alliance': ['yes']}
+
+    # The button itself saves as it is tapped, without the rest of the form
+    biobuzz_client.post('/scout/robot/1234/purple-alliance', data={'purple_alliance': ''})
+    assert not team().purple_alliance
+    resp = biobuzz_client.post('/scout/robot/1234/purple-alliance', data={'purple_alliance': 'yes'},
+                               headers={'X-Outbox': '1'})
+    assert resp.get_json() == {'ok': True} and team().purple_alliance
+    with seeded_app.app_context():
+        assert Robot.query.count() == 0
+
+    # The heart shows beside the team, and the match picker knows who is purple
+    assert 'purple-mark' in biobuzz_client.get('/scout/robots').get_data(as_text=True)
+    assert "data-purple='[1234]'" in biobuzz_client.get('/scout/matches').get_data(as_text=True)
+    assert 'purple-alliance-badge' in biobuzz_client.get('/teams/1234').get_data(as_text=True)
+
+    # A form that didn't touch the button leaves the tag alone
+    biobuzz_client.post('/scout/robot/1234', data={
+        '_changes_only': '1', '_changed': 'drivetrain', 'drivetrain': 'swerve'})
+    assert team().purple_alliance
+
+    # Untagging, along with another answer
+    biobuzz_client.post('/scout/robot/1234', data={
+        '_changes_only': '1', '_changed': ['purple_alliance', 'drivetrain'], 'drivetrain': 'tank'})
+    assert not team().purple_alliance
+    assert 'purple-mark' not in biobuzz_client.get('/scout/robots').get_data(as_text=True)
+
+
 def test_biobuzz_match_form_round_trip(biobuzz_client, seeded_app):
     with seeded_app.app_context():
         match_id = Match.query.first().id

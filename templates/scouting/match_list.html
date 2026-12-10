@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import page_header, empty_state, team_label %}
+{% from "components/ui.html" import page_header, empty_state, team_label, team_marks %}
 {% from "_priority.html" import match_priority_class, next_match_banner %}
 {% from "components/waiting.html" import freshness, not_sent_mark %}
 {% block title %}Scout a Match — ScoutPro{% endblock %}
@@ -11,7 +11,7 @@
 {% block content %}
 {% set unplayed = matches|length - played|length %}
 <div data-match-picker data-form="{{ url_for('scouting.match_form') }}"
-     data-teams='{{ team_names|tojson }}' data-priority='{{ (priority_teams or {})|tojson }}'>
+     data-teams='{{ team_names|tojson }}' data-purple='{{ purple_teams|tojson }}' data-lucky='{{ lucky_teams|tojson }}' data-priority='{{ (priority_teams or {})|tojson }}'>
 
     <div data-view="list">
         {{ page_header('Scout a Match', back=url_for('main.home'),
@@ -65,7 +65,7 @@
                 <span class="fw-bold" data-fill="{team}"></span>
                 <span class="priority-badge priority-badge-ally" title="Future alliance partner" data-role="A" hidden>A</span>
                 <span class="priority-badge priority-badge-opp" title="Future opponent" data-role="O" hidden>O</span>
-                <span class="text-muted ms-2" data-fill="{name}"></span>
+                <span class="text-muted ms-2" data-fill="{name}"></span>{{ team_marks(always=true) }}
             </div>
             <span class="d-flex align-items-center gap-2">
                 {{ not_sent_mark() }}
