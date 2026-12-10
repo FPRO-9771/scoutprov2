@@ -7,7 +7,6 @@ from web.extensions import db
 from web.games import get_definition
 from web.games.fields import fields_in, fields_in_tabs, form_values, merge_form, parse_form
 from web.models.event import Event
-from web.models.match import Match
 from web.services.import_service import ImportService
 from web.services.luck_service import LuckService
 from web.services.outcome_service import OutcomeService
@@ -110,7 +109,7 @@ def match_list():
     team_number = get_current_team_number()
     ImportService.sync_schedule(event)
 
-    matches = Match.query.filter_by(event_id=event.id).order_by(Match.number).all()
+    matches = sorted(event.matches, key=lambda m: m.number)
     numbers = sorted({n for m in matches for n in (m.red_teams or []) + (m.blue_teams or [])})
     teams = TeamService.get_by_numbers(current_league(), numbers)
     team_names = {t.number: t.name or '' for t in teams}

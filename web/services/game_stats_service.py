@@ -4,7 +4,6 @@ from flask import g
 
 from web.games import stats as game_stats
 from web.games.fields import combine, fields_in_tabs
-from web.models.match import Match
 from web.models.outcome import Outcome
 
 STRONG_QUANTILE = 0.75  # highlight the top quarter of teams in each metric
@@ -25,7 +24,7 @@ class GameStatsService:
 
     @staticmethod
     def _compute(event, definition):
-        matches = Match.query.filter_by(event_id=event.id).all()
+        matches = event.matches     # read once per request, whoever else needs them
         scheduled = defaultdict(int)
         for match in matches:
             for number in (match.red_teams or []) + (match.blue_teams or []):

@@ -7,7 +7,7 @@ from web.services.game_stats_service import GameStatsService
 MIN_MATCHES = 2         # scouted matches before a robot is judged
 MIN_ROBOTS = 6          # judged robots before their places mean anything
 TOP_OF_RANKINGS = 0.5   # a lucky bot is ranked in this share of the event...
-GAP = 1 / 3             # ...and our scouts put it at least this much of the field further down
+GAP = 0.2               # ...and our scouts put it at least this much of the field further down
 
 
 class LuckService:
@@ -48,7 +48,9 @@ class LuckService:
             rank = ranks.get(team.number)
             if not rank or team.id not in judged:
                 continue
-            place, key = min((places[key][team.id], key) for key in definition.STRENGTHS)
+            # Its best place, named after a metric it showed something at where there is a choice
+            place, _blank, key = min((places[key][team.id], not judged[team.id]['values'][key], key)
+                                     for key in definition.STRENGTHS)
             ranked_at = (rank - 1) / (len(ranks) - 1)
             placed_at = (place - 1) / (len(judged) - 1)
             if ranked_at < TOP_OF_RANKINGS and placed_at - ranked_at >= GAP:
@@ -62,17 +64,15 @@ class LuckService:
 
     @staticmethod
     def _ranks(event):
-        """{team number: rank} from the last copy of the event's rankings. Never
-        waits for the data source: empty until it has answered once."""
-        provider = get_provider(event.league)
-        if not provider.available:
-            return {}
-        return provider.last_copy('get_event_rankings', event.external_key) or {}
+        """{team number: rank} from the provider's cache, which only waits for the
+        data source the first time an event's rankings are read after a restart."""
+        return get_provider(event.league).get_event_rankings(event.external_key)
 
     @staticmethod
     def _places(judged, key):
         """{team id: place at one metric among the judged robots, 1 = best}. Robots
-        level with each other share the better place; one that showed nothing is last."""
+        level with each other share the worse place (being one of a dozen at the
+        same mark isn't standing out); one that showed nothing is last."""
         values = {team_id: stats['values'][key] or 0 for team_id, stats in judged.items()}
-        return {team_id: 1 + sum(other > value for other in values.values()) if value else len(values)
+        return {team_id: sum(other >= value for other in values.values()) if value else len(values)
                 for team_id, value in values.items()}

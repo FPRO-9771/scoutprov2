@@ -58,8 +58,10 @@ pytest
   New game = new definition module registered in `web/games/__init__.py`; new metric = one line in its `METRICS`
 - UI: build pages from what `/styleguide` shows (`page_header`, `empty_state`, `icon('name')`, the classes in `app.css`).
   No inline scripts or styles, no assets from other sites, `static_url()` for every static file (`tests/test_frame.py` enforces it)
-- A team's name is shown with `team_label(team)`, and `purple_mark(team)` goes beside a bare team number: both add the
+- A team's name is shown with `team_label(team)`, and `team_marks(team)` goes beside a bare team number: both add the
   Purple Alliance heart (`Team.purple_alliance`, tagged with the robot form's button, which saves as it is tapped)
+  and the lucky bot clover (`LuckService`: a team ranked well above anything our scouts have seen from its robot,
+  judged on the game's `STRENGTHS`)
 - Scouting forms save through the outbox (`static/js/outbox.js`): `<form data-outbox="label" data-next="url">`, and the save route
   returns `_saved(next_url)`. Reports are kept on the phone and re-sent until they arrive, so saves must stay upserts
 - Scouting works with no signal: `/scout/matches` carries every match's teams (`static/js/match-picker.js`), and
