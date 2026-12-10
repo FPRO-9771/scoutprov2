@@ -91,6 +91,7 @@ Environment variables:
 | `TBA_API_KEY` | secret: The Blue Alliance |
 | `FTC_API_USERNAME`, `FTC_API_TOKEN` | secret: FIRST's FTC Events API |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret: Google sign-in for `/mcp` (`docs/mcp.md`) |
+| `LEAD_MENTOR_EMAILS` | Google addresses, comma-separated, whose AI may say who else can connect (`docs/mcp.md`) |
 
 Changing any of these starts a new revision, which restarts the site.
 

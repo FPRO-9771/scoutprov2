@@ -6,7 +6,7 @@ the reply, or None for a message that expects none (a notification).
 import json
 
 from web.mcp.answers import ToolError
-from web.mcp.tools import TOOLS
+from web.mcp.tools import TOOLS, may_use
 
 PROTOCOL_VERSIONS = ('2025-11-25', '2025-06-18', '2025-03-26')   # newest first
 SERVER_INFO = {'name': 'scoutpro', 'title': 'ScoutPro', 'version': '1.0.0'}
@@ -37,7 +37,7 @@ def handle(message, user):
     if method == 'ping':
         return _result(message, {})
     if method == 'tools/list':
-        return _result(message, {'tools': [t['listing'] for t in TOOLS.values()]})
+        return _result(message, {'tools': [t['listing'] for t in TOOLS.values() if may_use(t, user)]})
     if method == 'tools/call':
         tool = TOOLS.get(params.get('name'))
         if not tool:
@@ -71,6 +71,8 @@ def _call(tool, user, arguments):
     missing = [k for k in properties['required'] if arguments.get(k) is None]
     extra = sorted(set(arguments) - set(properties['properties']))
     try:
+        if not may_use(tool, user):
+            raise ToolError('Only a lead mentor can do this.')
         if missing or extra:
             raise ToolError(' '.join(filter(None, [
                 missing and f'Missing: {", ".join(missing)}.',

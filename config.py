@@ -37,6 +37,12 @@ class Config:
     GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID')
     GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET')
 
+    # Lead mentors: the Google addresses, comma-separated, whose AI may also say who else
+    # can connect (list_users and set_user_email in web/mcp/tools.py). Each still needs
+    # that address on their own user.
+    LEAD_MENTOR_EMAILS = frozenset(filter(None, (
+        e.strip().lower() for e in os.environ.get('LEAD_MENTOR_EMAILS', '').split(','))))
+
     # Dev-only: treat every match as unplayed so past events render priority UI as if live
     DEV_PRETEND_UNPLAYED = os.environ.get('DEV_PRETEND_UNPLAYED') == '1'
 

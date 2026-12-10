@@ -19,8 +19,16 @@ will go out of date as their apps change:
 ## Who can connect
 
 A user whose `email` column holds their Google account's address, in lower case. `/connect`
-tells people to send a lead mentor their ScoutPro name and that address. There is no page
-for adding it yet; it is set in the database by hand:
+tells people to send a lead mentor their ScoutPro name and that address.
+
+A lead mentor adds it by asking their own AI ("let Jason connect, his address is ..."), which
+uses `set_user_email`; `list_users` shows who has a name and who can connect. Lead mentors are
+the addresses in the `LEAD_MENTOR_EMAILS` setting, comma-separated. Only their AI is offered
+these two tools, and nobody can change their own address, so a lead mentor can't lock
+themselves out.
+
+The first lead mentor's own address has to be set in the database by hand
+(`docs/deploy.md` has where it is kept), as does any address when no lead mentor is connected:
 
 ```sql
 UPDATE users SET email = 'someone@example.com' WHERE username = 'Someone';
@@ -46,6 +54,8 @@ under their scout name.
 | `get_scouting_priorities` | Teams still to play with or against, least-scouted first, and when they can be watched |
 | `save_pit_report` | Changes the given answers on a team's shared pit report |
 | `save_match_report` | Creates or updates the mentor's own report on a robot in a match |
+| `list_users` | Lead mentors only: every ScoutPro name, and the address of those who can connect |
+| `set_user_email` | Lead mentors only: gives a ScoutPro name the Google address that lets them connect; `""` takes it away |
 
 "Our team" is the home team of the event's league unless `team_number` says otherwise: Claude has
 no session to take it from. The schedule tools bring the event's matches up to date first, as the

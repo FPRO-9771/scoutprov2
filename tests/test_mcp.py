@@ -28,7 +28,8 @@ def mcp_app(app, monkeypatch):
     """An FTC event with a game definition, one match, a mentor who may connect
     and a scout who may not. Team 101 is the home team. Google answers with whatever
     `app.google_email` is, and FTC's data provider is `app.provider`, a fake."""
-    app.config.update(GOOGLE_CLIENT_ID='google-id', GOOGLE_CLIENT_SECRET='google-secret')
+    app.config.update(GOOGLE_CLIENT_ID='google-id', GOOGLE_CLIENT_SECRET='google-secret',
+                      LEAD_MENTOR_EMAILS=frozenset())
     app.provider = FakeProvider()
     app.provider.league = 'ftc'
     monkeypatch.setitem(providers.ADAPTERS, 'ftc', lambda: app.provider)
@@ -102,7 +103,7 @@ def rpc(mcp_app, tokens):
 @pytest.fixture
 def call(rpc):
     """Call a tool; returns (its answer, whether it was an error)."""
-    def call_tool(name, **arguments):
+    def call_tool(name, /, **arguments):
         result = rpc('tools/call', {'name': name, 'arguments': arguments}).json['result']
         text = result['content'][0]['text']
         return (text if result['isError'] else json.loads(text)), result['isError']
@@ -301,6 +302,51 @@ def test_tools_are_listed_with_what_they_take(rpc):
     assert tools['save_match_report']['annotations'] == {'readOnlyHint': False}
 
 
+# --- Who can connect ---
+
+@pytest.fixture
+def lead(mcp_app):
+    mcp_app.config['LEAD_MENTOR_EMAILS'] = frozenset({MENTOR_EMAIL})
+
+
+def test_only_a_lead_mentor_is_offered_the_user_tools(mcp_app, rpc, call):
+    names = lambda: {t['name'] for t in rpc('tools/list').json['result']['tools']}
+    assert not {'list_users', 'set_user_email'} & names()
+    assert call('list_users') == ('Only a lead mentor can do this.', True)
+    assert call('set_user_email', name='Scout', email='scout@example.com')[1] is True
+    assert User.query.filter_by(username='Scout').one().email is None
+
+    mcp_app.config['LEAD_MENTOR_EMAILS'] = frozenset({MENTOR_EMAIL})
+    assert {'list_users', 'set_user_email'} <= names()
+
+
+def test_lead_mentor_lets_someone_connect_and_takes_it_away(mcp_app, lead, call):
+    assert call('list_users') == ([{'name': 'Mentor', 'email': MENTOR_EMAIL}, {'name': 'Scout'}], False)
+
+    # The name is found whatever its case, and the address is kept in lower case
+    answer, failed = call('set_user_email', name='scout', email=' Scout@Example.com ')
+    assert not failed
+    assert answer == {'saved': True, 'name': 'Scout', 'email': 'scout@example.com', 'was': None}
+    assert OAuthService.user_for_email('scout@example.com').username == 'Scout'
+
+    answer, _ = call('set_user_email', name='Scout', email='')
+    assert (answer['email'], answer['was']) == (None, 'scout@example.com')
+    assert OAuthService.user_for_email('scout@example.com') is None
+
+
+@pytest.mark.parametrize('arguments, complaint', [
+    ({'name': 'Nobody', 'email': 'a@example.com'}, 'No one in ScoutPro is called "Nobody"'),
+    ({'name': 'Scout', 'email': 'not-an-address'}, 'is not an email address'),
+    ({'name': 'Scout', 'email': MENTOR_EMAIL}, 'already belongs to Mentor'),
+    ({'name': 'Mentor', 'email': ''}, 'That is you'),
+    ({'name': 'Scout'}, 'Missing: email.'),
+])
+def test_an_address_that_cannot_be_given_is_refused(mcp_app, lead, call, arguments, complaint):
+    answer, failed = call('set_user_email', **arguments)
+    assert failed and complaint in answer
+    assert [u.email for u in User.query.order_by(User.username)] == [MENTOR_EMAIL, None]
+
+
 def test_unknown_tool_and_bad_arguments(rpc, call):
     assert rpc('tools/call', {'name': 'drop_tables'}).json['error']['code'] == -32602
     assert call('get_event') == ('Missing: event_id.', True)
@@ -370,6 +416,15 @@ def _schedule(app, *matches):
         ExtMatch(key=f'q{number}', level='qual', level_raw='qm', number=number, red=red, blue=blue,
                  completed=played, scheduled_time=start + 3600 * (number - 1))
         for number, red, blue, played in matches]
+
+
+def test_get_event_brings_in_a_schedule_posted_since(mcp_app, call):
+    _schedule(mcp_app, (1, [101, 102], [103, 104], True), (2, [103, 101], [102, 104], False))
+    event, failed = call('get_event', event_id=1)
+    assert not failed
+    assert [(m['number'], m['red'], m['blue']) for m in event['matches']] == [
+        (1, [101, 102], [103, 104]), (2, [103, 101], [102, 104])]
+    assert event['schedule']['source'] == 'Fake Data Source' and not event['schedule']['failing']
 
 
 def test_next_match_is_the_home_teams_first_unplayed_one(mcp_app, call):

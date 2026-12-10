@@ -3,8 +3,11 @@ services the pages use; a tool that changes anything says so (`writes=True`).
 
 Events carry their league, so tools take an event id rather than a league.
 """
+import re
 import time
 from datetime import datetime, timezone
+
+from flask import current_app
 
 from web.extensions import db
 from web.games import GameNotSetUp, get_definition
@@ -22,6 +25,7 @@ from web.services.robot_service import RobotService
 from web.services.strength_service import StrengthService
 from web.services.team_service import TeamService
 from web.services.team_summary_service import TeamSummaryService
+from web.services.user_service import UserService
 
 TOOLS = {}
 
@@ -35,11 +39,16 @@ ANSWERS = {'type': 'object', 'description': 'Field key to value, as get_scouting
                                             'Only the fields given are changed; null blanks one.'}
 
 
-def tool(description, properties, optional=(), writes=False):
-    """Register a function as a tool. It is called as fn(user, **arguments)."""
+EMAIL = re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
+
+
+def tool(description, properties, optional=(), writes=False, lead_mentor=False):
+    """Register a function as a tool. It is called as fn(user, **arguments).
+    A `lead_mentor` tool is listed for, and answers, lead mentors only."""
     def register(fn):
         TOOLS[fn.__name__] = {
             'handler': fn,
+            'lead_mentor': lead_mentor,
             'listing': {
                 'name': fn.__name__,
                 'description': description,
@@ -50,6 +59,11 @@ def tool(description, properties, optional=(), writes=False):
         }
         return fn
     return register
+
+
+def may_use(entry, user):
+    """Whether this user's AI is offered a tool: all of them, for a lead mentor."""
+    return not entry['lead_mentor'] or user.email.lower() in current_app.config['LEAD_MENTOR_EMAILS']
 
 
 # --- Reading ---
@@ -64,10 +78,12 @@ def list_events(user, league=None):
     return [_event(e) for e in query]
 
 
-@tool("An event's teams and match schedule, with how much of each has been scouted.",
+@tool("An event's teams and match schedule, with how much of each has been scouted. "
+      "The schedule is brought up to date from the league's data source first.",
       {'event_id': EVENT_ID})
 def get_event(user, event_id):
     event = _get_event(event_id)
+    ImportService.sync_schedule(event)
     pit_scouted = RobotService.get_scouted_status(event.id, event.game_id)
     counts = OutcomeService.get_event_scout_counts(event.id)
     matches = Match.query.filter_by(event_id=event.id).order_by(Match.number)
@@ -77,6 +93,7 @@ def get_event(user, event_id):
                   for t in sorted(event.teams, key=lambda t: t.number)],
         'matches': [{'number': m.number, 'red': m.red_teams, 'blue': m.blue_teams,
                      'reports_per_team': counts.get(m.id, {})} for m in matches],
+        'schedule': _schedule_freshness(event),
     }
 
 
@@ -351,6 +368,40 @@ def save_match_report(user, event_id, match_number, team_number, answers):
     OutcomeService.save_outcome(match.id, team.id, user.id, data)
     return {'saved': True, 'match': match.number, 'team': team.number,
             'scout': user.username, 'answers': data}
+
+
+# --- Who can connect (lead mentors only) ---
+
+@tool('Everyone with a ScoutPro name, and the Google address of those who can connect their AI.',
+      {}, lead_mentor=True)
+def list_users(user):
+    return [{'name': u.username, **({'email': u.email} if u.email else {})}
+            for u in UserService.get_all()]
+
+
+@tool("Let someone connect their AI to ScoutPro, by giving their ScoutPro name their Google "
+      "account's address; or take that away, with an empty email. Ends or changes their access at once.",
+      {'name': {'type': 'string', 'description': 'Their ScoutPro name, as list_users gives it'},
+       'email': {'type': 'string', 'description': 'The address they sign in to Google with. '
+                                                  '"" takes their access away'}},
+      writes=True, lead_mentor=True)
+def set_user_email(user, name, email):
+    target = UserService.find(name)
+    if not target:
+        raise ToolError(f'No one in ScoutPro is called "{name}". list_users has every name; '
+                        'someone new gets one by signing in to ScoutPro once.')
+    if target.id == user.id:
+        raise ToolError('That is you. Your own address is changed by another lead mentor, '
+                        'so you cannot lock yourself out.')
+    email = str(email).strip().lower()
+    if email and not EMAIL.fullmatch(email):
+        raise ToolError(f'"{email}" is not an email address')
+    holder = UserService.get_by_email(email) if email else None
+    if holder and holder.id != target.id:
+        raise ToolError(f'{email} already belongs to {holder.username}')
+    before = target.email
+    UserService.set_email(target, email)
+    return {'saved': True, 'name': target.username, 'email': target.email, 'was': before}
 
 
 # --- Helpers ---
