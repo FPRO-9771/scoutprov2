@@ -41,6 +41,17 @@
 {% if always or lucky %}<span class="lucky-mark" role="img" title="Lucky bot: {{ lucky.why or 'ranked well above where our scouting puts it' }}" aria-label="Lucky bot" {{ 'data-lucky hidden' if always }}>{{ icon('clover') }}</span>{% endif %}
 {% endmacro %}
 
+{# Gold stars for a place on the scouting leaderboard: 5 for first, down to 1 for fifth #}
+{% macro gold_stars(count) %}
+{% if count %}<span class="gold-stars" role="img" aria-label="{{ count }} gold star{{ 's' if count != 1 }}">{% for _ in range(count) %}{{ icon('star-fill') }}{% endfor %}</span>{% endif %}
+{% endmacro %}
+
+{# The signed-in scout's gold stars, for the header: a filled star and how many they hold,
+   or an empty one and 0. Leads to the leaderboard, which says how to earn them. #}
+{% macro scout_stars_badge(stars) %}
+{% if stars is not none %}<a class="navbar-text scout-stars{{ ' scout-stars-none' if not stars }}" href="{{ url_for('main.home') }}#leaderboard" title="Your gold stars on today's scouting leaderboard" aria-label="{{ stars }} gold star{{ 's' if stars != 1 }}">{{ icon('star-fill' if stars else 'star') }}{{ stars }}</a>{% endif %}
+{% endmacro %}
+
 {# Every mark a team can carry, for beside a bare team number #}
 {% macro team_marks(team=None, always=false) %}{{ purple_mark(team, always) }}{{ lucky_mark(team, always) }}{% endmacro %}
 

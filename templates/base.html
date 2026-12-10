@@ -1,5 +1,5 @@
 {% from "components/waiting.html" import boot_splash, busy_indicator, outbox_badge, outbox_notes, saved_copy_note, toast %}
-{% from "components/ui.html" import home_actions, team_search %}
+{% from "components/ui.html" import home_actions, scout_stars_badge, team_search %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,6 +78,7 @@
                     {% block nav_actions %}
                     {% if session.get('user_id') %}
                         {{ outbox_badge() }}
+                        {{ scout_stars_badge(scout_stars()) }}
                         <span class="navbar-text nav-user">{{ icon('person-fill') }} {{ session.get('username', '') }}</span>
                         {% if session.get('event_name') %}
                             <span class="navbar-text d-none d-sm-inline">

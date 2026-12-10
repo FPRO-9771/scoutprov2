@@ -115,6 +115,38 @@ def test_home_renders_with_session(authed_client):
     assert b'Match Prep' in resp.data
 
 
+def _header(client, url):
+    page = client.get(url).get_data(as_text=True)
+    return page[page.index('nav-actions'):page.index('nav-user')]
+
+
+def test_header_shows_an_empty_star_and_0_before_the_scout_earns_any(authed_client):
+    header = _header(authed_client, '/scout/robots')
+    assert 'scout-stars-none' in header and '#star"' in header and '</svg>0</a>' in header
+    assert b'earn gold stars' in authed_client.get('/home').data
+
+
+def test_header_shows_the_scouts_gold_stars(authed_client, seeded_app):
+    """Saving a report shows at once, on every page: the leaderboard kept in memory is dropped."""
+    assert 'scout-stars-none' in _header(authed_client, '/home')
+
+    with seeded_app.app_context():
+        from web.models import Match, Team, User
+        from web.services.outcome_service import OutcomeService
+        OutcomeService.save_outcome(Match.query.first().id, Team.query.first().id, User.query.first().id, {})
+
+    for url in ('/home', '/scout/robots'):
+        header = _header(authed_client, url)
+        assert 'scout-stars-none' not in header and '#star-fill"' in header and '</svg>5</a>' in header, url
+    assert 'aria-label="5 gold stars"' in authed_client.get('/home').get_data(as_text=True)
+
+
+def test_header_has_no_star_before_an_event_is_picked(client, app):
+    with client.session_transaction() as sess:
+        sess['user_id'], sess['username'] = 1, 'someone'
+    assert b'scout-stars' not in client.get('/connect').data
+
+
 def test_robot_list_renders(authed_client):
     resp = authed_client.get('/scout/robots')
     assert resp.status_code == 200

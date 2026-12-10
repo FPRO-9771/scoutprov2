@@ -88,6 +88,27 @@ def test_event_scout_counts(ctx):
     assert counts == {ctx['match'].id: {ctx['team'].number: 1}}
 
 
+def test_scout_leaderboard_ranks_and_gold_stars(ctx):
+    """Five stars for first place, four for second; scouts level on reports share a place."""
+    reports = {'scout1': 3, 'amy': 2, 'ben': 2, 'cat': 1}
+    for name, count in reports.items():
+        user = User.query.filter_by(username=name).first() or User(username=name)
+        db.session.add(user)
+        db.session.flush()
+        for _ in range(count):
+            match = Match(event_id=ctx['event'].id, number=Match.query.count() + 1,
+                          red_teams=[9771], blue_teams=[1234])
+            db.session.add(match)
+            db.session.flush()
+            db.session.add(Outcome(match_id=match.id, team_id=ctx['team'].id, user_id=user.id, scouting_data={}))
+    db.session.commit()
+
+    rows = OutcomeService.get_event_scout_leaderboard(ctx['event'].id)
+    assert [(r['username'], r['rank'], r['stars']) for r in rows] == [
+        ('scout1', 1, 5), ('amy', 2, 4), ('ben', 2, 4), ('cat', 4, 2)]
+    assert rows[0]['user_id'] == ctx['user'].id
+
+
 # --- Analytics Service ---
 
 def test_get_unscouted_robots(ctx):

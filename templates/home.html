@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_priority.html" import next_match_banner %}
 {% from "components/waiting.html" import freshness %}
-{% from "components/ui.html" import home_actions, team_search %}
+{% from "components/ui.html" import gold_stars, home_actions, team_search %}
 {% block title %}Home — ScoutPro{% endblock %}
 
 {% block content %}
@@ -13,11 +13,14 @@
 {{ next_match_banner(next_scouting_match, variant='pink', label='Next priority scout', icon_name='binoculars') }}
 {{ freshness('Match schedule', schedule) }}
 
-{% if leaderboard %}
-<div class="card mb-4">
+<div class="card mb-4" id="leaderboard">
     <div class="card-header fw-semibold">Today's Match Scouting Leaderboard</div>
+    <div class="card-body small text-muted py-2">
+        {{ icon('star-fill', 'gold-star') }} Scout the most matches today to earn gold stars: 5 for first place, down to 1 for fifth.
+    </div>
+    {% if leaderboard %}
     <div class="table-responsive">
-        <table class="table table-sm mb-0" id="leaderboard">
+        <table class="table table-sm mb-0" id="leaderboard-table">
             <thead>
                 <tr>
                     <th class="col-rank">#</th>
@@ -28,8 +31,8 @@
             <tbody>
                 {% for row in leaderboard %}
                 <tr{% if loop.index > 5 %} class="is-extra d-none"{% endif %}>
-                    <td>{{ loop.index }}</td>
-                    <td>{{ row.username }}</td>
+                    <td>{{ row.rank }}</td>
+                    <td>{{ row.username }} {{ gold_stars(row.stars) }}</td>
                     <td class="text-end">{{ row.count }}</td>
                 </tr>
                 {% endfor %}
@@ -38,12 +41,12 @@
     </div>
     {% if leaderboard|length > 5 %}
     <div class="card-footer text-center p-2">
-        <button type="button" class="btn btn-sm btn-link text-decoration-none" data-show-more="#leaderboard"
+        <button type="button" class="btn btn-sm btn-link text-decoration-none" data-show-more="#leaderboard-table"
                 data-more="Show all ({{ leaderboard|length }})" data-less="Show top 5">Show all ({{ leaderboard|length }})</button>
     </div>
     {% endif %}
+    {% endif %}
 </div>
-{% endif %}
 
 {% if game and game.scoring_guide %}
 <a href="{{ url_for('main.scoring_guide') }}" class="btn btn-outline-primary w-100 mb-4">

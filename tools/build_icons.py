@@ -22,7 +22,7 @@ ICONS = sorted([
     'cloud-upload', 'controller', 'exclamation-triangle', 'exclamation-triangle-fill',
     'eye', 'geo-alt', 'geo-alt-fill', 'grid-3x3', 'heart-fill', 'house', 'info-circle', 'list', 'pencil',
     'people', 'person', 'person-fill', 'play-circle', 'plus-lg', 'question-circle',
-    'robot', 'search', 'stars', 'stopwatch', 'wrench-adjustable', 'x-lg',
+    'robot', 'search', 'star', 'star-fill', 'stars', 'stopwatch', 'wrench-adjustable', 'x-lg',
 ])
 
 # Icons drawn here: name -> the shapes inside its 16x16 <symbol>

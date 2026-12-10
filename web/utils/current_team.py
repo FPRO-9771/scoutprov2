@@ -8,6 +8,7 @@ from web.models.event import Event
 from web.models.match import Match
 from web.providers import get_provider
 from web.services.luck_service import LuckService
+from web.services.outcome_service import OutcomeService
 from web.services.team_service import TeamService
 
 
@@ -57,6 +58,13 @@ def lucky_bot(team_number):
     None. A template global, so the shared team macros can ask."""
     event = db.session.get(Event, session['event_id']) if session.get('event_id') else None
     return LuckService.lucky_bots(event).get(team_number) if event else None
+
+
+def scout_stars():
+    """Gold stars the signed-in scout holds on today's leaderboard at the session's
+    event, or None with no scout or event. A template global, for the header."""
+    user_id, event_id = session.get('user_id'), session.get('event_id')
+    return OutcomeService.get_scout_stars(event_id, user_id) if user_id and event_id else None
 
 
 def template_context():

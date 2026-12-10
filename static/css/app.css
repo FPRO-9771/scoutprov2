@@ -1211,6 +1211,37 @@ tr[data-href] {
     visibility: hidden;
 }
 
+/* Gold stars: a place in the top five of the scouting leaderboard */
+.gold-stars,
+.gold-star,
+.scout-stars .icon {
+    color: #f5b301;
+}
+
+.gold-stars {
+    display: inline-flex;
+    gap: 0.1em;
+    margin-left: 0.25rem;
+    font-size: 0.9em;
+    vertical-align: middle;
+}
+
+/* The scout's own stars, left of their name in the header: one star and how many they hold */
+.scout-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* None yet: an empty grey star and a 0, there to be asked about */
+.scout-stars-none,
+.scout-stars-none .icon {
+    color: rgba(255, 255, 255, 0.55);
+}
+
 /* Lucky bot: ranked well above what our scouts have seen from the robot */
 .lucky-mark,
 .lucky-bot-badge {

@@ -17,6 +17,7 @@ class TestConfig:
 @pytest.fixture
 def app():
     app = create_app(TestConfig)
+    CacheService.clear()
     with app.app_context():
         _db.create_all()
         yield app

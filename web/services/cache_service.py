@@ -2,7 +2,8 @@ import time
 
 
 class CacheService:
-    """In-memory cache for external API responses, one per server process.
+    """In-memory cache, one per server process: external API responses, and the
+    scouting leaderboard every page's header reads.
 
     An entry is kept after it goes out of date, so the last good copy can still
     be shown while a new one is fetched (see web/providers/cached.py).
@@ -38,6 +39,10 @@ class CacheService:
         entry = cls._cache.setdefault(key, {'value': None, 'fetched_at': None})
         entry['expires'] = time.time() + retry_in
         entry['failing'] = True
+
+    @classmethod
+    def drop(cls, key):
+        cls._cache.pop(key, None)
 
     @classmethod
     def clear(cls):

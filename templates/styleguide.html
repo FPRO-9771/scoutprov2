@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import page_header, empty_state, team_label, copy_row %}
+{% from "components/ui.html" import page_header, empty_state, team_label, copy_row, gold_stars %}
 {% from "components/waiting.html" import status_note %}
 {% block title %}Style Guide — ScoutPro{% endblock %}
 
@@ -69,6 +69,16 @@
     <button type="button" class="btn-close" data-dismiss=".alert" aria-label="Close">&times;</button>
 </div>
 {{ status_note('example-status', 'Loading rankings…', '', '') }}
+{% endcall %}
+
+{% call example('Gold stars', 'gold_stars(count) beside a scout in the top five of the leaderboard · scout_stars_badge(stars) in the header') %}
+<table class="table table-sm mb-0">
+    <tbody>
+        {% for name in ['Ada', 'Grace', 'Linus'] %}
+        <tr><td class="col-rank">{{ loop.index }}</td><td>{{ name }} {{ gold_stars(6 - loop.index) }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endcall %}
 
 {% call example('List', 'class="list-group" > class="list-group-item list-group-item-action" · team_label(team) adds the Purple Alliance heart and the lucky bot clover') %}
